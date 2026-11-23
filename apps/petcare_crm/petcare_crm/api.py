@@ -1498,7 +1498,22 @@ def get_portal_overview():
 
     pets_summary_clean = [p for p in pets_summary if not p["pet_name"].startswith("TEST") and not p["pet_name"].startswith("Sched")]
 
-
+    customers_list = []
+    for c in contacts:
+        cid = c["name"]
+        c_ms = memberships_by_customer.get(cid)
+        c_name = f"{c.get('first_name') or ''} {c.get('last_name') or ''}".strip() or cid
+        customers_list.append({
+            "id": cid,
+            "name": c_name,
+            "phone": c.get("phone") or "",
+            "email": c.get("email_id") or "",
+            "tier": c_ms.get("membership_plan") if c_ms else "Khách Thân Thiết",
+            "wallet": float(c_ms.get("balance") or 0) if c_ms else 0,
+            "lastVisit": "",
+            "membershipId": c_ms.get("name") if c_ms else "",
+            "membershipExpiry": str(c_ms.get("end_date") or "") if c_ms else "",
+        })
 
     return {
 
@@ -1517,6 +1532,8 @@ def get_portal_overview():
             "total_recs": len(recent_recs),
 
         },
+
+        "customers": customers_list,
 
         "pets": pets_summary_clean,
 

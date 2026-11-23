@@ -18,6 +18,7 @@ ENV/
 *.tmp
 *.temp
 scratch/
+init.htm
 
 # AI Prompts & Scratch Notes (Không thuộc mã nguồn sản phẩm)
 _prompts/

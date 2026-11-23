@@ -56,7 +56,7 @@ foreach ($c in $containers) {
     docker cp "apps\petcare_crm\petcare_crm\utils\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/utils/"
     docker cp "apps\petcare_crm\petcare_crm\tests\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/"
     docker cp "apps\petcare_crm\petcare_crm\petcare_crm\doctype\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/doctype/"
-    docker cp "apps\petcare_crm\petcare_crm\patches\v1_0\seed_demo_data.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/v1_0/seed_demo_data.py"
+    docker cp "apps\petcare_crm\petcare_crm\patches\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/"
 }
 
 $petcareSiteConfigs = @(

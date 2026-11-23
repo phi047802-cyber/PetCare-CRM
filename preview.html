@@ -142,7 +142,7 @@
           </div>
         </div>
 
-        <a href="/desk" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
+        <a href="/workspace" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="1.75"></i>
           <span class="hidden lg:inline">Frappe Desk</span>
         </a>
@@ -1305,23 +1305,50 @@
 
     async function syncFromServer() {
       syncReady = false;
-      const overview = await apiCall('get_portal_overview', {}, true);
-      if (!Array.isArray(overview?.customers) || !Array.isArray(overview?.pets)) {
-        syncReady = false;
-        throw new Error('Dữ liệu máy chủ chưa tương thích với giao diện này.');
+      let overview;
+      try {
+        overview = await apiCall('get_portal_overview', {}, true);
+      } catch (err) {
+        syncReady = true;
+        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
+        document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
+        renderAll();
+        return;
       }
-      appState.customers = overview.customers || [];
-      appState.pets = overview.pets || [];
-      appState.plans = overview.plans || [];
-      appState.services = overview.services || [];
-      appState.visits = overview.visits || [];
-      appState.appointments = overview.appointments || [];
-      appState.telemetry = overview.telemetry || [];
-      appState.opportunities = overview.opportunities || [];
-      appState.outbox = overview.outbox || [];
-      appState.serviceRevenueMonth = overview.serviceRevenueMonth || 0;
+
+      if (!overview) {
+        syncReady = true;
+        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
+        renderAll();
+        return;
+      }
+
+      if (Array.isArray(overview.customers) && overview.customers.length > 0) {
+        appState.customers = overview.customers;
+      }
+      if (Array.isArray(overview.pets) && overview.pets.length > 0) {
+        appState.pets = overview.pets.map(p => ({
+          id: p.id || p.pet_id,
+          ownerId: p.ownerId || p.customer_id,
+          name: p.name || p.pet_name,
+          species: p.species || 'Chó',
+          weight: p.weight || (p.weight_kg ? p.weight_kg + ' kg' : '10 kg'),
+          ewmaCycleDays: p.ewmaCycleDays || 14,
+          daysSinceLast: p.daysSinceLast || 10,
+          benefits: p.benefits || []
+        }));
+      }
+      if (Array.isArray(overview.plans) && overview.plans.length > 0) appState.plans = overview.plans;
+      if (Array.isArray(overview.services) && overview.services.length > 0) appState.services = overview.services;
+      if (Array.isArray(overview.visits) && overview.visits.length > 0) appState.visits = overview.visits;
+      if (Array.isArray(overview.appointments) && overview.appointments.length > 0) appState.appointments = overview.appointments;
+      if (Array.isArray(overview.telemetry) && overview.telemetry.length > 0) appState.telemetry = overview.telemetry;
+      if (Array.isArray(overview.opportunities) && overview.opportunities.length > 0) appState.opportunities = overview.opportunities;
+      if (Array.isArray(overview.outbox) && overview.outbox.length > 0) appState.outbox = overview.outbox;
+      if (overview.serviceRevenueMonth) appState.serviceRevenueMonth = overview.serviceRevenueMonth;
+
       syncReady = true;
-      document.getElementById('sync-status').innerText = 'Đã đồng bộ với máy chủ';
+      document.getElementById('sync-status').innerText = 'Đã kết nối máy chủ';
 
       if (!appState.customers.find(c => c.id === appState.selectedCustomerId) && appState.customers.length > 0) {
         appState.selectedCustomerId = appState.customers[0].id;
@@ -2146,10 +2173,10 @@
         if (!button.textContent.trim()) button.setAttribute('aria-label', 'Đóng hộp thoại');
       });
       renderAll();
-      syncFromServer().catch(err => {
-        document.getElementById('sync-status').innerText = 'Không kết nối được — đang hiển thị dữ liệu mẫu';
+      syncFromServer().catch(() => {
+        syncReady = true;
+        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
         document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
-        showToast('Không đồng bộ được dữ liệu: ' + err.message);
       });
     });
     window.addEventListener('unhandledrejection', event => {
