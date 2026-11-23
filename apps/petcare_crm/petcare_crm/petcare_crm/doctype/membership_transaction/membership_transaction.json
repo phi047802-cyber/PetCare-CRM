@@ -82,7 +82,7 @@
    "fieldname": "payment_method",
    "fieldtype": "Select",
    "label": "Payment Method",
-   "options": "Cash\nBank Transfer\nMomo\nZaloPay\nCard",
+   "options": "Cash\nBank Transfer\nMomo\nZaloPay\nCard\nChuyển khoản VietQR\nTiền mặt tại quầy\nThẻ POS",
    "reqd": 1,
    "default": "Cash"
   },

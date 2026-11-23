@@ -538,9 +538,11 @@
         <div>
           <label class="block font-medium text-[#57534E] mb-1">Phương thức thanh toán</label>
           <select id="topup-method" class="input-clean w-full h-10 px-3">
-            <option value="Chuyển khoản VietQR">Chuyển khoản VietQR (Quét mã tức thì)</option>
-            <option value="Tiền mặt tại quầy">Tiền mặt tại quầy</option>
-            <option value="Thẻ POS">Quẹt thẻ ngân hàng (POS)</option>
+            <option value="Bank Transfer">Chuyển khoản VietQR (Quét mã tức thì)</option>
+            <option value="Cash">Tiền mặt tại quầy</option>
+            <option value="Card">Quẹt thẻ ngân hàng (POS)</option>
+            <option value="Momo">Ví điện tử MoMo</option>
+            <option value="ZaloPay">Ví điện tử ZaloPay</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t hairline">
@@ -1283,7 +1285,24 @@
       if (isGet) {
         const params = new URLSearchParams(args).toString();
         const res = await fetch(`/api/method/petcare_crm.api.${method}${params ? '?' + params : ''}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+        let errMsg = 'HTTP ' + res.status;
+        try {
+          const errData = await res.json();
+          if (errData._server_messages) {
+            const msgs = JSON.parse(errData._server_messages);
+            if (msgs.length) {
+              const parsed = JSON.parse(msgs[0]);
+              errMsg = parsed.message || errMsg;
+            }
+          } else if (errData.exception) {
+            errMsg = errData.exception.split(':').slice(1).join(':').trim() || errMsg;
+          } else if (errData.message) {
+            errMsg = typeof errData.message === 'string' ? errData.message : JSON.stringify(errData.message);
+          }
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
         const data = await res.json();
         return data.message;
       }
@@ -1295,7 +1314,24 @@
         },
         body: JSON.stringify(args)
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) {
+        let errMsg = 'HTTP ' + res.status;
+        try {
+          const errData = await res.json();
+          if (errData._server_messages) {
+            const msgs = JSON.parse(errData._server_messages);
+            if (msgs.length) {
+              const parsed = JSON.parse(msgs[0]);
+              errMsg = parsed.message || errMsg;
+            }
+          } else if (errData.exception) {
+            errMsg = errData.exception.split(':').slice(1).join(':').trim() || errMsg;
+          } else if (errData.message) {
+            errMsg = typeof errData.message === 'string' ? errData.message : JSON.stringify(errData.message);
+          }
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
       const data = await res.json();
       if (data.message?.success === false || data.message?.status === 'error') {
         throw new Error(data.message.message || data.message.error || 'Máy chủ không hoàn tất thao tác.');
@@ -1976,8 +2012,10 @@
       const submit = e.submitter;
       if (submit) submit.disabled = true;
       try {
+        const cust = appState.customers.find(c => c.id === appState.selectedCustomerId);
         const result = await apiCall('top_up_membership', {
           customer: appState.selectedCustomerId,
+          membership_name: cust?.membershipId || null,
           amount: amount,
           payment_method: payment_method
         });

@@ -2179,26 +2179,48 @@ def top_up_membership(membership_name=None, customer=None, pet=None, amount=0, p
     Sử dụng Row Lock (FOR UPDATE) để đảm bảo atomic.
     BẢO MẬT: Bắt buộc đăng nhập với vai trò hợp lệ.
     """
-    require_any_role(ROLE_CRM_MANAGER, ROLE_FRONT_DESK)
+    require_any_role(ROLE_CRM_MANAGER, ROLE_FRONT_DESK, ROLE_SALES)
     check_role_permission("Membership Transaction", "create", raise_exception=True)
 
     _check_rate_limit("top_up", max_requests=30, window_sec=60)
 
     actual_user = frappe.session.user
 
-
-
     membership_name = _sanitize_string(membership_name, max_len=140, allow_none=True)
-
     customer = _sanitize_string(customer, max_len=140, allow_none=True)
-
     pet = _sanitize_string(pet, max_len=140, allow_none=True)
-
     payment_method = _sanitize_string(payment_method, max_len=50)
-
     reference_no = _sanitize_string(reference_no, max_len=140, allow_none=True)
-
     notes = _sanitize_string(notes, max_len=500, allow_none=True)
+
+    # Normalize payment method to standard Membership Transaction options
+    pm_raw = str(payment_method or "").strip()
+    pm_upper = pm_raw.upper()
+    if any(k in pm_upper for k in ["VIETQR", "BANK", "CHUYỂN KHOẢN", "CHUYEN KHOAN", "TRANSFER", "QR"]):
+        payment_method = "Bank Transfer"
+    elif any(k in pm_upper for k in ["TIỀN MẶT", "TIEN MAT", "CASH"]):
+        payment_method = "Cash"
+    elif any(k in pm_upper for k in ["THẺ", "THE", "CARD", "POS", "CREDIT", "DEBIT"]):
+        payment_method = "Card"
+    elif "MOMO" in pm_upper:
+        payment_method = "Momo"
+    elif "ZALO" in pm_upper:
+        payment_method = "ZaloPay"
+    elif pm_raw in ("Cash", "Bank Transfer", "Momo", "ZaloPay", "Card"):
+        payment_method = pm_raw
+    else:
+        payment_method = "Cash"
+
+    # Resilient customer resolution: allow phone, email, or first_name if name key not found
+    if customer and frappe and hasattr(frappe, "db") and hasattr(frappe.db, "exists"):
+        if not frappe.db.exists("Contact", customer):
+            matched = (
+                frappe.db.get_value("Contact", {"phone": customer}, "name")
+                or frappe.db.get_value("Contact", {"email_id": customer}, "name")
+                or frappe.db.get_value("Contact", {"first_name": customer}, "name")
+            )
+            if matched:
+                customer = matched
 
 
 
