@@ -45,8 +45,18 @@ class PetCareAppointment(Document):
             frappe.throw(_(f"Không thể check-in lịch hẹn đã ở trạng thái {self.status}."))
 
         self.status = "Checked-In"
-        if technician:
-            self.assigned_staff = technician
+        valid_tech = technician or getattr(self, "assigned_staff", None)
+        if valid_tech and frappe and hasattr(frappe, "db") and hasattr(frappe.db, "exists"):
+            if not frappe.db.exists("User", valid_tech):
+                session_u = getattr(frappe.session, "user", None) if hasattr(frappe, "session") else None
+                if session_u and frappe.db.exists("User", session_u):
+                    valid_tech = session_u
+                elif frappe.db.exists("User", "Administrator"):
+                    valid_tech = "Administrator"
+                else:
+                    valid_tech = None
+        if valid_tech:
+            self.assigned_staff = valid_tech
 
         # Tu dong tao phieu Service Visit neu chua co
         visit_name = getattr(self, "linked_service_visit", None)
@@ -68,7 +78,7 @@ class PetCareAppointment(Document):
                 "visit_date": self.appointment_date,
                 "branch": getattr(self, "branch", None) or "CN-TRUNGTAM",
                 "original_price": original_price,
-                "technician": getattr(self, "assigned_staff", None) or technician,
+                "technician": valid_tech,
                 "status": "In Progress",
                 "notes": f"Khởi tạo từ lịch hẹn {self.name}. {getattr(self, 'notes', '') or ''}",
             })

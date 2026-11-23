@@ -185,10 +185,18 @@ class OmnichannelDispatcher:
             payload = SMSBrandnameAdapter.format_payload(recipient, raw_text, brandname=sender_id)
             preview_text = payload["message"]
         elif channel_upper == CHANNEL_EMAIL:
-            preview_text = ZaloZNSAdapter.render_preview(template_id, template_data)
+            preview_text = (
+                template_data.get("body")
+                or template_data.get("message")
+                or ZaloZNSAdapter.render_preview(template_id, template_data)
+            )
+            subject_text = (
+                template_data.get("subject")
+                or f"[PetCare CRM] Thông báo: {template_id}"
+            )
             payload = {
                 "recipient": recipient,
-                "subject": f"[PetCare CRM] Thông báo: {template_id}",
+                "subject": subject_text,
                 "body": preview_text,
             }
         else:
@@ -237,6 +245,7 @@ class OmnichannelDispatcher:
                     outbox_entry["error"] = str(e)
 
         return {
+            "success": True,
             "status": "success",
             "dispatch_id": outbox_entry["dispatch_id"],
             "channel": channel_upper,

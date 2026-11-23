@@ -46,7 +46,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Service Type",
-   "options": "Grooming\nSpa\nNail Care\nVaccination\nGeneral Health Check\nOther",
+   "options": "Grooming\nSpa\nNail Care\nVaccination\nGeneral Health Check\nOther\nCắt tỉa & Tạo kiểu (Grooming)\nTắm & Spa Thảo dược\nTiêm phòng & Vaccine\nKhám tổng quát & Điều trị",
    "reqd": 1,
    "search_index": 1
   },

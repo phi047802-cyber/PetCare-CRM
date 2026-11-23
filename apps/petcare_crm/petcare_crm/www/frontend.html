@@ -1825,8 +1825,14 @@
       const customer = document.getElementById('pos-customer').value;
       const pet = document.getElementById('pos-pet').value;
       const visit_date = document.getElementById('pos-date').value;
+      const svc = appState.services.find(s => s.id === appState.selectedServiceId) || appState.services[0];
       const res = await apiCall('quick_record_visit', {
-        customer, pet, service_id: appState.selectedServiceId, visit_date
+        customer,
+        pet,
+        service_type: svc ? svc.name : 'Grooming',
+        service_id: appState.selectedServiceId,
+        original_price: svc ? svc.price : 350000,
+        visit_date
       });
       if (res?.success) {
         appState.selectedCustomerId = customer;
@@ -2143,10 +2149,13 @@
 
     async function submitNewAppointment(e) {
       e.preventDefault();
+      const svcId = document.getElementById('apt-service').value;
+      const svc = appState.services.find(s => s.id === svcId);
       const res = await apiCall('create_appointment', {
         customer: document.getElementById('apt-customer').value,
         pet: document.getElementById('apt-pet').value,
-        service_id: document.getElementById('apt-service').value,
+        service_type: svc ? svc.name : 'Grooming',
+        service_id: svcId,
         appointment_date: document.getElementById('apt-date').value,
         appointment_time: document.getElementById('apt-time').value
       });
@@ -2177,9 +2186,12 @@
 
     async function submitNewLead(e) {
       e.preventDefault();
+      const val = Number(document.getElementById('new-opp-val').value || 0);
       const result = await apiCall('create_opportunity', {
         title: document.getElementById('new-opp-title').value.trim(),
-        value: Number(document.getElementById('new-opp-val').value || 0),
+        customer: appState.selectedCustomerId,
+        expected_amount: val,
+        value: val,
         stage: document.getElementById('new-opp-stage').value
       });
       if (!result?.success && result?.status !== 'success') throw new Error(result?.message || 'Không thể tạo cơ hội.');
