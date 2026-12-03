@@ -119,22 +119,28 @@
         </div>
       </div>
 
-      <div class="flex items-center space-x-3">
-        <button type="button" onclick="openCreateCustomerModalDesk()" class="px-3 py-1.5 rounded-md bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition" title="Thêm khách hàng & thú cưng mới">
-          <i class="fa-solid fa-user-plus"></i> + Thêm Khách Hàng
+      <div class="flex items-center space-x-2">
+        <button type="button" onclick="syncDeskWithServer(true)" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium shadow-2xs flex items-center gap-1.5 transition" title="Đồng bộ dữ liệu thời gian thực từ máy chủ preview">
+          <i class="fa-solid fa-rotate text-slate-500"></i> Đồng Bộ Live
         </button>
-        <button type="button" onclick="openEmailCenterModal()" class="px-3 py-1.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition" title="Trung tâm Email & Kiểm tra kết nối Mailtrap SMTP">
-          <i class="fa-solid fa-envelope text-sky-600"></i> Hộp Thư / Mailtrap
+        <button type="button" onclick="resetDeskServer()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium shadow-2xs flex items-center gap-1.5 transition" title="Khôi phục toàn bộ dữ liệu mẫu gốc">
+          <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Reset Mẫu
         </button>
-        <button type="button" onclick="openImportModalDesk()" class="px-3 py-1.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition" title="Import hàng loạt từ Excel / CSV">
-          <i class="fa-solid fa-file-excel text-emerald-700"></i> Import Data (Excel/CSV)
+        <button type="button" onclick="openCreateCustomerModalDesk()" class="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition" title="Thêm khách hàng & thú cưng mới">
+          <i class="fa-solid fa-user-plus text-xs"></i> + Thêm Khách Hàng
         </button>
-        <a href="/" class="px-3 py-1.5 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Quay lại Cổng tiếp nhận Web Portal">
+        <button type="button" onclick="openEmailCenterModal()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium shadow-2xs flex items-center gap-1.5 transition" title="Trung tâm Email & Kiểm tra kết nối Mailtrap SMTP">
+          <i class="fa-solid fa-envelope text-slate-500"></i> Hộp Thư
+        </button>
+        <button type="button" onclick="openImportModalDesk()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium shadow-2xs flex items-center gap-1.5 transition" title="Import hàng loạt từ Excel / CSV">
+          <i class="fa-solid fa-file-excel text-slate-500"></i> Import Data
+        </button>
+        <a href="/" class="px-2.5 py-1.5 rounded text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 text-xs font-medium flex items-center gap-1.5 transition" title="Quay lại Quầy POS / Portal">
           <i class="fa-solid fa-arrow-left text-slate-500"></i>
-          <span>Về Cổng Tiếp Nhận</span>
+          <span>Về Quầy POS</span>
         </a>
         <div class="flex items-center space-x-2 pl-2 border-l border-slate-200 text-xs text-slate-600">
-          <div class="w-7 h-7 rounded-full bg-teal-700 text-white flex items-center justify-center font-extrabold text-xs">A</div>
+          <div class="w-7 h-7 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs">A</div>
           <span class="font-bold text-slate-800 hidden sm:inline">Administrator</span>
         </div>
       </div>
@@ -144,20 +150,15 @@
   <!-- WORKSPACE MAIN CONTENT -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-grow">
 
-    <!-- Workspace Banner -->
-    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <!-- Workspace Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
       <div>
-        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-          <i class="fa-solid fa-paw text-teal-600"></i>
-          <span>Không Gian Làm Việc: PetCare CRM</span>
-        </h1>
+        <h1 class="text-lg font-bold text-slate-900 tracking-tight">PetCare CRM Workspace</h1>
+        <div class="text-xs text-slate-500">Quản trị danh mục khách hàng, hồ sơ thú cưng, lịch hẹn và gói thẻ hội viên</div>
       </div>
-      <div class="flex items-center flex-wrap gap-2.5">
-        <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-lg border border-emerald-200 font-medium shadow-2xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Trạng thái: Hoạt động
-        </span>
-        <button onclick="openModal('kpis')" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs flex items-center gap-1.5 transition shadow-2xs">
-          <i class="fa-solid fa-chart-line text-teal-600"></i> Báo Cáo KPI
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('kpis')" class="px-3 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs">
+          <i class="fa-solid fa-chart-line text-slate-500"></i> Báo Cáo KPI
         </button>
       </div>
     </div>
@@ -170,75 +171,63 @@
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- New Leads -->
-        <div onclick="openModal('leads')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-blue-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-blue-600 flex items-center justify-between">
+        <div onclick="openModal('leads')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Khách Tiềm Năng</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-solid fa-arrow-trend-up text-slate-400 text-[11px]"></i>
           </div>
-          <div id="stat-leads-count" class="text-2xl font-black text-blue-600 mt-1">12 <span class="text-xs font-semibold text-slate-400">Leads</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-arrow-trend-up text-blue-500"></i> Phễu tiếp thị
-          </div>
+          <div id="stat-leads-count" class="text-2xl font-bold text-slate-900 mt-1">12 <span class="text-xs font-normal text-slate-400">Leads</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Đang tương tác</div>
         </div>
 
         <!-- Due Soon Pets -->
-        <div onclick="openModal('recommendations', 'DUE_SOON')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-amber-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-amber-600 flex items-center justify-between">
+        <div onclick="openModal('recommendations', 'DUE_SOON')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Sắp Đến Hạn</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-solid fa-clock text-amber-600 text-[11px]"></i>
           </div>
-          <div id="stat-due-soon-count" class="text-2xl font-black text-amber-600 mt-1">5 <span class="text-xs font-semibold text-slate-400">Pets</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-clock text-amber-500"></i> Cần đặt lịch
-          </div>
+          <div id="stat-due-soon-count" class="text-2xl font-bold text-slate-900 mt-1">5 <span class="text-xs font-normal text-slate-400">Pets</span></div>
+          <div class="text-[11px] text-amber-700 font-medium mt-1">Cần đặt lịch</div>
         </div>
 
         <!-- At Risk Pets -->
-        <div onclick="openModal('recommendations', 'AT_RISK')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-red-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-red-600 flex items-center justify-between">
+        <div onclick="openModal('recommendations', 'AT_RISK')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Cần Tái Khám</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-solid fa-triangle-exclamation text-rose-600 text-[11px]"></i>
           </div>
-          <div id="stat-at-risk-count" class="text-2xl font-black text-red-600 mt-1">3 <span class="text-xs font-semibold text-slate-400">Pets</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Quá chu kỳ
-          </div>
+          <div id="stat-at-risk-count" class="text-2xl font-bold text-slate-900 mt-1">3 <span class="text-xs font-normal text-slate-400">Pets</span></div>
+          <div class="text-[11px] text-rose-700 font-medium mt-1">Quá chu kỳ</div>
         </div>
 
         <!-- Active Memberships -->
-        <div onclick="openModal('memberships')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-emerald-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-emerald-600 flex items-center justify-between">
+        <div onclick="openModal('memberships')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Hội Viên Active</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-solid fa-id-card text-slate-400 text-[11px]"></i>
           </div>
-          <div id="stat-memberships-count" class="text-2xl font-black text-emerald-600 mt-1">45 <span class="text-xs font-semibold text-slate-400">Active</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-id-card text-emerald-500"></i> Gói trả trước
-          </div>
+          <div id="stat-memberships-count" class="text-2xl font-bold text-slate-900 mt-1">45 <span class="text-xs font-normal text-slate-400">Active</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Gói trả trước</div>
         </div>
 
         <!-- Open Cases -->
-        <div onclick="openModal('cases')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-purple-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-purple-600 flex items-center justify-between">
+        <div onclick="openModal('cases')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Khiếu Nại Đang Xử Lý</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-solid fa-comments text-slate-400 text-[11px]"></i>
           </div>
-          <div id="stat-cases-count" class="text-2xl font-black text-purple-600 mt-1">2 <span class="text-xs font-semibold text-slate-400">Cases</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-comments text-purple-500"></i> Chờ phản hồi
-          </div>
+          <div id="stat-cases-count" class="text-2xl font-bold text-slate-900 mt-1">2 <span class="text-xs font-normal text-slate-400">Cases</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Chờ phản hồi</div>
         </div>
 
         <!-- WooCommerce Orders -->
-        <div onclick="openModal('woocommerce')" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs hover:border-indigo-500 hover-card transition cursor-pointer group">
-          <div class="text-xs text-slate-500 font-bold group-hover:text-indigo-600 flex items-center justify-between">
+        <div onclick="openModal('woocommerce')" class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-slate-400 transition cursor-pointer">
+          <div class="text-xs text-slate-500 font-semibold flex items-center justify-between">
             <span>Đơn Hàng Online</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-0 group-hover:opacity-100 transition"></i>
+            <i class="fa-brands fa-wordpress text-slate-400 text-[11px]"></i>
           </div>
-          <div id="stat-wc-count" class="text-2xl font-black text-indigo-600 mt-1">3 <span class="text-xs font-semibold text-slate-400">Orders</span></div>
-          <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-            <i class="fa-brands fa-wordpress text-indigo-500"></i> WooCommerce
-          </div>
+          <div id="stat-wc-count" class="text-2xl font-bold text-slate-900 mt-1">3 <span class="text-xs font-normal text-slate-400">Orders</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">WooCommerce</div>
         </div>
       </div>
     </div>
@@ -328,11 +317,11 @@
           </ul>
         </div>
 
-        <!-- Module 4: Care Intelligence & Retention -->
+        <!-- Module 4: Nhắc Lịch & Giữ Chân Khách Hàng -->
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
           <div class="flex items-center space-x-2 text-slate-900 font-bold text-sm border-b border-slate-100 pb-2.5">
-            <i class="fa-solid fa-brain text-purple-600"></i>
-            <span>Care Intelligence & Retention</span>
+            <i class="fa-solid fa-bell text-purple-600"></i>
+            <span>Nhắc Lịch &amp; Giữ Chân Khách Hàng</span>
           </div>
           <ul class="space-y-1 text-xs">
             <li onclick="openModal('recommendations')" class="flex items-center justify-between p-2 hover:bg-purple-50 hover:text-purple-950 rounded-lg cursor-pointer transition font-semibold">
@@ -489,7 +478,7 @@
     // ─────────────────────────────────────────────────────────────────
     // IN-MEMORY LIVE STORE FOR DESK WORKSPACE
     // ─────────────────────────────────────────────────────────────────
-        const DESK_DATA = {
+        let DESK_DATA = {
   "leads": [
     {
       "id": "LEAD-2026-0001",
@@ -3908,12 +3897,137 @@ Nguyễn Minh Triết, 0987654321, triet.nguyen@demo.vn, 78 Hai Bà Trưng, Bé 
       if (elCases) elCases.innerHTML = `${casesCount} <span class="text-xs font-semibold text-slate-400">Cases</span>`;
     }
 
+    // Đồng bộ và Khôi phục dữ liệu Live với máy chủ Preview
+    async function syncDeskWithServer(notify = false) {
+      try {
+        const res = await fetch('/api/method/petcare_crm.api.get_portal_overview');
+        if (!res.ok) return;
+        const json = await res.json();
+        const live = json.message || json;
+        if (!live || !Array.isArray(live.customers)) return;
+
+        // Đồng bộ danh sách khách hàng
+        if (Array.isArray(live.customers)) {
+          live.customers.forEach(lc => {
+            const existing = DESK_DATA.customers.find(c => c.id === lc.id || c.phone === lc.phone);
+            if (existing) {
+              if (lc.wallet !== undefined && lc.wallet !== null) existing.wallet = lc.wallet;
+              if (lc.tier) existing.membership = lc.tier;
+              if (lc.lastVisit) existing.last_visit = lc.lastVisit;
+            } else {
+              DESK_DATA.customers.unshift({
+                id: lc.id,
+                name: lc.name,
+                phone: lc.phone,
+                email: lc.email,
+                membership: lc.tier || 'Thành viên mới',
+                wallet: lc.wallet || 0,
+                last_visit: lc.lastVisit || '—'
+              });
+            }
+          });
+        }
+
+        // Đồng bộ danh sách thú cưng
+        if (Array.isArray(live.pets)) {
+          live.pets.forEach(lp => {
+            const existing = DESK_DATA.pets.find(p => p.id === lp.id);
+            if (!existing) {
+              const owner = DESK_DATA.customers.find(c => c.id === lp.ownerId)?.name || lp.ownerId;
+              DESK_DATA.pets.unshift({
+                id: lp.id,
+                name: lp.name,
+                species: lp.kind === 'cat' ? 'Mèo' : 'Chó',
+                breed: lp.species || '',
+                owner: owner,
+                phone: DESK_DATA.customers.find(c => c.id === lp.ownerId)?.phone || '—',
+                weight: lp.weight || '5.0 kg',
+                cycle: `${lp.ewmaCycleDays || 14} ngày`
+              });
+            }
+          });
+        }
+
+        // Đồng bộ danh sách lịch hẹn
+        if (Array.isArray(live.appointments)) {
+          live.appointments.forEach(la => {
+            const existing = DESK_DATA.appointments.find(a => a.id === la.id);
+            if (existing) {
+              existing.status = la.status;
+            } else {
+              DESK_DATA.appointments.unshift({
+                id: la.id,
+                customer: la.customerName || la.customerId,
+                pet: la.petName || la.petId,
+                service: la.serviceName,
+                date: la.date,
+                time: la.time,
+                staff: la.staff,
+                status: la.status
+              });
+            }
+          });
+        }
+
+        // Đồng bộ phiếu dịch vụ (Visits)
+        if (Array.isArray(live.visits)) {
+          live.visits.forEach(lv => {
+            const existing = DESK_DATA.visits.find(v => v.id === lv.id);
+            if (!existing) {
+              const custName = DESK_DATA.customers.find(c => c.id === lv.customerId)?.name || lv.customerId;
+              DESK_DATA.visits.unshift({
+                id: lv.id,
+                customer: custName,
+                pet: lv.petName,
+                service: lv.serviceName,
+                date: lv.date,
+                amount: lv.final !== undefined ? lv.final : (lv.orig || 0),
+                status: 'Hoàn thành',
+                notes: lv.note || ''
+              });
+            }
+          });
+        }
+
+        // Cập nhật số liệu Header Desk
+        updateDeskHeaderStats();
+        if (notify) {
+          showToast('Đã đồng bộ dữ liệu thời gian thực từ máy chủ!', 'success');
+        }
+      } catch (err) {
+        if (notify) showToast('Không thể kết nối máy chủ để đồng bộ.', 'error');
+      }
+    }
+
+    async function resetDeskServer() {
+      if (!confirm('Khôi phục toàn bộ dữ liệu mẫu ban đầu trên máy chủ? Thao tác này sẽ xoá các phiếu và khách hàng vừa tạo trong buổi thử nghiệm.')) return;
+      try {
+        const res = await fetch('/api/method/petcare_crm.api.reset_demo_dataset', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: '{}'
+        });
+        if (res.ok) {
+          showToast('Đã khôi phục dữ liệu mẫu!', 'success');
+          setTimeout(() => location.reload(), 600);
+        } else {
+          showToast('Máy chủ trả về lỗi khi reset.', 'error');
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối khi gửi yêu cầu reset.', 'error');
+      }
+    }
+
     // Khởi tạo và đồng bộ số liệu Dashboard ban đầu
     document.addEventListener('DOMContentLoaded', () => {
       updateDeskHeaderStats();
+      syncDeskWithServer(false);
     });
     // Gọi trực tiếp phòng trường hợp DOMContentLoaded đã kích hoạt
-    setTimeout(updateDeskHeaderStats, 50);
+    setTimeout(() => {
+      updateDeskHeaderStats();
+      syncDeskWithServer(false);
+    }, 50);
 
     // =========================================================================
     // OUTREACH MODAL (GỬI TIN NHẮN / NHẮC HẸN)

@@ -170,7 +170,7 @@ class TaskManager:
                 "reference_name": reference_name,
                 "status": "Open",
             },
-            ["name", "allocated_to", "description", "priority"],
+            ["name", "allocated_to", "description", "priority", "date"],
             as_dict=True,
         )
 

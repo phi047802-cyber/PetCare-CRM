@@ -54,21 +54,24 @@ python start_preview.py
 
 ### Cách 2: Khởi Chạy Toàn Bộ Bằng Docker Compose (Production / Full Stack)
 ```bash
-# 1. Khởi động containers
-docker compose -f compose.yaml -f overrides/compose.mariadb.yaml -f overrides/compose.redis.yaml --project-name petcare up -d
+# 1. Khởi động containers (sử dụng compose tại thư mục docker-local)
+docker compose -f docker-local/compose.yaml up -d
 
-# 2. Cài đặt app và migrate
-docker exec -it petcare-backend-1 bench --site petcare.localhost install-app petcare_crm
-docker exec -it petcare-backend-1 bench --site petcare.localhost migrate
+# 2. Cài đặt app và migrate (nếu cần cập nhật schema)
+docker exec -it petcare-frappe-local-backend-1 bench --site petcare.localhost migrate
 
 # 3. Nạp dữ liệu demo thuần Việt chuẩn Prompt 10
-docker exec -it petcare-backend-1 bench --site petcare.localhost execute petcare_crm.patches.v1_0.seed_demo_data.execute
+docker exec -it petcare-frappe-local-backend-1 bench --site petcare.localhost execute petcare_crm.patches.v1_0.seed_demo_data.execute
 
 # 4. Xác minh số lượng, quan hệ và trạng thái của dataset (kết quả phải PASS)
-docker exec -it petcare-backend-1 bench --site petcare.localhost execute petcare_crm.patches.v1_0.validate_demo_data.execute
+docker exec -it petcare-frappe-local-backend-1 bench --site petcare.localhost execute petcare_crm.patches.v1_0.validate_demo_data.execute
 ```
+* **Địa chỉ truy cập**: `http://localhost:8088` (hoặc `http://localhost:8088/desk`)
+* **Tài khoản quản trị**: `Administrator` / Mật khẩu cấu hình trong `docker-local/.env` (`PETCARE_ADMIN_PASSWORD`)
 
-### Cách 2: Khởi Chạy Native Trên Frappe Bench
+---
+
+### Cách 3: Khởi Chạy Native Trên Frappe Bench
 ```bash
 bench --site [ten_site] install-app petcare_crm
 bench --site [ten_site] migrate
@@ -79,9 +82,9 @@ bench start
 
 Tài liệu dataset, kịch bản demo và checklist ảnh minh chứng nằm tại [`deliverables/demo-data/DEMO_DATASET_EVIDENCE.md`](deliverables/demo-data/DEMO_DATASET_EVIDENCE.md).
 
-* **Địa chỉ truy cập**: `http://localhost:8080` (hoặc `http://petcare.localhost:8080`)
+* **Địa chỉ truy cập**: `http://localhost:8000` (hoặc `http://petcare.localhost:8000`)
 * **Tài khoản quản trị**: `Administrator` / mật khẩu riêng đã cấu hình khi tạo site (không lưu trong Git)
-* **Workspace chính**: `http://localhost:8080/app/petcare-crm`
+* **Workspace chính**: `http://localhost:8000/app/petcare-crm`
 
 ---
 

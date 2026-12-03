@@ -791,6 +791,24 @@ class TestAllApiFunctions(unittest.TestCase):
             with self.assertRaises(MockValidationError):
                 api.renew_membership(membership_name="MEM-001", customer="CUST-001")
 
+    def test_41_best_benefit_ignores_future_membership(self):
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        future_end = (date.today() + timedelta(days=30)).isoformat()
+        mock_frappe.get_all = MagicMock(return_value=[{
+            "name": "MEM-FUTURE", "membership_plan": "Gold", "pet": None,
+            "start_date": tomorrow, "end_date": future_end,
+        }])
+        result = api.suggest_best_benefit("CUST-001", "Grooming", 300000)
+        self.assertFalse(result["found"])
+
+    def test_42_best_benefit_rejects_nonfinite_amount(self):
+        with self.assertRaises(MockValidationError):
+            api.suggest_best_benefit("CUST-001", "Grooming", float("nan"))
+
+    def test_top_up_rejects_membership_of_another_customer(self):
+        with self.assertRaises(MockValidationError):
+            api.top_up_membership(membership_name="MEM-001", customer="OTHER-CUSTOMER", amount=100000)
+
 
 if __name__ == "__main__":
     unittest.main()

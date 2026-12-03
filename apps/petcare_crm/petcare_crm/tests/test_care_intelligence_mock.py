@@ -101,6 +101,15 @@ class TestCareIntelligenceMock(unittest.TestCase):
         self.assertEqual(result.last_visit_date, date(2026, 10, 1))
         self.assertEqual(result.typical_interval, 30)
 
+    def test_duplicate_day_does_not_inflate_prediction_confidence(self):
+        visits = [
+            {"pet": "PET-MOCHI", "service_type": "Grooming", "visit_date": day}
+            for day in ["2026-09-01", "2026-09-01", "2026-09-01", "2026-10-01"]
+        ]
+        result = CarePatternAnalyzer.analyze_pattern("PET-MOCHI", "Grooming", visits)
+        self.assertEqual(result.confidence, "LOW")
+        self.assertEqual(result.typical_interval, 30)
+
     # ─────────────────────────────────────────────────────────────────
     # Scenario 2: 1 Service Visit
     # ─────────────────────────────────────────────────────────────────

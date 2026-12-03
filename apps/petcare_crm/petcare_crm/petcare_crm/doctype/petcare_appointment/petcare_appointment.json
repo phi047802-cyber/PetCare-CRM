@@ -17,6 +17,7 @@
   "branch",
   "status",
   "assigned_staff",
+  "walk_in_request_key",
   "column_break_1",
   "notes",
   "linked_service_visit",
@@ -98,6 +99,14 @@
    "in_list_view": 1,
    "label": "Assigned Staff",
    "options": "User"
+  },
+  {
+   "fieldname": "walk_in_request_key",
+   "fieldtype": "Data",
+   "label": "Walk-in Request Key",
+   "hidden": 1,
+   "read_only": 1,
+   "unique": 1
   },
   {
    "fieldname": "column_break_1",

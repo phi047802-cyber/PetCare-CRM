@@ -83,6 +83,8 @@ class PetCareAppointment(Document):
         """Huy lich hen co luu ly do."""
         if self.status == "Completed":
             frappe.throw(_("Không thể hủy lịch hẹn đã hoàn thành dịch vụ."))
+        if self.status == "Checked-In":
+            frappe.throw(_("Lịch đã check-in có phiếu dịch vụ; cần xử lý phiếu trước khi hủy lịch."))
         self.status = "Cancelled"
         if reason:
             self.cancellation_reason = reason

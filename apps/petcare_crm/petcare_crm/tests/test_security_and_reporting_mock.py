@@ -275,6 +275,28 @@ class TestSecurityAndReportingMock(unittest.TestCase):
         self.assertEqual(r_metrics["at_risk_total"], 1)
         self.assertEqual(r_metrics["conversion_rate_pct"], 33.3)
 
+    def test_reporting_date_range_and_completed_only(self):
+        mock_frappe.db.get_list.return_value = []
+        AnalyticsService.get_lead_conversion_metrics("2026-11-01", "2026-11-30")
+        call = mock_frappe.db.get_list.call_args.kwargs
+        self.assertEqual(call["filters"]["creation"], ["between", ["2026-11-01 00:00:00", "2026-11-30 23:59:59.999999"]])
+        self.assertEqual(call["limit_page_length"], 0)
+        AnalyticsService.get_service_visit_metrics("2026-11-01", "2026-11-30")
+        call = mock_frappe.db.get_list.call_args.kwargs
+        self.assertEqual(call["filters"], {"status": "Completed", "visit_date": ["between", ["2026-11-01", "2026-11-30"]]})
+        visits = [
+            {"status": "Completed", "original_price": 100, "discount_amount": 0, "final_price": 0},
+            {"status": "Draft", "original_price": 200, "final_price": 200},
+            {"status": "In Progress", "original_price": 300, "final_price": 300},
+            {"status": "Cancelled", "original_price": 400, "final_price": 400},
+        ]
+        metrics = AnalyticsService.get_service_visit_metrics(visits_store=visits)
+        self.assertEqual(metrics["total_service_visits"], 1)
+        self.assertEqual(metrics["net_revenue"], 0)
+        branches = AnalyticsService.get_branch_comparison_metrics(visits_store=visits)
+        self.assertEqual(sum(b["visit_count"] for b in branches["branches"]), 1)
+        self.assertEqual(sum(b["net_revenue"] for b in branches["branches"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

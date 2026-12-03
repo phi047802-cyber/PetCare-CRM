@@ -28,3 +28,4 @@ _prompts/
 Thumbs.db
 desktop.ini
 *.bak
+docker-local/.env

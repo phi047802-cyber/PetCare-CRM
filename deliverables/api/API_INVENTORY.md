@@ -5,7 +5,7 @@
 > **Nền tảng**: Frappe Framework v15, Python, MariaDB
 > **Giao thức**: REST API & Whitelisted RPC  
 > **Mã tài liệu**: `DOC-API-INVENTORY-2026`  
-> **Tổng số API Whitelisted thực tế**: **56 endpoints** (48 yêu cầu xác thực + 8 Public Guest được bảo vệ)
+> **Tổng số API Whitelisted thực tế**: **59 endpoints** (51 yêu cầu xác thực + 8 Public Guest được bảo vệ)
 > **Kiểm chứng**: Tên API, chữ ký tham số và trạng thái Guest được trích trực tiếp từ `petcare_crm/api.py` bằng AST.
 
 ---
@@ -13,7 +13,7 @@
 ## 1. NGUYÊN TẮC QUẢN TRỊ AN TOÀN & BẢO VỆ TOKEN
 1. **Không bao giờ đưa Credential thật vào tài liệu**: Mọi cú pháp cURL, Postman Collection và Environment mẫu đều dùng placeholder dạng biến môi trường: `{{base_url}}`, `{{api_key}}`, `{{api_secret}}`.
 2. **Phân biệt rạch ròi REST Method & Quyền truy cập**:
-   * **Authenticated Endpoints (48 APIs)**: Bắt buộc phiên đăng nhập Session Cookie hoặc Token Header `Authorization: token {{api_key}}:{{api_secret}}`, sau đó kiểm tra backend RBAC.
+   * **Authenticated Endpoints (51 APIs)**: Bắt buộc phiên đăng nhập Session Cookie hoặc Token Header `Authorization: token {{api_key}}:{{api_secret}}`, sau đó kiểm tra backend RBAC.
    * **Public Guest Endpoints (8 APIs)**: Được phép truy cập không cần đăng nhập; cơ chế bảo vệ tùy luồng gồm **Rate Limiting/Honeypot** cho form công khai, **session hoặc token có kiểm tra ownership** cho Owner Portal, và **HMAC-SHA256** cho webhook.
 3. **Phân loại Trạng thái Kiểm chứng**:
    * `[VERIFIED LOCAL]`: Đã được kiểm tra bằng bộ test local và hợp đồng mã nguồn.
@@ -78,6 +78,9 @@
 | **51** | `create_appointment` | `/api/method/petcare_crm.api.create_appointment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer (req), pet (req), service_type (req), appointment_date (req), appointment_time (req), branch (opt, default='CN-TRUNGTAM'), service (opt, default=None), assigned_staff (opt, default=None), notes (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **52** | `get_appointments` | `/api/method/petcare_crm.api.get_appointments` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer (opt, default=None), branch (opt, default=None), from_date (opt, default=None), to_date (opt, default=None), status (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **53** | `check_in_appointment` | `/api/method/petcare_crm.api.check_in_appointment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | appointment_name (req), technician (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
+| **57** | `complete_appointment_service` | `/api/method/petcare_crm.api.complete_appointment_service` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | appointment_name (req) | Kết quả hoàn tất và phiếu dịch vụ | Hoàn tất lịch đã check-in; tính quyền lợi trong cùng giao dịch | `ValidationError / PermissionError` | Kiểm thử Frappe | Cần xác minh phân quyền và giao dịch thực tế |
+| **58** | `check_in_walk_in` | `/api/method/petcare_crm.api.check_in_walk_in` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer, pet, service, request_key (UUID) | Lịch tiếp nhận và phiếu dịch vụ | Tiếp nhận khách không hẹn trước, chống lặp theo mã yêu cầu | `ValidationError / PermissionError` | Kiểm thử Frappe | Cần kiểm thử quyền và giao dịch đồng thời |
+| **59** | `assign_care_followup` | `/api/method/petcare_crm.api.assign_care_followup` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | recommendation_name, due_date | Việc theo dõi | Giao một việc đang mở cho tài khoản hiện tại | `ValidationError / PermissionError` | Kiểm thử Frappe | Cần kiểm thử quyền thực tế |
 | **54** | `cancel_appointment` | `/api/method/petcare_crm.api.cancel_appointment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | appointment_name (req), reason (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **55** | `woocommerce_order_webhook` | `/api/method/petcare_crm.api.woocommerce_order_webhook` | `POST` | Public Guest (allow_guest=True) — bắt buộc chữ ký HMAC-SHA256 | payload (opt, default=None), signature (opt, default=None), topic (opt, default=None), delivery_id (opt, default=None), source_url (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **56** | `suggest_best_benefit` | `/api/method/petcare_crm.api.suggest_best_benefit` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer (req), service_type (req), original_price (opt, default=0.0), pet (opt, default=None), check_date (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
@@ -90,10 +93,10 @@
 ┌──────────────────────────────────────────────┬──────────┐
 │ Loại truy cập                                │ Số lượng │
 ├──────────────────────────────────────────────┼──────────┤
-│ Frappe Session/Token + backend RBAC          │       48 │
+│ Frappe Session/Token + backend RBAC          │       51 │
 │ Public Guest có cơ chế bảo vệ riêng          │        8 │
 ├──────────────────────────────────────────────┼──────────┤
-│ TỔNG CỘNG                                    │       56 │
+│ TỔNG CỘNG                                    │       59 │
 └──────────────────────────────────────────────┴──────────┘
 ```
 

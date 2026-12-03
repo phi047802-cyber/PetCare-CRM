@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"petcare_header\",\"type\":\"header\",\"data\":{\"text\":\"PetCare CRM Dashboard\",\"level\":4}},{\"id\":\"petcare_shortcuts\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Shortcuts\"}},{\"id\":\"petcare_spacer\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"petcare_cards\",\"type\":\"card\",\"data\":{\"card_name\":\"Modules\"}}]",
+ "content": "[{\"id\":\"pc_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\"><b>PetCare CRM Workspace</b></span>\",\"col\":12}},{\"id\":\"pc_intro\",\"type\":\"paragraph\",\"data\":{\"text\":\"Quản lý khách hàng, thú cưng, hội viên và chăm sóc trên Frappe.\",\"col\":12}},{\"id\":\"pc_action_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Mở giao diện PetCare\",\"col\":3}},{\"id\":\"pc_action_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thêm khách hàng\",\"col\":3}},{\"id\":\"pc_action_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Báo cáo KPI\",\"col\":3}},{\"id\":\"pc_metrics_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Chỉ số vận hành</b></span>\",\"col\":12}},{\"id\":\"pc_metric_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thẻ trạng thái Active\",\"col\":2}},{\"id\":\"pc_metric_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sắp đến hạn (mới)\",\"col\":2}},{\"id\":\"pc_metric_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nguy cơ rời bỏ (mới)\",\"col\":2}},{\"id\":\"pc_metric_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Khách tiềm năng mới\",\"col\":2}},{\"id\":\"pc_metric_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Phản hồi đang xử lý\",\"col\":2}},{\"id\":\"pc_metric_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Đơn hàng online\",\"col\":2}},{\"id\":\"pc_modules_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Danh mục nghiệp vụ</b></span>\",\"col\":12}},{\"id\":\"pc_group_0\",\"type\":\"card\",\"data\":{\"card_name\":\"Hội viên & Quyền lợi\",\"col\":4}},{\"id\":\"pc_group_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Chăm sóc & Nhắc lịch\",\"col\":4}},{\"id\":\"pc_group_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Khách hàng & Cơ hội\",\"col\":4}},{\"id\":\"pc_group_3\",\"type\":\"card\",\"data\":{\"card_name\":\"Thú cưng & Dịch vụ\",\"col\":4}},{\"id\":\"pc_group_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Phân tích & Báo cáo\",\"col\":4}},{\"id\":\"pc_group_5\",\"type\":\"card\",\"data\":{\"card_name\":\"Kết nối WooCommerce\",\"col\":4}}]",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -11,222 +11,228 @@
  "label": "PetCare CRM",
  "links": [
   {
+   "type": "Card Break",
+   "label": "Hội viên & Quyền lợi",
+   "link_count": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Commerce Integrations",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "WooCommerce Orders",
-     "link_count": 0,
-     "link_to": "WooCommerce Order Sync",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "onboard": 0
   },
   {
+   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "CRM Core & Leads",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "PetCare Leads",
-     "link_count": 0,
-     "link_to": "PetCare Lead",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Sales Opportunities",
-     "link_count": 0,
-     "link_to": "PetCare Opportunity",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Customers & Contacts",
-     "link_count": 0,
-     "link_to": "Contact",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "label": "Gói hội viên",
+   "link_count": 0,
+   "link_to": "Membership Plan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
+   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Pet & Service Operations",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Pet Profiles",
-     "link_count": 0,
-     "link_to": "Pet",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Service Catalog",
-     "link_count": 0,
-     "link_to": "PetCare Service",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Service Visits",
-     "link_count": 0,
-     "link_to": "Service Visit",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Service Cases & Complaints",
-     "link_count": 0,
-     "link_to": "PetCare Case",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Appointments / Scheduling",
-     "link_count": 0,
-     "link_to": "PetCare Appointment",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "label": "Thẻ hội viên",
+   "link_count": 0,
+   "link_to": "Customer Membership",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
+   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Membership & Loyalty",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Membership Plans",
-     "link_count": 0,
-     "link_to": "Membership Plan",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Customer Memberships",
-     "link_count": 0,
-     "link_to": "Customer Membership",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Benefit Redemption Ledger",
-     "link_count": 0,
-     "link_to": "Benefit Redemption Ledger",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Wallet Transactions",
-     "link_count": 0,
-     "link_to": "Membership Transaction",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "label": "Lịch sử dùng quyền lợi",
+   "link_count": 0,
+   "link_to": "Benefit Redemption Ledger",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
+   "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Care Intelligence & Tasks",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Care Recommendations",
-     "link_count": 0,
-     "link_to": "Care Recommendation",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    },
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 0,
-     "label": "Staff Tasks / ToDos",
-     "link_count": 0,
-     "link_to": "ToDo",
-     "link_type": "DocType",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "label": "Giao dịch ví",
+   "link_count": 0,
+   "link_to": "Membership Transaction",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
+   "type": "Card Break",
+   "label": "Chăm sóc & Nhắc lịch",
+   "link_count": 2,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Analytics & Reports",
-   "links": [
-    {
-     "dependencies": "",
-     "hidden": 0,
-     "is_query_report": 1,
-     "label": "PetCare KPI Overview",
-     "link_count": 0,
-     "link_to": "petcare_kpi_overview",
-     "link_type": "Report",
-     "onboard": 0,
-     "type": "Link"
-    }
-   ]
+   "onboard": 0
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Đề xuất chăm sóc",
+   "link_count": 0,
+   "link_to": "Care Recommendation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Việc theo dõi",
+   "link_count": 0,
+   "link_to": "ToDo",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "type": "Card Break",
+   "label": "Khách hàng & Cơ hội",
+   "link_count": 3,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Khách tiềm năng",
+   "link_count": 0,
+   "link_to": "PetCare Lead",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cơ hội bán hàng",
+   "link_count": 0,
+   "link_to": "PetCare Opportunity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Danh sách khách hàng",
+   "link_count": 0,
+   "link_to": "Contact",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "type": "Card Break",
+   "label": "Thú cưng & Dịch vụ",
+   "link_count": 5,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hồ sơ thú cưng",
+   "link_count": 0,
+   "link_to": "Pet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Danh mục dịch vụ",
+   "link_count": 0,
+   "link_to": "PetCare Service",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lượt dịch vụ",
+   "link_count": 0,
+   "link_to": "Service Visit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Phản hồi & Khiếu nại",
+   "link_count": 0,
+   "link_to": "PetCare Case",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lịch hẹn",
+   "link_count": 0,
+   "link_to": "PetCare Appointment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "type": "Card Break",
+   "label": "Phân tích & Báo cáo",
+   "link_count": 1,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Báo cáo KPI",
+   "link_count": 0,
+   "link_to": "PetCare KPI Overview",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "type": "Card Break",
+   "label": "Kết nối WooCommerce",
+   "link_count": 1,
+   "hidden": 0,
+   "is_query_report": 0,
+   "onboard": 0
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Đơn hàng WooCommerce",
+   "link_count": 0,
+   "link_to": "WooCommerce Order Sync",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
  "module": "PetCare CRM",
@@ -249,24 +255,46 @@
   },
   {
    "role": "PetCare Analyst"
+  },
+  {
+   "role": "PetCare Front Desk"
   }
  ],
  "sequence_id": 1,
  "shortcuts": [
   {
-   "color": "Blue",
+   "type": "URL",
+   "label": "Mở giao diện PetCare",
+   "url": "/",
+   "color": "Teal"
+  },
+  {
+   "type": "DocType",
+   "doc_view": "New",
+   "label": "Thêm khách hàng",
+   "link_to": "Contact",
+   "color": "Green"
+  },
+  {
+   "type": "Report",
+   "label": "Báo cáo KPI",
+   "link_to": "PetCare KPI Overview",
+   "color": "Blue"
+  },
+  {
+   "color": "Green",
    "doc_view": "List",
-   "format": "{} Leads",
-   "label": "New Leads",
-   "link_to": "PetCare Lead",
-   "stats_filter": "[[\"PetCare Lead\",\"status\",\"=\",\"New\"]]",
+   "format": "{} thẻ",
+   "label": "Thẻ trạng thái Active",
+   "link_to": "Customer Membership",
+   "stats_filter": "[[\"Customer Membership\",\"status\",\"=\",\"Active\"]]",
    "type": "DocType"
   },
   {
    "color": "Orange",
    "doc_view": "List",
-   "format": "{} Due Soon",
-   "label": "Due Soon Pets",
+   "format": "{} đề xuất",
+   "label": "Sắp đến hạn (mới)",
    "link_to": "Care Recommendation",
    "stats_filter": "[[\"Care Recommendation\",\"recommendation_type\",\"=\",\"DUE_SOON\"],[\"Care Recommendation\",\"status\",\"=\",\"NEW\"]]",
    "type": "DocType"
@@ -274,29 +302,38 @@
   {
    "color": "Red",
    "doc_view": "List",
-   "format": "{} At Risk",
-   "label": "At Risk Pets",
+   "format": "{} đề xuất",
+   "label": "Nguy cơ rời bỏ (mới)",
    "link_to": "Care Recommendation",
    "stats_filter": "[[\"Care Recommendation\",\"recommendation_type\",\"=\",\"AT_RISK\"],[\"Care Recommendation\",\"status\",\"=\",\"NEW\"]]",
    "type": "DocType"
   },
   {
-   "color": "Green",
+   "color": "Blue",
    "doc_view": "List",
-   "format": "{} Active",
-   "label": "Active Memberships",
-   "link_to": "Customer Membership",
-   "stats_filter": "[[\"Customer Membership\",\"status\",\"=\",\"Active\"]]",
+   "format": "{} khách",
+   "label": "Khách tiềm năng mới",
+   "link_to": "PetCare Lead",
+   "stats_filter": "[[\"PetCare Lead\",\"status\",\"=\",\"New\"]]",
    "type": "DocType"
   },
   {
    "color": "Purple",
    "doc_view": "List",
-   "format": "{} Open Cases",
-   "label": "Open Cases",
+   "format": "{} yêu cầu",
+   "label": "Phản hồi đang xử lý",
    "link_to": "PetCare Case",
-   "stats_filter": "[[\"PetCare Case\",\"status\",\"in\",[\"Open\",\"In Progress\"]]]",
+   "stats_filter": "[[\"PetCare Case\",\"status\",\"in\",[\"New\",\"In Progress\"]]]",
    "type": "DocType"
+  },
+  {
+   "type": "DocType",
+   "doc_view": "List",
+   "label": "Đơn hàng online",
+   "link_to": "WooCommerce Order Sync",
+   "color": "Purple",
+   "format": "{} đơn",
+   "stats_filter": "[[\"WooCommerce Order Sync\",\"name\",\"is\",\"set\"]]"
   }
  ],
  "title": "PetCare CRM"
