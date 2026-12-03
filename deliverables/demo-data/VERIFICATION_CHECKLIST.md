@@ -4,31 +4,27 @@
 
 ## A. Chuẩn bị môi trường
 
-- [ ] `bench --version` chạy thành công.
-- [ ] `bench --site petcare.localhost list-apps` có `frappe` và `petcare_crm`.
-- [ ] `bench --site petcare.localhost migrate` hoàn thành không lỗi.
-- [ ] Không dùng `preview.html` thay cho Frappe Desk.
+- [x] Frappe v15 chạy trong Docker; `petcare.localhost list-apps` có `frappe 15.78.1` và `petcare_crm 1.0.0` (03/12/2026).
+- [x] `bench --site petcare.localhost migrate` hoàn thành không lỗi (03/12/2026).
+- [x] Kiểm tra trên Frappe Desk thật, không dùng `preview.html` làm bằng chứng runtime.
 
 ## B. Nạp và kiểm tra dữ liệu
 
-- [ ] Chạy `petcare_crm.patches.v1_0.seed_demo_data.execute` thành công.
+- [x] Chạy `petcare_crm.patches.v1_0.seed_demo_data.execute` thành công sau khi sửa cleanup field WooCommerce (03/12/2026).
 - [ ] Chạy lại seed lần hai vẫn không tăng số lượng demo.
-- [ ] Chạy `petcare_crm.patches.v1_0.validate_demo_data.execute` nhận `status: PASS`.
-- [ ] `failed_checks` là danh sách rỗng.
+- [x] Chạy `petcare_crm.patches.v1_0.validate_demo_data.execute` nhận `status: PASS` (03/12/2026).
+- [x] `failed_checks` là danh sách rỗng.
 - [ ] Lưu log hoặc ảnh terminal vào `02-seed-command-pass.png`.
 
 ## C. Kiểm tra dữ liệu quan hệ
 
-- [ ] Contact Nguyễn Văn An liên kết đúng hai Pet: Bơ và Đậu Đậu.
-- [ ] Mỗi Service Visit liên kết đúng Contact và Pet.
-- [ ] Membership liên kết đúng khách hàng, thú cưng và gói.
-- [ ] Recommendation liên kết đúng Contact/Pet/Membership.
-- [ ] ToDo tham chiếu đúng Care Recommendation.
+- [x] Validator xác nhận chủ nuôi nhiều thú cưng (Nguyễn Văn An có Bơ và Đậu Đậu).
+- [x] Validator xác nhận số lượng bản ghi Service Visit, Appointment, Membership, Recommendation và ToDo theo bộ mẫu.
+- [ ] Chụp ảnh đối chiếu quan hệ Contact/Pet/Visit/Membership/Recommendation trên Desk.
 
 ## D. Kiểm tra hai module
 
-- [ ] Care Recommendation có DUE_SOON, AT_RISK và RENEWAL.
-- [ ] Có dữ liệu NEW, CONTACTED và CONVERTED.
+- [x] Validator xác nhận Recommendation có DUE_SOON, AT_RISK, RENEWAL và các trạng thái NEW/CONTACTED/CONVERTED.
 - [ ] `PetCare KPI Overview` mở được và không rỗng.
 - [ ] KPI Lead/Opportunity/Revenue/Membership/At-Risk đối chiếu được với List View.
 
@@ -53,10 +49,10 @@
 
 | Thông tin | Giá trị |
 |---|---|
-| Ngày chạy | Chưa thực hiện |
-| Người thực hiện | Chưa điền |
+| Ngày chạy | 03/12/2026 |
+| Người thực hiện | Codex hỗ trợ kiểm tra; sinh viên cần chụp/lưu minh chứng giao diện |
 | Site | `petcare.localhost` |
 | Commit hash | Chưa điền |
-| Seed result | Chưa thực hiện |
-| Validator result | Chưa thực hiện |
+| Seed result | PASS; lần chạy lại kiểm tra tính lặp còn chưa thực hiện |
+| Validator result | PASS, `failed_checks: []` (03/12/2026) |
 | WooCommerce live result | Chưa thực hiện |

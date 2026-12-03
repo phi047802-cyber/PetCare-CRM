@@ -28,6 +28,13 @@ def _future_str(days: int) -> str:
 
 
 def _build_initial_store() -> dict:
+    state_file = os.path.join(os.path.dirname(__file__), "preview_state.json")
+    if os.path.exists(state_file):
+        try:
+            with open(state_file, "r", encoding="utf-8") as sf:
+                return json.load(sf)
+        except Exception:
+            pass
     store_file = os.path.join(os.path.dirname(__file__), "default_store.json")
     if os.path.exists(store_file):
         try:
@@ -229,6 +236,15 @@ STORE_LOCK = threading.Lock()
 PREVIEW_STORE = _build_initial_store()
 
 
+def _save_store_to_disk():
+    try:
+        state_file = os.path.join(os.path.dirname(__file__), "preview_state.json")
+        with open(state_file, "w", encoding="utf-8") as sf:
+            json.dump(PREVIEW_STORE, sf, ensure_ascii=False, indent=2)
+    except Exception as e:
+        sys.stdout.write(f"[PetCare Server] Warning: could not persist state: {e}\n")
+
+
 class CustomHandler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
@@ -269,7 +285,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {"status": "ok", "mode": "standalone-preview", "version": "2.0.0"})
             return
 
-        if clean_path == "/api/method/petcare_crm.api.get_portal_overview":
+        if clean_path in ("/api/method/petcare_crm.api.get_portal_overview", "/api/method/petcare_crm.api.get_desk_overview"):
             with STORE_LOCK:
                 self._send_json(200, {"message": copy.deepcopy(PREVIEW_STORE)})
             return
@@ -316,13 +332,32 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         method = clean_path.replace("/api/method/petcare_crm.api.", "")
         with STORE_LOCK:
             res = self._handle_api_method(method, body)
+            if method not in ("suggest_best_benefit", "reset_demo_dataset", "get_portal_overview", "get_desk_overview") and isinstance(res, dict) and res.get("success", True):
+                _save_store_to_disk()
         self._send_json(200, {"message": res})
 
     def _handle_api_method(self, method: str, body: dict) -> dict:
         global PREVIEW_STORE
 
+        if method in ("get_portal_overview", "get_desk_overview"):
+            return copy.deepcopy(PREVIEW_STORE)
+
         if method == "reset_demo_dataset":
-            PREVIEW_STORE = _build_initial_store()
+            state_file = os.path.join(os.path.dirname(__file__), "preview_state.json")
+            if os.path.exists(state_file):
+                try:
+                    os.remove(state_file)
+                except Exception:
+                    pass
+            store_file = os.path.join(os.path.dirname(__file__), "default_store.json")
+            if os.path.exists(store_file):
+                try:
+                    with open(store_file, "r", encoding="utf-8") as sf:
+                        PREVIEW_STORE = json.load(sf)
+                except Exception:
+                    PREVIEW_STORE = _build_initial_store()
+            else:
+                PREVIEW_STORE = _build_initial_store()
             return {"success": True, "state": copy.deepcopy(PREVIEW_STORE)}
 
         if method == "suggest_best_benefit":
@@ -505,7 +540,11 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             channel = "Email" if method == "send_test_email" else str(body.get("channel", "Email"))
             recipient = str(body.get("recipient") or body.get("recipient_email") or "customer@example.com")
             subject = str(body.get("subject") or body.get("template_id") or "[PetCare CRM] Thông báo chăm sóc thú cưng")
-            content = str(body.get("body") or body.get("message") or "Hệ thống PetCare CRM xác nhận gửi thông báo thành công.")
+            template_data = body.get("template_data") or {}
+            content = str(body.get("body") or body.get("message") or (
+                f"Nhắc {template_data.get('customer_name', 'khách hàng')} chăm sóc "
+                f"{template_data.get('pet_name', 'thú cưng')}: {template_data.get('service_type', 'dịch vụ')}."
+            ))
             msg_id = f"MSG-{1001 + len(PREVIEW_STORE['outbox'])}"
             entry = {
                 "id": msg_id,
@@ -514,10 +553,10 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 "subject": subject,
                 "body": content,
                 "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "status": "Delivered (Sandbox)",
+                "status": "Chỉ lưu thử nghiệm",
             }
             PREVIEW_STORE["outbox"].insert(0, entry)
-            return {"success": True, "message_id": msg_id, "entry": entry}
+            return {"success": True, "is_safe_mode": True, "message_id": msg_id, "entry": entry}
 
         if method == "update_recommendation_status":
             rec_id = body.get("recommendation_name")

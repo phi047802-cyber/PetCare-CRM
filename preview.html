@@ -19,12 +19,11 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            cream: { 50: '#FAF8F5', 100: '#F4F1EA', 200: '#EAE6DF', 300: '#D6D0C4' },
-            pet: { teal: '#0D9488', tealDark: '#0F766E', tealSoft: '#CCFBF1', amber: '#D97706', amberSoft: '#FEF3C7', ink: '#1C1917', stone: '#57534E', muted: '#A8A29E' }
+            brand: { 50: '#F0FDFA', 100: '#CCFBF1', 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E', 800: '#115E59' }
           }
         }
       }
@@ -36,44 +35,45 @@
 
   <style>
     html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FAF8F5;
-      color: #1C1917;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
-    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-    .hairline { border-color: #EAE6DF; }
+    .mono { font-variant-numeric: tabular-nums; }
+    .id-code { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: 0.75rem; letter-spacing: 0.02em; }
+    .hairline { border-color: #E2E8F0; }
     .surface-card {
       background: #FFFFFF;
-      border: 1px solid #EAE6DF;
-      border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .surface-card:hover { border-color: #D6D0C4; box-shadow: 0 4px 12px rgba(28, 25, 23, 0.04); }
-    .nav-tab { position: relative; color: #57534E; transition: color 0.15s ease; }
-    .nav-tab:hover { color: #0F766E; }
-    .nav-tab.active { color: #0F766E; font-weight: 600; }
+    .surface-card:hover { border-color: #CBD5E1; }
+    .nav-tab { position: relative; color: #475569; font-weight: 500; transition: color 0.15s ease; }
+    .nav-tab:hover { color: #0D9488; }
+    .nav-tab.active { color: #0D9488; font-weight: 600; }
     .nav-tab.active::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; background: #0D9488; border-radius: 2px 2px 0 0;
     }
-    .btn-primary { background: #0D9488; color: #FFFFFF; border-radius: 10px; font-weight: 500; transition: background 0.15s ease; }
+    .btn-primary { background: #0D9488; color: #FFFFFF; border-radius: 6px; font-weight: 600; transition: background 0.15s ease; }
     .btn-primary:hover { background: #0F766E; }
-    .btn-ghost { background: #FFFFFF; color: #1C1917; border: 1px solid #D6D0C4; border-radius: 10px; font-weight: 500; transition: background 0.15s ease, border-color 0.15s ease; }
-    .btn-ghost:hover { background: #FAF8F5; border-color: #A8A29E; }
-    .input-clean { background: #FFFFFF; border: 1px solid #D6D0C4; border-radius: 10px; color: #1C1917; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-    .input-clean:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+    .btn-ghost { background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; border-radius: 6px; font-weight: 500; transition: background 0.15s ease, border-color 0.15s ease; }
+    .btn-ghost:hover { background: #F1F5F9; border-color: #94A3B8; color: #0F172A; }
+    .input-clean { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; color: #0F172A; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .input-clean:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15); }
     .dot { width: 7px; height: 7px; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
     .dot-nominal { background: #10B981; }
     .dot-warn { background: #F59E0B; }
     .dot-critical { background: #EF4444; }
     .dot-info { background: #0D9488; }
-    .track { height: 6px; background: #F4F1EA; border-radius: 9999px; overflow: hidden; }
+    .track { height: 6px; background: #E2E8F0; border-radius: 9999px; overflow: hidden; }
     .track-fill { height: 100%; background: #0D9488; border-radius: 9999px; transition: width 0.35s ease; }
     .track-fill-amber { background: #F59E0B; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #D6D0C4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
     @media (max-width: 767px) {
       #quick-customer-pills { max-width: 100%; overflow-x: auto; }
       #customer-profile-strip .grid.grid-cols-3 { grid-template-columns: 1fr; }
@@ -82,73 +82,76 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b hairline">
-    <div class="max-w-[1360px] mx-auto px-6 h-14 flex items-center justify-between gap-4">
+  <!-- TOP NAVIGATION BAR (ENTERPRISE CRM/POS STYLE) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1400px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-6">
-        <a href="#" onclick="switchTab('customer'); return false;" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-[#0D9488] text-white flex items-center justify-center shadow-xs">
+        <a href="#" onclick="switchTab('pos'); return false;" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-[#0D9488] text-white flex items-center justify-center font-bold shadow-xs">
             <i data-lucide="paw-print" class="w-4 h-4" stroke-width="2"></i>
           </div>
-          <div class="flex items-baseline gap-2 whitespace-nowrap">
-            <span class="text-sm font-bold tracking-tight text-[#1C1917]">PetCare</span>
-            <span class="mono text-[10px] uppercase tracking-widest text-[#0D9488] font-medium">Clinic &amp; Spa</span>
+          <div class="flex flex-col whitespace-nowrap">
+            <div class="flex items-center gap-1.5 leading-none">
+              <span class="text-sm font-bold tracking-tight text-slate-900">PetCare</span>
+              <span class="text-[10px] uppercase font-bold text-[#0D9488] bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">POS &amp; CRM</span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium mt-0.5">CN 1: Phú Nhuận · BS. Bảo</span>
           </div>
         </a>
 
         <nav class="hidden md:flex items-center gap-5 h-14 text-[13px] whitespace-nowrap">
-          <button type="button" onclick="switchTab('customer')" id="tab-btn-customer" class="nav-tab active h-full flex items-center gap-2 whitespace-nowrap">
-            <i data-lucide="heart-handshake" class="w-3.5 h-3.5" stroke-width="1.75"></i>
-            <span>Hồ sơ &amp; Hội viên</span>
+          <button type="button" onclick="switchTab('pos')" id="tab-btn-pos" class="nav-tab active h-full flex items-center gap-2 whitespace-nowrap font-semibold text-[#0D9488]">
+            <i data-lucide="receipt" class="w-4 h-4" stroke-width="2"></i>
+            <span>Tiếp nhận &amp; Quầy POS</span>
           </button>
-          <button type="button" onclick="switchTab('pos')" id="tab-btn-pos" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap">
-            <i data-lucide="receipt" class="w-3.5 h-3.5" stroke-width="1.75"></i>
-            <span>Tiếp nhận &amp; POS</span>
+          <button type="button" onclick="switchTab('customer')" id="tab-btn-customer" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap font-medium text-slate-600">
+            <i data-lucide="users" class="w-4 h-4" stroke-width="1.75"></i>
+            <span>Hồ sơ Khách &amp; Thẻ</span>
           </button>
-          <button type="button" onclick="switchTab('telemetry')" id="tab-btn-telemetry" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap">
-            <i data-lucide="activity" class="w-3.5 h-3.5" stroke-width="1.75"></i>
-            <span>Care Telemetry</span>
-            <span id="nav-alert-count" class="mono text-[11px] px-1.5 py-0.2 bg-[#FEF3C7] text-[#92400E] rounded-full font-semibold">4</span>
+          <button type="button" onclick="switchTab('telemetry')" id="tab-btn-telemetry" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap font-medium text-slate-600">
+            <i data-lucide="calendar-clock" class="w-4 h-4" stroke-width="1.75"></i>
+            <span>Nhắc Lịch &amp; Tái Khám</span>
+            <span id="nav-alert-count" class="text-[11px] px-1.5 py-0.2 bg-amber-100 text-amber-900 border border-amber-300 rounded-full font-bold tabular-nums">4</span>
           </button>
-          <button type="button" onclick="switchTab('kpi')" id="tab-btn-kpi" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap">
-            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5" stroke-width="1.75"></i>
-            <span>Điều hành &amp; Outbox</span>
+          <button type="button" onclick="switchTab('kpi')" id="tab-btn-kpi" class="nav-tab h-full flex items-center gap-2 whitespace-nowrap font-medium text-slate-600">
+            <i data-lucide="line-chart" class="w-4 h-4" stroke-width="1.75"></i>
+            <span>Điều hành &amp; Tin nhắn</span>
           </button>
         </nav>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="relative hidden sm:block" id="global-search-container">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" stroke-width="1.75"></i>
-          <input id="global-search-input" type="text" placeholder="Tìm tên khách, SĐT, thú cưng..."
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" stroke-width="2"></i>
+          <input id="global-search-input" type="text" placeholder="Tìm tên khách, SĐT, pet... (F4)"
             autocomplete="off"
             onfocus="showSearchDropdown(this.value)"
             oninput="showSearchDropdown(this.value)"
             onkeydown="if(event.key==='Enter') handleGlobalSearch(this.value)"
-            class="input-clean h-8 pl-8 pr-14 text-xs w-64 bg-[#FAF8F5] border-[#EAE6DF] focus:bg-white focus:w-72 transition-all">
-          <span class="mono text-[10px] text-[#A8A29E] absolute right-2.5 top-1/2 -translate-y-1/2 border border-[#D6D0C4] rounded px-1 bg-white pointer-events-none">Enter</span>
+            class="input-clean h-8 pl-8 pr-12 text-xs w-60 bg-slate-50 border-slate-300 focus:bg-white focus:w-72 transition-all">
+          <span class="text-[10px] font-semibold text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 border border-slate-200 rounded px-1.5 py-0.5 bg-white pointer-events-none">F4</span>
 
           <!-- Autocomplete Dropdown -->
-          <div id="search-autocomplete-dropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white border border-[#EAE6DF] rounded-xl shadow-xl z-50 overflow-hidden text-xs">
-            <div class="px-3.5 py-2 bg-[#FAF8F5] border-b hairline flex items-center justify-between text-[11px] text-[#57534E]">
-              <span class="font-medium">Gợi ý tìm kiếm khách hàng</span>
-              <span class="mono text-[10px] text-[#A8A29E]">Bấm để chọn</span>
+          <div id="search-autocomplete-dropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white border border-slate-200 rounded-lg shadow-xl z-50 overflow-hidden text-xs">
+            <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+              <span class="font-semibold">Gợi ý tìm kiếm nhanh</span>
+              <span class="text-[10px] text-slate-400">Bấm để chọn</span>
             </div>
-            <div id="search-dropdown-items" class="max-h-64 overflow-y-auto divide-y divide-[#F4F1EA]">
+            <div id="search-dropdown-items" class="max-h-64 overflow-y-auto divide-y divide-slate-100">
               <!-- Populated dynamically -->
             </div>
           </div>
         </div>
 
-        <a href="/workspace" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="1.75"></i>
-          <span class="hidden lg:inline">Frappe Desk</span>
+        <a href="/desk" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Quản Trị">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="2"></i>
+          <span class="hidden lg:inline font-medium">Frappe Desk</span>
         </a>
 
-        <button type="button" onclick="resetDemoState()" class="btn-ghost h-8 px-2.5 text-xs flex items-center gap-1.5 text-[#57534E]" title="Khôi phục dữ liệu gốc trên Server">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+        <button type="button" onclick="resetDemoState()" class="btn-ghost h-8 px-2.5 text-xs flex items-center gap-1.5 text-slate-600" title="Khôi phục dữ liệu mẫu gốc">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" stroke-width="2"></i>
         </button>
       </div>
     </div>
@@ -157,8 +160,8 @@
     <div class="md:hidden flex items-center gap-4 px-6 h-10 border-t hairline overflow-x-auto text-xs whitespace-nowrap">
       <button type="button" data-mobile-tab="customer" aria-current="page" onclick="switchTab('customer')" class="font-medium text-[#0F766E]">Hồ sơ &amp; Hội viên</button>
       <button type="button" data-mobile-tab="pos" onclick="switchTab('pos')" class="text-[#57534E]">Tiếp nhận &amp; POS</button>
-      <button type="button" data-mobile-tab="telemetry" onclick="switchTab('telemetry')" class="text-[#57534E]">Theo dõi chăm sóc</button>
-      <button type="button" data-mobile-tab="kpi" onclick="switchTab('kpi')" class="text-[#57534E]">Điều hành &amp; thông báo</button>
+      <button type="button" data-mobile-tab="telemetry" onclick="switchTab('telemetry')" class="text-[#57534E]">Nhắc Lịch &amp; Tái Khám</button>
+      <button type="button" data-mobile-tab="kpi" onclick="switchTab('kpi')" class="text-[#57534E]">Điều hành &amp; Tin nhắn</button>
     </div>
   </header>
 
@@ -176,85 +179,81 @@
     <!-- =================================================================== -->
     <!-- VIEW 1: HỒ SƠ KHÁCH HÀNG, VÍ & ĐĂNG KÝ HỘI VIÊN                   -->
     <!-- =================================================================== -->
-    <section id="view-customer" class="space-y-6">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="view-customer" class="space-y-4 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs">
         <div>
-          <div class="mono text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Hồ Sơ Khách Hàng &amp; Hội Viên</div>
-          <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Hồ sơ Khách hàng &amp; Quyền lợi Thú cưng</h1>
+          <h1 class="text-base font-bold text-slate-900 tracking-tight">Hồ Sơ Khách Hàng &amp; Quản Lý Thẻ Dịch Vụ</h1>
+          <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+            <span>Tra cứu số dư ví trả trước và lịch sử cấn trừ dịch vụ</span>
+            <span class="text-slate-300">·</span>
+            <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span id="sync-status">Đồng bộ Live</span>:
+              <strong id="pulse-cust-count" class="text-slate-800">3</strong> khách,
+              <strong id="pulse-pet-count" class="text-slate-800">4</strong> bé cưng,
+              <strong id="pulse-outbox-count" class="text-slate-800">2</strong> tin nhắn
+            </span>
+          </div>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <div id="quick-customer-pills" class="flex items-center gap-1 bg-white border border-[#EAE6DF] rounded-xl p-1 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="quick-customer-pills" class="flex items-center gap-1 text-xs">
             <!-- Populated dynamically from server -->
           </div>
-          <button type="button" onclick="openTopUpModal(appState.selectedCustomerId)" class="btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white shadow-xs font-semibold cursor-pointer">
+          <button type="button" onclick="openTopUpModal(appState.selectedCustomerId)" class="btn-primary h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap font-medium cursor-pointer">
             <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
             <span>+ Nạp tiền ví</span>
           </button>
-          <button type="button" onclick="openModal('modal-new-customer')" class="btn-ghost h-9 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5" stroke-width="1.75"></i>
-            <span>Thêm khách hàng</span>
+          <button type="button" onclick="openModal('modal-new-customer')" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap font-medium cursor-pointer">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span>Thêm khách</span>
           </button>
         </div>
       </div>
 
-      <!-- Clinic Pulse Strip -->
-      <div class="rounded-xl border border-[#EAE6DF] bg-gradient-to-r from-[#F0FDFA] via-white to-[#FFFBEB] px-5 py-3 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div class="flex items-center gap-2 font-medium text-[#0F766E] whitespace-nowrap">
-          <span class="dot dot-nominal animate-pulse"></span>
-          <span id="sync-status">Đang kết nối máy chủ...</span>
-        </div>
-        <div id="pulse-stats" class="flex items-center gap-6 flex-wrap text-[#57534E] whitespace-nowrap">
-          <span><strong class="mono text-[#1C1917]" id="pulse-cust-count">3</strong> Khách hàng</span>
-          <span><strong class="mono text-[#1C1917]" id="pulse-pet-count">4</strong> Thú cưng</span>
-          <span><strong class="mono text-[#0F766E]" id="pulse-outbox-count">2</strong> Tin nhắn đã gửi</span>
-        </div>
-      </div>
-
-      <!-- Customer Summary Card (includes Wallet Top-up, Membership Register/Renew, Send Email) -->
-      <div id="customer-profile-strip" class="surface-card p-6 border-t-4 border-t-[#0D9488] space-y-5">
+      <!-- Customer Summary Card -->
+      <div id="customer-profile-strip" class="surface-card p-4 space-y-3">
         <!-- Populated by JS -->
       </div>
 
       <!-- 2-Column Workspace -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[#1C1917] flex items-center gap-2">
-              <i data-lucide="paw-print" class="w-4 h-4 text-[#0D9488]" stroke-width="1.75"></i>
-              <span>Thú cưng &amp; Quyền lợi gói thẻ</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="paw-print" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+              <span>Danh sách thú cưng</span>
             </h2>
-            <span id="pet-count-label" class="mono text-xs text-[#57534E]">0 bé</span>
+            <span id="pet-count-label" class="text-xs font-semibold text-slate-500">0 bé</span>
           </div>
-          <div id="customer-pets-list" class="space-y-4"></div>
+          <div id="customer-pets-list" class="space-y-3"></div>
         </div>
 
-        <div class="lg:col-span-7 space-y-6">
-          <div id="customer-next-action" class="surface-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFDF9] border-[#FDE68A]"></div>
+        <div class="lg:col-span-7 space-y-3">
+          <div id="customer-next-action" class="surface-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 shadow-xs"></div>
 
           <div class="surface-card overflow-hidden">
-            <div class="px-5 py-4 border-b hairline flex items-center justify-between">
+            <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-semibold text-[#1C1917]">Lịch sử chăm sóc &amp; Giao dịch ví</h2>
-                
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Lịch sử dịch vụ &amp; Sổ cái cấn trừ</h2>
               </div>
-              <button type="button" onclick="switchTab('pos')" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="2"></i>
-                <span>Tiếp nhận lượt mới</span>
+              <button type="button" onclick="switchTab('pos')" class="btn-primary h-7 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap font-bold cursor-pointer">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>+ Tiếp nhận lượt mới</span>
               </button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#FAF8F5] border-b hairline text-[#57534E] mono text-[11px] uppercase whitespace-nowrap">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase font-bold whitespace-nowrap">
                   <tr>
-                    <th class="py-3 px-4 font-medium">Mã phiếu</th>
-                    <th class="py-3 px-3 font-medium">Ngày</th>
-                    <th class="py-3 px-4 font-medium">Thú cưng &amp; Nội dung</th>
-                    <th class="py-3 px-3 font-medium text-right">Niêm yết</th>
-                    <th class="py-3 px-3 font-medium text-right">Khấu trừ</th>
-                    <th class="py-3 px-4 font-medium text-right">Thực thu</th>
+                    <th class="py-2.5 px-3 font-bold">Mã phiếu</th>
+                    <th class="py-2.5 px-3 font-bold">Ngày</th>
+                    <th class="py-2.5 px-3 font-bold">Thú cưng &amp; Dịch vụ</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Niêm yết</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Khấu trừ</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Thực thu</th>
                   </tr>
                 </thead>
-                <tbody id="customer-visits-tbody" class="divide-y divide-[#F4F1EA]"></tbody>
+                <tbody id="customer-visits-tbody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
@@ -263,145 +262,229 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 2: QUẦY POS & LỊCH HẸN ĐẶT TRƯỚC                               -->
+    <!-- VIEW 2: QUẦY THU NGÂN & TIẾP NHẬN POS (KIOTVIET / SAPO STYLE)      -->
     <!-- =================================================================== -->
-    <section id="view-pos" class="space-y-6 hidden">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="view-pos" class="space-y-4">
+      <!-- POS Topbar & Shortcut Hints -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs">
         <div>
-          <div class="mono text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Quầy Tiếp Nhận &amp; POS</div>
-          <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Quầy Tiếp Nhận (POS) &amp; Lịch Hẹn</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold text-slate-900 tracking-tight">Quầy Thu Ngân &amp; Tiếp Nhận Dịch Vụ</h1>
+            <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">POS Online</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-3">
+            <span>Ca trực: <strong>BS. Bảo (Sáng)</strong></span>
+            <span>·</span>
+            <span>Chi nhánh: <strong>CS1 - Phú Nhuận</strong></span>
+          </div>
         </div>
-        <button type="button" onclick="openModal('modal-new-appointment')" class="btn-ghost h-9 px-4 text-xs flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#0D9488]"></i>
-          <span>Đặt lịch hẹn mới</span>
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-slate-400 font-medium hidden sm:inline">Phím tắt:</span>
+          <span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-1 rounded border border-slate-200">F4: Tìm khách</span>
+          <span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-1 rounded border border-slate-200">F9: Thanh toán</span>
+          <button type="button" onclick="openModal('modal-new-appointment')" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap ml-1 font-semibold text-teal-800">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+            <span>+ Đặt lịch hẹn mới</span>
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 space-y-6">
-          <div class="surface-card p-6 space-y-5">
-            <h2 class="text-sm font-semibold text-[#1C1917]">1. Chọn khách hàng &amp; Bé cưng</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- POS Split-Screen Grid: 60% Left / 40% Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- LEFT WORKSPACE: CUSTOMER SELECTOR + SERVICE CATALOG + APPOINTMENTS -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- 1. Customer & Pet Selection -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+                <span>1. Thông tin tiếp nhận khách &amp; Thú cưng</span>
+              </h2>
+              <button type="button" onclick="openModal('modal-new-customer')" class="text-[11px] text-[#0D9488] hover:underline font-semibold flex items-center gap-1">
+                <i data-lucide="user-plus" class="w-3 h-3"></i><span>+ Khách mới</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block text-xs font-medium text-[#57534E] mb-1.5">Khách hàng</label>
-                <select id="pos-customer" onchange="onPosCustomerChange()" class="input-clean w-full h-10 px-3 text-xs"></select>
+                <label class="block font-medium text-slate-600 mb-1">Khách hàng / SĐT</label>
+                <select id="pos-customer" onchange="onPosCustomerChange()" class="input-clean w-full h-9 px-2.5 text-xs font-semibold"></select>
               </div>
               <div>
-                <label class="block text-xs font-medium text-[#57534E] mb-1.5">Thú cưng</label>
-                <select id="pos-pet" onchange="updatePosSummary()" class="input-clean w-full h-10 px-3 text-xs"></select>
+                <label class="block font-medium text-slate-600 mb-1">Bé thú cưng</label>
+                <select id="pos-pet" onchange="updatePosSummary()" class="input-clean w-full h-9 px-2.5 text-xs font-semibold text-[#0D9488]"></select>
               </div>
               <div>
-                <label class="block text-xs font-medium text-[#57534E] mb-1.5">Ngày thực hiện</label>
-                <input id="pos-date" type="date" class="input-clean w-full h-10 px-3 text-xs mono">
+                <label class="block font-medium text-slate-600 mb-1">Ngày thực hiện</label>
+                <input id="pos-date" type="date" class="input-clean w-full h-9 px-2.5 text-xs">
               </div>
               <div>
-                <label class="block text-xs font-medium text-[#57534E] mb-1.5">Chuyên viên phụ trách</label>
-                <select id="pos-staff" class="input-clean w-full h-10 px-3 text-xs">
-                  <option>BS. Trần Quốc Bảo</option>
-                  <option>KTV. Hoàng Nam (Grooming)</option>
-                  <option>KTV. Minh Tú (Spa)</option>
+                <label class="block font-medium text-slate-600 mb-1">Chuyên viên / Bác sĩ phụ trách</label>
+                <select id="pos-staff" class="input-clean w-full h-9 px-2.5 text-xs">
+                  <option>BS. Trần Quốc Bảo (Khám &amp; Tiêm)</option>
+                  <option>KTV. Hoàng Nam (Grooming / Spa)</option>
+                  <option>KTV. Minh Tú (Spa &amp; Tắm sấy)</option>
                 </select>
               </div>
             </div>
           </div>
 
-          <div class="surface-card p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-[#1C1917]">2. Danh mục dịch vụ</h2>
-              
+          <!-- 2. Service Catalog (POS Touch Tiles) -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+                  <span>2. Chọn dịch vụ &amp; Liệu trình</span>
+                </h2>
+                <span class="text-[11px] text-slate-500">Bấm vào dịch vụ bên dưới để đưa vào phiếu thanh toán</span>
+              </div>
             </div>
-            <div id="pos-service-catalog" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="pos-service-catalog" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Dynamically populated -->
+            </div>
           </div>
 
-          <!-- Appointments List -->
+          <!-- 3. Pre-booked Appointments Today -->
           <div class="surface-card overflow-hidden">
-            <div class="px-5 py-4 border-b hairline flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-[#1C1917]">Lịch hẹn đặt trước</h2>
-              <span id="apt-count-label" class="mono text-xs text-[#57534E]">0 lịch hẹn</span>
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+                <span>Lịch hẹn tiếp nhận hôm nay</span>
+              </h2>
+              <span id="apt-count-label" class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">0 lịch hẹn</span>
             </div>
-            <div id="pos-appointments-list" class="divide-y divide-[#F4F1EA]"></div>
+            <div id="pos-appointments-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+              <!-- Dynamically populated -->
+            </div>
           </div>
         </div>
 
+        <!-- RIGHT WORKSPACE: ORDER SLIP / CASHIER RECEIPT (KIOTVIET POS STYLE) -->
         <div class="lg:col-span-5">
-          <div class="surface-card p-6 space-y-5 sticky top-20 border-t-4 border-t-[#0D9488]">
-            <div class="flex items-center justify-between border-b hairline pb-4">
-              <h2 class="text-sm font-semibold text-[#1C1917]">Phiếu thanh toán</h2>
-              <span class="mono text-[11px] text-[#0D9488] font-medium">Chi tiết hóa đơn</span>
+          <div class="surface-card p-5 space-y-4 sticky top-16 border-t-4 border-t-[#0D9488] shadow-md bg-white">
+            <!-- Receipt Header -->
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 tracking-tight uppercase flex items-center gap-1.5">
+                  <i data-lucide="receipt" class="w-4 h-4 text-[#0D9488]"></i>
+                  <span>Phiếu Thanh Toán Quầy</span>
+                </h2>
+                <div class="text-[11px] text-slate-400 mt-0.5">Mã tạm tính: <span class="font-mono text-slate-600">POS-ORD</span></div>
+              </div>
+              <span class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">Hóa đơn lẻ</span>
             </div>
 
-            <div id="pos-membership-status" class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF] text-xs space-y-1"></div>
+            <!-- Membership & Benefit Coverage Box -->
+            <div id="pos-membership-status" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <!-- Dynamically populated with Best Benefit Match -->
+            </div>
 
-            <div class="space-y-2.5 text-xs">
-              <div class="flex justify-between text-[#57534E]">
-                <span>Dịch vụ đã chọn</span>
-                <span id="pos-sum-service" class="font-medium text-[#1C1917]">—</span>
+            <!-- Receipt Breakdown Table -->
+            <div class="space-y-2 text-xs pt-1">
+              <div class="flex justify-between items-center text-slate-600">
+                <span>Dịch vụ thực hiện:</span>
+                <span id="pos-sum-service" class="font-bold text-slate-900 text-right">—</span>
               </div>
-              <div class="flex justify-between text-[#57534E]">
-                <span>Giá niêm yết</span>
-                <span id="pos-sum-orig" class="mono text-[#1C1917]">0 ₫</span>
+              <div class="flex justify-between items-center text-slate-600">
+                <span>Đơn giá niêm yết:</span>
+                <span id="pos-sum-orig" class="text-slate-900 font-semibold tabular-nums">0 ₫</span>
               </div>
-              <div class="flex justify-between text-[#0D9488] font-medium">
-                <span>Khấu trừ hội viên</span>
-                <span id="pos-sum-discount" class="mono">-0 ₫</span>
+              <div class="flex justify-between items-center text-emerald-700 font-medium">
+                <span class="flex items-center gap-1">
+                  <i data-lucide="shield-check" class="w-3 h-3 text-emerald-600"></i>
+                  <span>Khấu trừ gói hội viên:</span>
+                </span>
+                <span id="pos-sum-discount" class="font-bold tabular-nums">-0 ₫</span>
               </div>
-              <div class="border-t hairline pt-3 flex justify-between items-baseline">
-                <span class="text-sm font-semibold text-[#1C1917]">Tổng thanh toán</span>
-                <span id="pos-sum-final" class="mono text-2xl font-bold text-[#1C1917]">0 ₫</span>
+
+              <!-- Dashed Divider Receipt Style -->
+              <div class="border-t border-dashed border-slate-300 my-2 pt-2"></div>
+
+              <div class="flex justify-between items-baseline">
+                <div>
+                  <span class="text-xs uppercase tracking-wider font-bold text-slate-700">Khách cần trả</span>
+                  <div class="text-[10px] text-slate-400">Đã bao gồm thuế &amp; cấn trừ thẻ</div>
+                </div>
+                <span id="pos-sum-final" class="text-3xl font-black text-slate-900 tabular-nums">0 ₫</span>
               </div>
             </div>
 
-            <button type="button" onclick="submitPosCheckout()" class="btn-primary w-full h-11 text-xs font-semibold flex items-center justify-center gap-2">
-              <i data-lucide="check-circle-2" class="w-4 h-4" stroke-width="2"></i>
-              <span>Xác nhận hoàn tất &amp; Trừ quyền lợi</span>
-            </button>
+            <!-- Payment Methods Pill Selection -->
+            <div class="space-y-1.5 pt-1">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase">Hình thức thanh toán</label>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                <label class="p-2 border border-teal-500 bg-teal-50 text-teal-900 rounded-md font-bold cursor-pointer transition">
+                  <input type="radio" name="pos-payment-method" value="Cash" checked class="hidden">
+                  <span>Tiền mặt</span>
+                </label>
+                <label class="p-2 border border-slate-200 bg-white text-slate-700 hover:border-slate-300 rounded-md font-medium cursor-pointer transition">
+                  <input type="radio" name="pos-payment-method" value="QR" class="hidden">
+                  <span>VietQR</span>
+                </label>
+                <label class="p-2 border border-slate-200 bg-white text-slate-700 hover:border-slate-300 rounded-md font-medium cursor-pointer transition">
+                  <input type="radio" name="pos-payment-method" value="Wallet" class="hidden">
+                  <span>Trừ ví</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Big Cashier Checkout Button (F9) -->
+            <div class="pt-2">
+              <button id="btn-pos-checkout" type="button" onclick="submitPosCheckout()" class="btn-primary w-full h-12 text-sm font-bold flex items-center justify-center gap-2 bg-[#0D9488] hover:bg-[#0F766E] shadow-sm tracking-wide uppercase transition cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-5 h-5" stroke-width="2"></i>
+                <span>HOÀN TẤT &amp; CẤN TRỪ THẺ (F9)</span>
+              </button>
+              <div class="text-[11px] text-center text-slate-400 mt-2">
+                Hệ thống tự động cấn trừ lượt và đồng bộ doanh thu vào Frappe
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 3: CARE TELEMETRY                                              -->
+    <!-- VIEW 3: NHẮC LỊCH & TÁI KHÁM                                       -->
     <!-- =================================================================== -->
     <section id="view-telemetry" class="space-y-6 hidden">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div class="mono text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Theo Dõi Chu Kỳ Chăm Sóc</div>
-          <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Theo dõi Chu kỳ &amp; Nhắc lịch Chăm sóc</h1>
+          <div class="text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Nhắc Lịch &amp; Giữ Chân Khách Hàng</div>
+          <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Nhắc Lịch Tái Khám &amp; Giữ Chân</h1>
         </div>
         <div class="flex items-center gap-2 text-xs whitespace-nowrap shrink-0 flex-wrap">
           <button type="button" onclick="filterTelemetry('ALL')" id="tel-filter-ALL" class="btn-primary h-8 px-3.5 text-xs whitespace-nowrap">Tất cả</button>
-          <button type="button" onclick="filterTelemetry('AT_RISK')" id="tel-filter-AT_RISK" class="btn-ghost h-8 px-3.5 text-xs whitespace-nowrap">Quá hạn (At-Risk)</button>
-          <button type="button" onclick="filterTelemetry('DUE_SOON')" id="tel-filter-DUE_SOON" class="btn-ghost h-8 px-3.5 text-xs whitespace-nowrap">Sắp đến hạn</button>
+          <button type="button" onclick="filterTelemetry('AT_RISK')" id="tel-filter-AT_RISK" class="btn-ghost h-8 px-3.5 text-xs whitespace-nowrap">Nguy cơ rời bỏ</button>
+          <button type="button" onclick="filterTelemetry('DUE_SOON')" id="tel-filter-DUE_SOON" class="btn-ghost h-8 px-3.5 text-xs whitespace-nowrap">Sắp đến chu kỳ</button>
           <button type="button" onclick="filterTelemetry('NOMINAL')" id="tel-filter-NOMINAL" class="btn-ghost h-8 px-3.5 text-xs whitespace-nowrap">Ổn định</button>
         </div>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="surface-card p-5">
-          <div class="mono text-[11px] uppercase tracking-wider text-[#57534E]">Đang theo dõi</div>
-          <div id="tel-stat-total" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-[#57534E] font-medium">Đang theo dõi</div>
+          <div id="tel-stat-total" class="text-3xl font-bold text-[#1C1917] mt-2 tabular-nums">0</div>
           <div class="text-xs text-[#57534E] mt-1">Thú cưng theo dõi</div>
         </div>
         <div class="surface-card p-5">
-          <div class="flex items-center gap-2 mono text-[11px] uppercase tracking-wider text-[#DC2626]">
+          <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#DC2626] font-medium">
             <span class="dot dot-critical"></span><span>Nguy cơ rời bỏ</span>
           </div>
-          <div id="tel-stat-risk" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
+          <div id="tel-stat-risk" class="text-3xl font-bold text-[#1C1917] mt-2 tabular-nums">0</div>
           <div class="text-xs text-[#57534E] mt-1">Cần liên hệ ngay</div>
         </div>
         <div class="surface-card p-5">
-          <div class="flex items-center gap-2 mono text-[11px] uppercase tracking-wider text-[#D97706]">
-            <span class="dot dot-warn"></span><span>Sắp đến hạn</span>
+          <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#D97706] font-medium">
+            <span class="dot dot-warn"></span><span>Sắp đến chu kỳ</span>
           </div>
-          <div id="tel-stat-due" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
+          <div id="tel-stat-due" class="text-3xl font-bold text-[#1C1917] mt-2 tabular-nums">0</div>
           <div class="text-xs text-[#57534E] mt-1">Dự kiến 3-5 ngày tới</div>
         </div>
         <div class="surface-card p-5">
-          <div class="flex items-center gap-2 mono text-[11px] uppercase tracking-wider text-[#0D9488]">
-            <span class="dot dot-nominal"></span><span>Đã chuyển đổi</span>
+          <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#0D9488] font-medium">
+            <span class="dot dot-nominal"></span><span>Đã xử lý</span>
           </div>
-          <div id="tel-stat-converted" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
+          <div id="tel-stat-converted" class="text-3xl font-bold text-[#1C1917] mt-2 tabular-nums">0</div>
           <div class="text-xs text-[#57534E] mt-1">Đặt lịch thành công</div>
         </div>
       </div>
@@ -409,38 +492,38 @@
       <div class="surface-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-[#FAF8F5] border-b hairline text-[#57534E] mono text-[11px] uppercase whitespace-nowrap">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase font-bold whitespace-nowrap">
               <tr>
-                <th class="py-3.5 px-5 font-medium">Trạng thái</th>
-                <th class="py-3.5 px-4 font-medium">Thú cưng / Chủ nuôi</th>
-                <th class="py-3.5 px-4 font-medium">Dịch vụ</th>
-                <th class="py-3.5 px-4 font-medium">Chu kỳ định kỳ</th>
-                <th class="py-3.5 px-4 font-medium">Tiến độ</th>
-                <th class="py-3.5 px-4 font-medium">Nội dung đề xuất</th>
-                <th class="py-3.5 px-5 font-medium text-right">Hành động</th>
+                <th class="py-3 px-4 font-bold">Trạng thái</th>
+                <th class="py-3 px-4 font-bold">Thú cưng / Chủ nuôi</th>
+                <th class="py-3 px-4 font-bold">Dịch vụ</th>
+                <th class="py-3 px-4 font-bold">Chu kỳ định kỳ</th>
+                <th class="py-3 px-4 font-bold">Tiến độ</th>
+                <th class="py-3 px-4 font-bold">Nội dung đề xuất</th>
+                <th class="py-3 px-4 font-bold text-right">Hành động</th>
               </tr>
             </thead>
-            <tbody id="telemetry-tbody" class="divide-y divide-[#F4F1EA]"></tbody>
+            <tbody id="telemetry-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 4: ĐIỀU HÀNH, KPI & HỘP THƯ GỬI MAIL (OUTBOX)                  -->
+    <!-- VIEW 4: ĐIỀU HÀNH & TIN NHẮN GỬI KHÁCH                             -->
     <!-- =================================================================== -->
-    <section id="view-kpi" class="space-y-6 hidden">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="view-kpi" class="space-y-5 hidden">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="mono text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Điều Hành &amp; Báo Cáo</div>
-          <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Điều hành Kinh doanh &amp; Nhật ký Gửi Mail</h1>
+          <div class="text-[11px] uppercase tracking-wider text-[#0D9488] font-bold mb-0.5">Điều Hành Bán Hàng &amp; Báo Cáo</div>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-tight">Điều hành Kinh doanh &amp; Nhật ký Tin nhắn Gửi KH</h1>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <button type="button" onclick="openEmailModal()" class="btn-ghost h-9 px-4 text-xs flex items-center gap-1.5 whitespace-nowrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="openEmailModal()" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap font-medium cursor-pointer">
             <i data-lucide="mail" class="w-3.5 h-3.5 text-[#0D9488]"></i>
             <span>Soạn &amp; Gửi Email / Test Mail</span>
           </button>
-          <button type="button" onclick="openModal('modal-new-lead')" class="btn-primary h-9 px-4 text-xs flex items-center gap-1.5 whitespace-nowrap">
+          <button type="button" onclick="openModal('modal-new-lead')" class="btn-primary h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap font-semibold cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Thêm Lead / Cơ hội</span>
           </button>
@@ -448,33 +531,33 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="surface-card p-6">
-          <div class="text-xs text-[#57534E] font-medium">Doanh thu dịch vụ (Tháng)</div>
-          <div id="kpi-service-rev" class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">68.400.000 ₫</div>
-          <div class="text-xs text-[#0D9488] font-medium mt-2 flex items-center gap-1.5"><span class="dot dot-nominal"></span><span>Đồng bộ POS &amp; Hội viên</span></div>
+        <div class="surface-card p-4">
+          <div class="text-xs text-slate-500 font-medium">Doanh thu dịch vụ (Tháng)</div>
+          <div id="kpi-service-rev" class="text-2xl font-black text-slate-900 tracking-tight mt-1.5 tabular-nums">68.400.000 ₫</div>
+          <div class="text-xs text-teal-700 font-medium mt-1.5 flex items-center gap-1.5"><span class="dot dot-nominal"></span><span>Đồng bộ POS &amp; Hội viên</span></div>
         </div>
-        <div class="surface-card p-6">
-          <div class="text-xs text-[#57534E] font-medium">Pipeline đang mở</div>
-          <div id="kpi-pipeline-val" class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">47.400.000 ₫</div>
-          <div class="text-xs text-[#57534E] mt-2">Giá trị dự kiến chốt</div>
+        <div class="surface-card p-4">
+          <div class="text-xs text-slate-500 font-medium">Pipeline đang mở</div>
+          <div id="kpi-pipeline-val" class="text-2xl font-black text-slate-900 tracking-tight mt-1.5 tabular-nums">47.400.000 ₫</div>
+          <div class="text-xs text-slate-500 mt-1.5">Giá trị dự kiến chốt</div>
         </div>
-        <div class="surface-card p-6">
-          <div class="text-xs text-[#57534E] font-medium">Thông báo đã gửi (Outbox)</div>
-          <div id="kpi-outbox-val" class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">2</div>
-          <div class="text-xs text-[#57534E] mt-2">Kênh Email &amp; Zalo</div>
+        <div class="surface-card p-4">
+          <div class="text-xs text-slate-500 font-medium">Thông báo đã gửi (Outbox)</div>
+          <div id="kpi-outbox-val" class="text-2xl font-black text-slate-900 tracking-tight mt-1.5 tabular-nums">2</div>
+          <div class="text-xs text-slate-500 mt-1.5">Kênh Email &amp; Zalo</div>
         </div>
-        <div class="surface-card p-6">
-          <div class="text-xs text-[#57534E] font-medium">Đơn Online (WooCommerce)</div>
-          <div class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">1.450.000 ₫</div>
-          <div class="text-xs text-[#57534E] mt-2">Đơn đồng bộ tự động</div>
+        <div class="surface-card p-4">
+          <div class="text-xs text-slate-500 font-medium">Đơn Online (WooCommerce)</div>
+          <div class="text-2xl font-black text-slate-900 tracking-tight mt-1.5 tabular-nums">1.450.000 ₫</div>
+          <div class="text-xs text-slate-500 mt-1.5">Đơn đồng bộ tự động</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 surface-card p-6 space-y-5">
           <div class="flex items-center justify-between border-b hairline pb-3">
             <h2 class="text-sm font-semibold text-[#1C1917]">Phễu cơ hội bán hàng</h2>
-            <span class="mono text-[11px] text-[#0D9488]">LIVE STAGE</span>
+            <span class="text-[11px] text-[#0D9488] font-medium">Đang theo dõi</span>
           </div>
           <div id="kpi-pipeline-list" class="space-y-4"></div>
         </div>
@@ -515,6 +598,10 @@
         <button type="button" onclick="closeModal('modal-topup')" class="text-[#A8A29E] hover:text-[#1C1917]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitTopUp(event)" class="space-y-4 text-xs">
+        <div id="topup-membership-group" class="hidden">
+          <label for="topup-membership" class="block font-medium text-[#57534E] mb-1">Chọn thẻ cần nạp</label>
+          <select id="topup-membership" class="input-clean w-full h-10 px-3"></select>
+        </div>
         <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-1">
           <div class="flex justify-between text-[#57534E]">
             <span>Khách hàng:</span>
@@ -538,9 +625,9 @@
         <div>
           <label class="block font-medium text-[#57534E] mb-1">Phương thức thanh toán</label>
           <select id="topup-method" class="input-clean w-full h-10 px-3">
-            <option value="Chuyển khoản VietQR">Chuyển khoản VietQR (Quét mã tức thì)</option>
-            <option value="Tiền mặt tại quầy">Tiền mặt tại quầy</option>
-            <option value="Thẻ POS">Quẹt thẻ ngân hàng (POS)</option>
+            <option value="Cash">Tiền mặt đã nhận tại quầy</option>
+            <option value="Bank Transfer">Chuyển khoản đã đối soát</option>
+            <option value="Card">Thẻ ngân hàng đã thanh toán</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t hairline">
@@ -1276,7 +1363,14 @@
     };
 
     let syncReady = false;
+    let frappeReadMode = false;
     async function apiCall(method, args = {}, isGet = false) {
+      if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
+        throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
+      }
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'update_recommendation_status', 'send_omnichannel_notification', 'suggest_best_benefit'].includes(method)) {
+        throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
+      }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
         throw new Error('Chưa kết nối dữ liệu. Vui lòng tải lại trang và kiểm tra máy chủ.');
       }
@@ -1305,50 +1399,70 @@
 
     async function syncFromServer() {
       syncReady = false;
-      let overview;
-      try {
-        overview = await apiCall('get_portal_overview', {}, true);
-      } catch (err) {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
-        document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
-        renderAll();
-        return;
-      }
-
-      if (!overview) {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
-        renderAll();
-        return;
-      }
-
-      if (Array.isArray(overview.customers) && overview.customers.length > 0) {
-        appState.customers = overview.customers;
-      }
-      if (Array.isArray(overview.pets) && overview.pets.length > 0) {
-        appState.pets = overview.pets.map(p => ({
-          id: p.id || p.pet_id,
-          ownerId: p.ownerId || p.customer_id,
-          name: p.name || p.pet_name,
-          species: p.species || 'Chó',
-          weight: p.weight || (p.weight_kg ? p.weight_kg + ' kg' : '10 kg'),
-          ewmaCycleDays: p.ewmaCycleDays || 14,
-          daysSinceLast: p.daysSinceLast || 10,
-          benefits: p.benefits || []
+      const overview = await apiCall('get_portal_overview', {}, true);
+      if (!Array.isArray(overview?.customers) && Array.isArray(overview?.contacts) && Array.isArray(overview?.pets)) {
+        frappeReadMode = true;
+        const plans = await apiCall('get_available_plans', {}, true);
+        const customers = overview.contacts.map(c => ({
+          id: c.name, name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name,
+          phone: c.phone || '', email: c.email_id || '', tier: 'Xem gói theo từng thú cưng',
+          wallet: null, lastVisit: '—', membershipExpiry: '—'
         }));
+        const pets = overview.pets.map(p => {
+          const care = p.care_status_grooming || {};
+          const last = p.last_visit_date ? new Date(p.last_visit_date + 'T00:00:00') : null;
+          const elapsed = last && !Number.isNaN(last.getTime()) ? Math.max(0, Math.floor((Date.now() - last.getTime()) / 86400000)) : 0;
+          return {
+            id: p.pet_id, ownerId: p.customer_id, name: p.pet_name, kind: p.species === 'Cat' ? 'cat' : 'dog',
+            species: [p.species, p.breed].filter(Boolean).join(' · '), weight: p.weight_kg ? `${p.weight_kg} kg` : '',
+            ewmaCycleDays: Number(care.average_interval) || 0, daysSinceLast: elapsed,
+            membershipName: p.membership_name, membershipPlan: p.membership_plan, membershipExpiry: p.membership_end_date,
+            membershipBalance: p.has_active_membership ? Number(p.membership_balance || 0) : null,
+            benefits: (p.benefits || []).map(b => ({label: b.benefit_type, total: Number(b.total_quantity) || 0, used: Number(b.used_quantity) || 0}))
+          };
+        });
+        const petIndex = Object.fromEntries(pets.map(p => [p.id, p]));
+        const visits = (overview.service_visits || []).map(v => ({
+          id: v.name, customerId: v.customer, petName: petIndex[v.pet]?.name || v.pet,
+          serviceName: v.service_type, date: v.visit_date, orig: Number(v.original_price || 0),
+          final: Number(v.final_price || 0), discount: Math.max(0, Number(v.original_price || 0) - Number(v.final_price || 0)),
+          note: v.membership ? `Thẻ: ${v.membership}` : ''
+        }));
+        for (const c of customers) {
+          const latest = visits.filter(v => v.customerId === c.id).map(v => v.date).filter(Boolean).sort().at(-1);
+          c.lastVisit = latest || '—';
+        }
+        const telemetry = (overview.recommendations || []).map(r => {
+          const p = petIndex[r.pet];
+          const interval = p?.ewmaCycleDays || 0;
+          return {id:r.name, customerId:r.customer, customerName:customers.find(c => c.id === r.customer)?.name || r.customer,
+            petName:p?.name || r.pet, service:r.service_type, type:r.recommendation_type,
+            status:r.status, reason:r.reason || '', ewmaDays:interval || '—', daysElapsed:p?.daysSinceLast ?? '—',
+            ratio:interval ? (p.daysSinceLast / interval) : 0};
+        });
+        Object.assign(overview, {customers, pets, plans: Array.isArray(plans) ? plans : [], telemetry,
+          services: [], visits, appointments: [], opportunities: [], outbox: [], serviceRevenueMonth: null});
+        document.querySelectorAll('[onclick*="switchTab(\'pos\')"], [onclick*="switchTab(\'kpi\')"]').forEach(el => el.disabled = true);
+      } else {
+        frappeReadMode = false;
       }
-      if (Array.isArray(overview.plans) && overview.plans.length > 0) appState.plans = overview.plans;
-      if (Array.isArray(overview.services) && overview.services.length > 0) appState.services = overview.services;
-      if (Array.isArray(overview.visits) && overview.visits.length > 0) appState.visits = overview.visits;
-      if (Array.isArray(overview.appointments) && overview.appointments.length > 0) appState.appointments = overview.appointments;
-      if (Array.isArray(overview.telemetry) && overview.telemetry.length > 0) appState.telemetry = overview.telemetry;
-      if (Array.isArray(overview.opportunities) && overview.opportunities.length > 0) appState.opportunities = overview.opportunities;
-      if (Array.isArray(overview.outbox) && overview.outbox.length > 0) appState.outbox = overview.outbox;
-      if (overview.serviceRevenueMonth) appState.serviceRevenueMonth = overview.serviceRevenueMonth;
-
+      if (!Array.isArray(overview?.customers) || !Array.isArray(overview?.pets)) {
+        syncReady = false;
+        throw new Error('Dữ liệu máy chủ chưa tương thích với giao diện này.');
+      }
+      appState.customers = overview.customers || [];
+      appState.pets = overview.pets || [];
+      appState.plans = overview.plans || [];
+      appState.services = overview.services || [];
+      appState.visits = overview.visits || [];
+      appState.appointments = overview.appointments || [];
+      appState.telemetry = overview.telemetry || [];
+      appState.opportunities = overview.opportunities || [];
+      appState.outbox = overview.outbox || [];
+      appState.serviceRevenueMonth = overview.serviceRevenueMonth || 0;
+      if (appState.plans.length && !appState.plans.some(p => p.name === appState.selectedPlanName)) appState.selectedPlanName = appState.plans[0].name;
       syncReady = true;
-      document.getElementById('sync-status').innerText = 'Đã kết nối máy chủ';
+      document.getElementById('sync-status').innerText = 'Đã đồng bộ với máy chủ';
 
       if (!appState.customers.find(c => c.id === appState.selectedCustomerId) && appState.customers.length > 0) {
         appState.selectedCustomerId = appState.customers[0].id;
@@ -1494,7 +1608,14 @@
     }
 
     function renderCustomerView() {
-      if (!appState.customers.length) return;
+      if (!appState.customers.length) {
+        document.getElementById('customer-profile-strip').textContent = 'Chưa có khách hàng.';
+        document.getElementById('customer-pets-list').textContent = '';
+        document.getElementById('customer-next-action').textContent = '';
+        document.getElementById('quick-customer-pills').textContent = '';
+        document.getElementById('customer-visits-tbody').textContent = '';
+        return;
+      }
       const cust = appState.customers.find(c => c.id === appState.selectedCustomerId) || appState.customers[0];
       const pets = appState.pets.filter(p => p.ownerId === cust.id);
       const visits = appState.visits.filter(v => v.customerId === cust.id);
@@ -1504,69 +1625,55 @@
       document.getElementById('pulse-outbox-count').innerText = appState.outbox.length;
 
       document.getElementById('quick-customer-pills').innerHTML =
-        `<span class="px-2.5 text-[#A8A29E] whitespace-nowrap">Khách:</span>` +
+        `<span class="px-2 text-slate-400 whitespace-nowrap font-medium">Chọn nhanh:</span>` +
         appState.customers.slice(0, 4).map(c =>
-          `<button type="button" onclick="selectCustomer('${c.id}')" class="px-2.5 py-1 rounded-lg ${c.id === cust.id ? 'bg-[#CCFBF1] text-[#0F766E] font-semibold' : 'hover:bg-[#FAF8F5] text-[#1C1917] font-medium'} transition whitespace-nowrap">${c.name}</button>`
+          `<button type="button" onclick="selectCustomer('${c.id}')" class="px-2.5 py-1 rounded-md text-xs transition whitespace-nowrap cursor-pointer ${c.id === cust.id ? 'bg-teal-50 text-teal-800 border border-teal-300 font-bold' : 'hover:bg-slate-100 text-slate-700 font-medium'}">${c.name}</button>`
         ).join('');
 
       let totalRemaining = 0;
       pets.forEach(p => p.benefits.forEach(b => { totalRemaining += Math.max(0, b.total - b.used); }));
 
       document.getElementById('customer-profile-strip').innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div class="md:col-span-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0">
               ${cust.name.split(' ').map(w => w[0]).slice(-2).join('')}
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <h2 class="text-lg font-bold text-[#1C1917]">${cust.name}</h2>
-                <span class="mono text-[11px] text-[#57534E] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-md">${cust.id}</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm font-bold text-slate-900">${cust.name}</h2>
+                <span class="id-code text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded">${cust.id}</span>
+                <span class="text-[11px] text-teal-800 font-bold bg-teal-50 border border-teal-200 px-1.5 py-0.2 rounded">${cust.tier}</span>
               </div>
-              <div class="text-xs text-[#57534E] mt-1 flex items-center gap-2 flex-wrap">
-                <span class="mono">${cust.phone}</span>
+              <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                <span class="tabular-nums font-semibold text-slate-700">${cust.phone}</span>
                 <span>·</span>
                 <span>${cust.email}</span>
+                <span>·</span>
+                <span>Hạn thẻ: ${cust.membershipExpiry}</span>
               </div>
-              <div class="text-xs text-[#0F766E] font-semibold mt-0.5">${cust.tier}</div>
             </div>
           </div>
 
-          <div class="md:col-span-7 grid grid-cols-3 gap-4 border-t md:border-t-0 md:border-l hairline pt-4 md:pt-0 md:pl-6">
-            <div class="whitespace-nowrap">
-              <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Quyền lợi còn</div>
-              <div class="mono text-xl font-bold text-[#0F766E] mt-1">${totalRemaining} lượt</div>
-              <div class="text-[11px] text-[#57534E]">Hạn thẻ ${cust.membershipExpiry}</div>
+          <div class="flex items-center gap-4 border-t lg:border-t-0 lg:border-l border-slate-200 pt-3 lg:pt-0 lg:pl-5 text-xs flex-wrap">
+            <div>
+              <div class="text-slate-400 uppercase tracking-wider text-[10px] font-semibold">Quyền lợi gói</div>
+              <div class="text-sm font-bold text-teal-700 tabular-nums">${frappeReadMode ? 'Xem theo bé' : `${totalRemaining} lượt`}</div>
             </div>
-            <div class="whitespace-nowrap">
-              <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Số dư ví</div>
-              <div class="flex items-center gap-2 mt-1">
-                <span class="mono text-xl font-bold text-[#1C1917]">${fmtVND(cust.wallet)}</span>
-                <button type="button" onclick="openTopUpModal('${cust.id}')" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer">+ Nạp ví</button>
-              </div>
-              <div class="text-[11px] text-[#57534E]">Khả dụng thanh toán</div>
+            <div class="border-l border-slate-200 pl-4">
+              <div class="text-slate-400 uppercase tracking-wider text-[10px] font-semibold">Số dư ví</div>
+              <div class="text-sm font-bold text-slate-900 tabular-nums">${cust.wallet == null ? 'Xem theo thẻ' : fmtVND(cust.wallet)}</div>
             </div>
-            <div class="whitespace-nowrap">
-              <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Lần ghé gần nhất</div>
-              <div class="mono text-xl font-bold text-[#1C1917] mt-1">${cust.lastVisit}</div>
-              <div class="text-[11px] text-[#57534E]">${pets.length} bé đang chăm sóc</div>
+            <div class="border-l border-slate-200 pl-4">
+              <div class="text-slate-400 uppercase tracking-wider text-[10px] font-semibold">Lần ghé cuối</div>
+              <div class="text-sm font-bold text-slate-800 tabular-nums">${cust.lastVisit}</div>
+            </div>
+            <div class="border-l border-slate-200 pl-4 flex items-center gap-1.5">
+              <button type="button" onclick="openTopUpModal('${cust.id}')" class="btn-primary h-7 px-2.5 text-[11px] font-bold whitespace-nowrap cursor-pointer">+ Nạp ví</button>
+              <button type="button" onclick="openMembershipModal('${cust.id}')" class="btn-ghost h-7 px-2.5 text-[11px] font-medium whitespace-nowrap cursor-pointer">Đổi gói thẻ</button>
+              <button type="button" onclick="openEmailModal('${cust.id}')" class="btn-ghost h-7 px-2.5 text-[11px] font-medium whitespace-nowrap cursor-pointer">Gửi tin</button>
             </div>
           </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t hairline">
-          <button type="button" onclick="openTopUpModal('${cust.id}')" class="btn-primary h-8 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-            <span>+ Nạp tiền vào ví</span>
-          </button>
-          <button type="button" onclick="openMembershipModal('${cust.id}')" class="btn-ghost h-8 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="award" class="w-3.5 h-3.5 text-[#0D9488]"></i>
-            <span>Đăng ký / Gia hạn gói hội viên</span>
-          </button>
-          <button type="button" onclick="openEmailModal('${cust.id}')" class="btn-ghost h-8 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="mail" class="w-3.5 h-3.5 text-[#D97706]"></i>
-            <span>Gửi Email / Zalo ZNS</span>
-          </button>
         </div>
       `;
 
@@ -1574,52 +1681,38 @@
 
       document.getElementById('customer-pets-list').innerHTML = pets.map(p => {
         const ratio = p.daysSinceLast / p.ewmaCycleDays;
-        const cyclePct = Math.min(100, Math.round(ratio * 100));
-        const ringColor = ratio >= 1.3 ? '#EF4444' : (ratio >= 0.8 ? '#F59E0B' : '#0D9488');
-        const statusDot = ratio >= 1.3 ? 'dot-critical' : (ratio >= 0.8 ? 'dot-warn' : 'dot-nominal');
-        const statusText = ratio >= 1.3 ? 'QUÁ CHU KỲ' : (ratio >= 0.8 ? 'SẮP ĐẾN HẠN' : 'ỔN ĐỊNH');
-        const avatarBg = p.kind === 'cat' ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#CCFBF1] text-[#0F766E]';
+        const statusBadge = !p.ewmaCycleDays ? 'bg-slate-100 text-slate-600 border-slate-200' : (ratio >= 1.3 ? 'bg-rose-50 text-rose-800 border-rose-200' : (ratio >= 0.8 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'));
+        const statusText = !p.ewmaCycleDays ? 'Chưa đủ dữ liệu' : (ratio >= 1.3 ? 'Quá chu kỳ' : (ratio >= 0.8 ? 'Sắp đến hẹn' : 'Đúng chu kỳ'));
         const petIcon = p.kind === 'cat' ? 'cat' : 'dog';
-        const r = 20, circ = 2 * Math.PI * r, offset = circ - (cyclePct / 100) * circ;
 
         return `
-          <div class="surface-card p-5 space-y-4">
+          <div class="surface-card p-3.5 space-y-2.5">
             <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3.5">
-                <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
-                  <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
-                    <circle cx="24" cy="24" r="${r}" fill="none" stroke="#F4F1EA" stroke-width="3.5"></circle>
-                    <circle cx="24" cy="24" r="${r}" fill="none" stroke="${ringColor}" stroke-width="3.5" stroke-linecap="round"
-                      stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
-                  </svg>
-                  <div class="absolute w-9 h-9 rounded-full ${avatarBg} flex items-center justify-center">
-                    <i data-lucide="${petIcon}" class="w-4 h-4" stroke-width="1.75"></i>
-                  </div>
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center font-bold shrink-0">
+                  <i data-lucide="${petIcon}" class="w-4 h-4 text-slate-600" stroke-width="2"></i>
                 </div>
                 <div>
                   <div class="flex items-center gap-2 whitespace-nowrap">
-                    <h3 class="text-base font-bold text-[#1C1917]">${p.name}</h3>
-                    <span class="text-xs text-[#57534E]">· ${p.species}</span>
+                    <h3 class="text-xs font-bold text-slate-900">${p.name}</h3>
+                    <span class="text-[11px] text-slate-500 font-medium">· ${p.species}</span>
                   </div>
-                  <div class="mono text-[11px] text-[#57534E] mt-0.5 whitespace-nowrap">${p.weight} · Chu kỳ ${p.ewmaCycleDays}d (đã qua ${p.daysSinceLast}d)</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">Cân nặng: <strong class="text-slate-700">${p.weight || '—'}</strong> · Chu kỳ: <strong class="text-slate-700">${p.ewmaCycleDays ? `${p.ewmaCycleDays} ngày` : 'Chưa có'}</strong> (qua ${p.daysSinceLast} ngày)</div>
+                  ${frappeReadMode ? `<div class="text-[11px] text-slate-600 mt-0.5 font-medium">${p.membershipPlan ? `Gói: ${p.membershipPlan} · Hạn: ${p.membershipExpiry || '—'} · Số dư: ${fmtVND(p.membershipBalance)}` : 'Chưa có thẻ hội viên'}</div>` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 mono text-[10px] tracking-wider font-semibold text-[#1C1917] bg-[#FAF8F5] border border-[#EAE6DF] px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
-                <span class="dot ${statusDot}"></span><span>${statusText}</span>
-              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadge} shrink-0 whitespace-nowrap">
+                ${statusText}
+              </span>
             </div>
-            <div class="space-y-3 pt-2 border-t hairline">
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
               ${p.benefits.map(b => {
-                const pct = Math.min(100, Math.round((b.used / b.total) * 100));
                 const remaining = Math.max(0, b.total - b.used);
                 return `
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="text-[#1C1917] font-medium">${b.label}</span>
-                      <span class="mono text-[#57534E]">Còn <strong class="text-[#0F766E]">${remaining}</strong>/${b.total} lượt</span>
-                    </div>
-                    <div class="track"><div class="track-fill ${remaining === 0 ? 'track-fill-amber' : ''}" style="width: ${pct}%"></div></div>
-                  </div>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border border-slate-200 bg-slate-50 text-slate-700">
+                    <span>${b.label}:</span>
+                    <strong class="${remaining > 0 ? 'text-teal-700' : 'text-slate-400'} font-bold tabular-nums">${remaining}/${b.total}</strong>
+                  </span>
                 `;
               }).join('')}
             </div>
@@ -1632,45 +1725,46 @@
       if (rec) {
         nextActionEl.innerHTML = `
           <div class="space-y-1">
-            <div class="flex items-center gap-2 mono text-[10px] uppercase tracking-wider text-[#B45309] font-semibold">
-              <span class="dot dot-warn"></span><span>Gợi ý chăm sóc tiếp theo · Care Intelligence</span>
+            <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-amber-800 font-bold">
+              <span class="dot dot-warn"></span><span>Nhắc lịch chăm sóc chu kỳ</span>
             </div>
-            <div class="text-sm font-bold text-[#1C1917]">${rec.petName} — ${rec.service}</div>
-            <div class="text-xs text-[#57534E]">${rec.reason}</div>
+            <div class="text-sm font-bold text-slate-900">${rec.petName} — ${rec.service}</div>
+            <div class="text-xs text-slate-600">${rec.reason}</div>
           </div>
-          <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-primary h-9 px-4 text-xs shrink-0 whitespace-nowrap">Tiếp nhận ngay tại POS</button>
+          <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-primary h-9 px-4 text-xs font-bold shrink-0 whitespace-nowrap cursor-pointer">Tiếp nhận ngay tại POS</button>
         `;
       } else {
         nextActionEl.innerHTML = `
           <div class="space-y-1">
-            <div class="flex items-center gap-2 mono text-[10px] uppercase tracking-wider text-[#0F766E] font-semibold">
-              <span class="dot dot-nominal"></span><span>Trạng thái chăm sóc</span>
+            <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-teal-800 font-bold">
+              <span class="dot dot-nominal"></span><span>Trạng thái chu kỳ</span>
             </div>
-            <div class="text-sm font-bold text-[#1C1917]">Tất cả thú cưng đang trong chu kỳ ổn định</div>
-            <div class="text-xs text-[#57534E]">Không có cảnh báo quá hạn hoặc sắp đến hạn chưa xử lý.</div>
+            <div class="text-sm font-bold text-slate-900">Chưa có lịch tái khám quá hạn</div>
+            <div class="text-xs text-slate-500">Các bé cưng hiện tại đều nằm trong chu kỳ an toàn.</div>
           </div>
-          <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-ghost h-9 px-4 text-xs shrink-0 whitespace-nowrap">Mở quầy POS</button>
+          <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-ghost h-9 px-4 text-xs font-semibold shrink-0 whitespace-nowrap cursor-pointer">Mở quầy POS</button>
         `;
       }
 
       document.getElementById('customer-visits-tbody').innerHTML = visits.length
         ? visits.map(v => `
-          <tr class="hover:bg-[#FAF8F5] transition-colors">
-            <td class="py-3.5 px-4 mono font-medium text-[#1C1917] whitespace-nowrap">${v.id}</td>
-            <td class="py-3.5 px-3 mono text-[#57534E] whitespace-nowrap">${v.date}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-semibold text-[#1C1917]">${v.petName} · ${v.serviceName}</div>
-              <div class="text-[11px] text-[#57534E]">${v.note}</div>
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-4 id-code font-bold text-slate-800 whitespace-nowrap">${v.id}</td>
+            <td class="py-3 px-3 text-slate-500 whitespace-nowrap tabular-nums">${v.date}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${v.petName} · <span class="text-teal-800">${v.serviceName}</span></div>
+              <div class="text-[11px] text-slate-500">${v.note}</div>
             </td>
-            <td class="py-3.5 px-3 mono text-right text-[#57534E] whitespace-nowrap">${fmtVND(v.orig)}</td>
-            <td class="py-3.5 px-3 mono text-right text-[#0D9488] font-medium whitespace-nowrap">-${fmtVND(v.discount)}</td>
-            <td class="py-3.5 px-4 mono text-right font-bold text-[#1C1917] whitespace-nowrap">${fmtVND(v.final)}</td>
+            <td class="py-3 px-3 text-right text-slate-500 whitespace-nowrap tabular-nums">${fmtVND(v.orig)}</td>
+            <td class="py-3 px-3 text-right text-emerald-700 font-bold whitespace-nowrap tabular-nums">-${fmtVND(v.discount)}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-slate-900 whitespace-nowrap tabular-nums">${fmtVND(v.final)}</td>
           </tr>
         `).join('')
-        : `<tr><td colspan="6" class="py-8 text-center text-xs text-[#A8A29E]">Chưa có lịch sử dịch vụ nào được ghi nhận.</td></tr>`;
+        : `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Chưa có lịch sử dịch vụ hoàn thành.</td></tr>`;
     }
 
     function quickBookFromCustomer(custId) {
+      if (frappeReadMode) { showToast('Tiếp nhận POS trên Frappe chưa được kết nối.'); return; }
       appState.selectedCustomerId = custId;
       switchTab('pos');
     }
@@ -1690,33 +1784,35 @@
         const active = s.id === appState.selectedServiceId;
         return `
           <button type="button" onclick="selectPosService('${s.id}')"
-            class="text-left p-4 rounded-xl border transition-all ${active ? 'border-[#0D9488] bg-[#F0FDFA]' : 'border-[#EAE6DF] bg-white hover:border-[#D6D0C4]'}">
+            class="text-left p-3 rounded-lg border transition-all cursor-pointer ${active ? 'border-[#0D9488] bg-teal-50/80 ring-2 ring-[#0D9488] shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg ${active ? 'bg-[#0D9488] text-white' : 'bg-[#FAF8F5] text-[#0F766E]'} flex items-center justify-center shrink-0">
-                  <i data-lucide="${s.icon}" class="w-4 h-4" stroke-width="1.75"></i>
+                <div class="w-8 h-8 rounded-md ${active ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-teal-800'} flex items-center justify-center shrink-0 font-bold">
+                  <i data-lucide="${s.icon}" class="w-4 h-4" stroke-width="2"></i>
                 </div>
-                <span class="text-xs font-semibold text-[#1C1917]">${s.name}</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">${s.name}</div>
+                  <div class="text-[11px] text-slate-500">${s.duration} · Chu kỳ ${s.cycle}</div>
+                </div>
               </div>
-              <span class="mono text-xs font-bold text-[#1C1917] shrink-0">${fmtVND(s.price)}</span>
+              <span class="text-xs font-bold ${active ? 'text-[#0D9488]' : 'text-slate-900'} shrink-0 tabular-nums">${fmtVND(s.price)}</span>
             </div>
-            <div class="mono text-[11px] text-[#57534E] mt-2 pl-10">${s.duration} · Chu kỳ ${s.cycle}</div>
           </button>
         `;
       }).join('');
 
       document.getElementById('apt-count-label').innerText = `${appState.appointments.length} lịch hẹn`;
       document.getElementById('pos-appointments-list').innerHTML = appState.appointments.map(a => `
-        <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-xs hover:bg-[#FAF8F5]">
+        <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs hover:bg-slate-50 transition">
           <div>
-            <div class="font-semibold text-[#1C1917]">${a.petName} (${a.customerName}) — ${a.serviceName}</div>
-            <div class="mono text-[11px] text-[#57534E] mt-0.5">${a.date} ${a.time} · ${a.staff} · <strong class="text-[#0F766E]">${a.status}</strong></div>
+            <div class="font-bold text-slate-900">${a.petName} <span class="font-normal text-slate-500">(${a.customerName})</span> — <span class="text-teal-800 font-semibold">${a.serviceName}</span></div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${a.date} ${a.time} · ${a.staff} · <span class="font-bold ${a.status === 'Scheduled' ? 'text-amber-700' : 'text-slate-600'}">${a.status === 'Scheduled' ? 'Đã hẹn trước' : a.status}</span></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             ${a.status === 'Scheduled' ? `
-              <button type="button" onclick="checkInAppointment('${a.id}')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Check-in POS</button>
-              <button type="button" onclick="cancelAppointment('${a.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Hủy</button>
-            ` : `<span class="mono text-[11px] text-[#57534E]">${a.status}</span>`}
+              <button type="button" onclick="checkInAppointment('${a.id}')" class="btn-primary h-7 px-3 text-[11px] font-bold bg-[#0D9488] hover:bg-[#0F766E] whitespace-nowrap shadow-xs cursor-pointer">Nhận khách POS</button>
+              <button type="button" onclick="cancelAppointment('${a.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap cursor-pointer">Hủy</button>
+            ` : `<span class="text-[11px] text-slate-400 font-medium">${a.status}</span>`}
           </div>
         </div>
       `).join('');
@@ -1770,17 +1866,17 @@
       const statusBox = document.getElementById('pos-membership-status');
       if (best) {
         statusBox.innerHTML = `
-          <div class="flex items-center gap-2 font-semibold text-[#0F766E]">
-            <span class="dot dot-nominal"></span><span>Best-Benefit Match: ${best.plan}</span>
+          <div class="flex items-center gap-2 font-bold text-teal-800">
+            <span class="dot dot-nominal"></span><span>Áp dụng quyền lợi: ${best.plan}</span>
           </div>
-          <div class="text-[#57534E]">Còn ${best.remaining_quantity} lượt miễn phí (${best.membership}).</div>
+          <div class="text-slate-600 font-medium">Còn <strong class="text-teal-700 font-bold">${best.remaining_quantity} lượt</strong> miễn phí (${best.membership})</div>
         `;
       } else {
         statusBox.innerHTML = `
-          <div class="flex items-center gap-2 font-medium text-[#1C1917]">
+          <div class="flex items-center gap-2 font-semibold text-slate-700">
             <span class="dot dot-info"></span><span>Thanh toán tiêu chuẩn</span>
           </div>
-          <div class="text-[#57534E]">Chưa có lượt miễn phí khả dụng cho dịch vụ này.</div>
+          <div class="text-slate-500">Chưa có gói hội viên khả dụng cho dịch vụ này.</div>
         `;
       }
     }
@@ -1846,25 +1942,25 @@
       const filtered = appState.telemetryFilter === 'ALL' ? list : list.filter(i => i.type === appState.telemetryFilter);
       document.getElementById('telemetry-tbody').innerHTML = filtered.map(item => {
         const dotCls = item.status === 'CONVERTED' ? 'dot-nominal' : (item.type === 'AT_RISK' ? 'dot-critical' : (item.type === 'DUE_SOON' ? 'dot-warn' : 'dot-nominal'));
-        const label = item.status === 'CONVERTED' ? 'CONVERTED' : (item.type === 'AT_RISK' ? 'AT RISK' : (item.type === 'DUE_SOON' ? 'DUE SOON' : 'NOMINAL'));
+        const label = item.status === 'CONVERTED' ? 'Đã xử lý' : (item.type === 'AT_RISK' ? 'Nguy cơ rời bỏ' : (item.type === 'DUE_SOON' ? 'Sắp đến chu kỳ' : 'Ổn định'));
         return `
-          <tr class="hover:bg-[#FAF8F5] transition-colors">
-            <td class="py-3.5 px-5 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 mono text-[10px] tracking-wider font-semibold text-[#1C1917] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-full">
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded whitespace-nowrap">
                 <span class="dot ${dotCls}"></span><span>${label}</span>
               </span>
             </td>
-            <td class="py-3.5 px-4"><div class="font-bold text-[#1C1917]">${item.petName}</div><div class="text-[11px] text-[#57534E]">${item.customerName}</div></td>
-            <td class="py-3.5 px-4 font-medium text-[#1C1917]">${item.service}</td>
-            <td class="py-3.5 px-4 mono text-[#57534E]">${item.ewmaDays} ngày</td>
-            <td class="py-3.5 px-4 mono font-semibold ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.daysElapsed}d (${item.ratio.toFixed(2)}x)</td>
-            <td class="py-3.5 px-4 text-[#57534E] max-w-xs">${item.reason}</td>
-            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <td class="py-3 px-4"><div class="font-bold text-slate-900">${item.petName}</div><div class="text-[11px] text-slate-500">${item.customerName}</div></td>
+            <td class="py-3 px-4 font-semibold text-teal-800">${item.service}</td>
+            <td class="py-3 px-4 text-slate-600 tabular-nums">${item.ewmaDays} ngày</td>
+            <td class="py-3 px-4 font-bold tabular-nums ${item.ratio >= 1.3 ? 'text-red-600' : 'text-slate-800'}">${item.daysElapsed}d (${item.ratio.toFixed(2)}x)</td>
+            <td class="py-3 px-4 text-slate-600 max-w-xs text-xs">${item.reason}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
               ${item.status === 'CONVERTED'
-                ? `<span class="mono text-[11px] text-[#0F766E] font-semibold">Đã hoàn tất</span>`
+                ? `<span class="text-[11px] text-teal-700 font-bold bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">Đã hoàn tất</span>`
                 : `<div class="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Gửi Mail nhắc</button>
-                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Chốt lịch</button>
+                    <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2.5 text-[11px] font-medium whitespace-nowrap cursor-pointer">Gửi tin nhắc</button>
+                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2.5 text-[11px] font-bold whitespace-nowrap cursor-pointer">Đánh dấu xử lý</button>
                    </div>`
               }
             </td>
@@ -1881,15 +1977,16 @@
 
     async function sendReminderEmail(custId, petName, service) {
       const cust = appState.customers.find(c => c.id === custId);
+      if (!cust?.email) { showToast('Khách hàng chưa có địa chỉ email.'); return; }
       const res = await apiCall('send_omnichannel_notification', {
-        channel: 'Email',
-        recipient: cust ? cust.email : 'customer@example.com',
-        subject: `[PetCare] Nhắc lịch chăm sóc ${service} cho bé ${petName}`,
-        body: `Kính gửi ${cust ? cust.name : 'Quý khách'}, đã đến chu kỳ chăm sóc ${service} cho bé ${petName}. Vui lòng phản hồi để đặt lịch ưu tiên.`
+        channel: 'EMAIL',
+        recipient: cust.email,
+        template_id: 'ZNS_CARE_DUE_SOON',
+        template_data: { customer_name: cust.name, pet_name: petName, service_type: service, appointment_date: 'vui lòng liên hệ', hotline: 'liên hệ phòng khám' }
       });
-      if (res?.success) {
+      if (res?.success || res?.status === 'success') {
         await syncFromServer();
-        showToast(`Đã gửi Email nhắc lịch tới ${cust ? cust.email : 'khách hàng'}`);
+        showToast(res.is_safe_mode !== false ? 'Đã lưu thông báo thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi thông báo.');
       }
     }
 
@@ -1904,8 +2001,8 @@
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <div><span class="font-semibold text-[#1C1917]">${o.title}</span><span class="mono text-[10px] text-[#0D9488] ml-2">${o.stage}</span></div>
-              <span class="mono font-bold text-[#1C1917]">${fmtVND(o.value)}</span>
+              <div><span class="font-bold text-slate-900">${o.title}</span><span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded ml-2">${o.stage}</span></div>
+              <span class="font-bold text-slate-900 tabular-nums">${fmtVND(o.value)}</span>
             </div>
             <div class="track"><div class="track-fill" style="width: ${pct}%"></div></div>
           </div>
@@ -1913,16 +2010,16 @@
       }).join('');
 
       document.getElementById('kpi-outbox-list').innerHTML = appState.outbox.map(m => `
-        <div class="px-6 py-4 hover:bg-[#FAF8F5] space-y-1 text-xs">
+        <div class="px-5 py-3 hover:bg-slate-50 space-y-1 text-xs transition">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-semibold text-[#1C1917]">
-              <span class="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] mono text-[10px]">${m.channel}</span>
+            <div class="flex items-center gap-2 font-bold text-slate-900">
+              <span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 font-bold text-[10px]">${m.channel}</span>
               <span>${m.subject}</span>
             </div>
-            <span class="mono text-[10px] text-[#57534E] whitespace-nowrap">${m.sent_at}</span>
+            <span class="text-[10px] text-slate-400 whitespace-nowrap tabular-nums">${m.sent_at}</span>
           </div>
-          <div class="text-[#57534E]">Tới: <span class="mono text-[#1C1917]">${m.recipient}</span> · ${m.status}</div>
-          <div class="text-[#57534E] text-[11px]">${m.body}</div>
+          <div class="text-slate-500">Tới: <span class="font-semibold text-slate-800">${m.recipient}</span> · <span class="font-medium text-emerald-700">${m.status}</span></div>
+          <div class="text-slate-600 text-[11px] line-clamp-2">${m.body}</div>
         </div>
       `).join('');
     }
@@ -1962,8 +2059,29 @@
       const cust = appState.customers.find(c => c.id === custId) || appState.customers[0];
       if (!cust) { showToast('Chưa có khách hàng để nạp ví.'); return; }
       appState.selectedCustomerId = cust.id;
+      const select = document.getElementById('topup-membership');
+      document.getElementById('topup-membership-group').classList.toggle('hidden', !frappeReadMode);
+      select.replaceChildren();
+      if (frappeReadMode) {
+        const seen = new Set();
+        appState.pets.filter(p => p.ownerId === cust.id && p.membershipName).forEach(p => {
+          if (seen.has(p.membershipName)) return;
+          seen.add(p.membershipName);
+          const option = document.createElement('option');
+          option.value = p.membershipName;
+          option.textContent = `${p.membershipName} · ${p.membershipPlan} · ${p.name} · ${fmtVND(p.membershipBalance)}`;
+          select.appendChild(option);
+        });
+        if (!select.options.length) { showToast('Khách chưa có thẻ đang hiệu lực để nạp.'); return; }
+      }
       document.getElementById('topup-cust-name').innerText = `${cust.name} (${cust.phone})`;
-      document.getElementById('topup-current-wallet').innerText = fmtVND(cust.wallet);
+      const walletLabel = document.getElementById('topup-current-wallet');
+      const updateBalance = () => {
+        const selected = appState.pets.find(p => p.ownerId === cust.id && p.membershipName === select.value);
+        walletLabel.innerText = frappeReadMode ? fmtVND(selected?.membershipBalance) : fmtVND(cust.wallet);
+      };
+      select.onchange = updateBalance;
+      updateBalance();
       openModal('modal-topup');
     }
 
@@ -1972,19 +2090,27 @@
       const amount = Number(document.getElementById('topup-amount').value || 0);
       const payment_method = document.getElementById('topup-method').value;
       if (amount <= 0) return;
+      const membershipName = frappeReadMode ? document.getElementById('topup-membership').value : null;
+      if (frappeReadMode && !membershipName) { showToast('Vui lòng chọn thẻ.'); return; }
+      if (!confirm(`Xác nhận đã nhận ${fmtVND(amount)} và nạp vào ${membershipName || 'ví khách hàng'}?`)) return;
 
       const submit = e.submitter;
       if (submit) submit.disabled = true;
       try {
         const result = await apiCall('top_up_membership', {
           customer: appState.selectedCustomerId,
+          ...(membershipName ? { membership_name: membershipName } : {}),
           amount: amount,
           payment_method: payment_method
         });
         if (!result?.success) throw new Error(result?.message || 'Không thể nạp ví');
         closeModal('modal-topup');
-        await syncFromServer();
-        showToast(`Đã nạp ${fmtVND(amount)} vào ví`);
+        try {
+          await syncFromServer();
+          showToast(`Đã nạp ${fmtVND(amount)} vào ví`);
+        } catch (refreshError) {
+          showToast('Nạp ví đã thành công, nhưng chưa tải lại được dữ liệu. Không nạp lại; hãy kiểm tra lịch sử giao dịch.');
+        }
       } catch (err) {
         showToast(`Không thể nạp ví: ${err.message}`);
       } finally {
@@ -2055,7 +2181,7 @@
       if (res?.success) {
         closeModal('modal-email');
         await syncFromServer();
-        showToast(`Đã gửi ${channel} tới ${recipient} (Lưu vào Outbox)`);
+        showToast(res.is_safe_mode !== false ? 'Đã lưu thông báo thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi thông báo.');
       }
     }
 
@@ -2073,7 +2199,7 @@
       });
       if (res?.success) {
         await syncFromServer();
-        showToast('Đã gửi Test Email thành công vào Outbox!');
+        showToast(res.is_safe_mode ? 'Đã lưu email thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi email kiểm tra.');
       }
     }
 
@@ -2165,6 +2291,26 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Hotkeys (KiotViet / Enterprise POS standard)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F9') {
+          e.preventDefault();
+          const posView = document.getElementById('view-pos');
+          if (posView && !posView.classList.contains('hidden')) {
+            submitPosCheckout();
+          } else {
+            switchTab('pos');
+          }
+        } else if (e.key === 'F4') {
+          e.preventDefault();
+          const searchInput = document.getElementById('global-search-input');
+          if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
+          }
+        }
+      });
+
       document.querySelectorAll('label:not([for])').forEach(label => {
         const control = label.parentElement.querySelector('input, select, textarea');
         if (control?.id && !label.contains(control)) label.htmlFor = control.id;
@@ -2173,10 +2319,17 @@
         if (!button.textContent.trim()) button.setAttribute('aria-label', 'Đóng hộp thoại');
       });
       renderAll();
-      syncFromServer().catch(() => {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
+      syncFromServer().catch(err => {
+        appState.customers = []; appState.pets = []; appState.telemetry = [];
+        document.getElementById('customer-profile-strip').textContent = 'Không thể tải hồ sơ khách hàng. Vui lòng kiểm tra kết nối và tải lại trang.';
+        document.getElementById('customer-pets-list').textContent = '';
+        document.getElementById('customer-next-action').textContent = '';
+        document.getElementById('quick-customer-pills').textContent = '';
+        document.getElementById('customer-visits-tbody').textContent = '';
+        document.getElementById('telemetry-tbody').textContent = '';
+        document.getElementById('sync-status').innerText = 'Không kết nối được — chưa có dữ liệu';
         document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
+        showToast('Không đồng bộ được dữ liệu: ' + err.message);
       });
     });
     window.addEventListener('unhandledrejection', event => {

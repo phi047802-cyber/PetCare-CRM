@@ -38,6 +38,24 @@ def _get_val(obj: Any, key: str, default: Any = None) -> Any:
     return getattr(obj, key, default)
 
 
+def _date_filter(start, end, datetime_field=False):
+    """Build an inclusive date range without overwriting either boundary."""
+    lower = str(start) + (" 00:00:00" if datetime_field else "") if start else None
+    upper = str(end) + (" 23:59:59.999999" if datetime_field else "") if end else None
+    if lower and upper:
+        return ["between", [lower, upper]]
+    if lower:
+        return [">=", lower]
+    if upper:
+        return ["<=", upper]
+    return None
+
+
+def _final_price(visit):
+    value = _get_val(visit, "final_price")
+    return float(value if value is not None else float(_get_val(visit, "original_price") or 0) - float(_get_val(visit, "discount_amount") or 0))
+
+
 class AnalyticsService:
     """
     Centralized analytics and reporting service.
@@ -57,14 +75,13 @@ class AnalyticsService:
         """
         if leads_store is None and frappe and hasattr(frappe, "db"):
             filters = {}
-            if from_date:
-                filters["creation"] = [">=", str(from_date)]
-            if to_date:
-                filters["creation"] = ["<=", str(to_date) + " 23:59:59"]
+            if from_date or to_date:
+                filters["creation"] = _date_filter(from_date, to_date, datetime_field=True)
             leads = frappe.db.get_list(
                 "PetCare Lead",
                 filters=filters,
                 fields=["name", "status", "lead_source", "converted_contact"],
+                limit_page_length=0,
                 ignore_permissions=True,
             )
         else:
@@ -106,6 +123,7 @@ class AnalyticsService:
             opps = frappe.db.get_list(
                 "PetCare Opportunity",
                 fields=["name", "stage", "expected_amount", "probability", "weighted_amount"],
+                limit_page_length=0,
                 ignore_permissions=True,
             )
         else:
@@ -156,6 +174,7 @@ class AnalyticsService:
             memberships = frappe.db.get_list(
                 "Customer Membership",
                 fields=["name", "customer", "pet", "membership_plan", "status", "start_date", "end_date", "balance"],
+                limit_page_length=0,
                 ignore_permissions=True,
             )
         else:
@@ -220,15 +239,14 @@ class AnalyticsService:
         Gross Revenue = Sum(Original Price), Net Revenue = Sum(Final Price)
         """
         if visits_store is None and frappe and hasattr(frappe, "db"):
-            filters = {"status": ["!=", "Cancelled"]}
-            if from_date:
-                filters["visit_date"] = [">=", str(from_date)]
-            if to_date:
-                filters["visit_date"] = ["<=", str(to_date)]
+            filters = {"status": "Completed"}
+            if from_date or to_date:
+                filters["visit_date"] = _date_filter(from_date, to_date)
             visits = frappe.db.get_list(
                 "Service Visit",
                 filters=filters,
                 fields=["name", "service_type", "original_price", "discount_amount", "final_price", "benefit_used", "status", "branch"],
+                limit_page_length=0,
                 ignore_permissions=True,
             )
         else:
@@ -247,10 +265,12 @@ class AnalyticsService:
             if v_status.lower() in ["cancelled", "hủy", "huy"]:
                 cancelled_visits_count += 1
                 continue
+            if v_status.lower() != "completed":
+                continue
 
             orig = float(_get_val(v, "original_price") or 0.0)
             disc = float(_get_val(v, "discount_amount") or 0.0)
-            fin = float(_get_val(v, "final_price") or (orig - disc))
+            fin = _final_price(v)
 
             total_visits += 1
             gross_rev += orig
@@ -284,6 +304,7 @@ class AnalyticsService:
             recs = frappe.db.get_list(
                 "Care Recommendation",
                 fields=["name", "customer", "pet", "service_type", "recommendation_type", "status", "priority", "reason"],
+                limit_page_length=0,
                 ignore_permissions=True,
             )
         else:
@@ -336,8 +357,9 @@ class AnalyticsService:
             try:
                 active_visits = frappe.db.get_list(
                     "Service Visit",
-                    filters={"status": ["!=", "Cancelled"]},
+                    filters={"status": "Completed"},
                     fields=["customer"],
+                    limit_page_length=0,
                     ignore_permissions=True,
                 )
                 for v in active_visits:
@@ -353,6 +375,8 @@ class AnalyticsService:
 
         return {
             "total_recommendations": total_recs,
+            "contacted_or_converted_count": by_status.get("CONTACTED", 0) + converted_recs,
+            "converted_recommendations_count": converted_recs,
             "due_soon_total": due_soon_count,
             "at_risk_total": at_risk_count,
             "renewal_total": renewal_count,
@@ -380,16 +404,15 @@ class AnalyticsService:
         from petcare_crm.utils.config import CLINIC_BRANCHES, BRANCH_DETAILS, DEFAULT_BRANCH
 
         if visits_store is None and frappe and hasattr(frappe, "db"):
-            filters = {"status": ["!=", "Cancelled"]}
-            if from_date:
-                filters["visit_date"] = [">=", str(from_date)]
-            if to_date:
-                filters["visit_date"] = ["<=", str(to_date)]
+            filters = {"status": "Completed"}
+            if from_date or to_date:
+                filters["visit_date"] = _date_filter(from_date, to_date)
             try:
                 visits = frappe.db.get_list(
                     "Service Visit",
                     filters=filters,
                     fields=["name", "branch", "original_price", "discount_amount", "final_price", "status"],
+                    limit_page_length=0,
                     ignore_permissions=True,
                 )
             except Exception:
@@ -410,7 +433,7 @@ class AnalyticsService:
 
         for v in visits:
             v_status = str(_get_val(v, "status") or "Completed")
-            if v_status.lower() in ["cancelled", "hủy", "huy"]:
+            if v_status.lower() != "completed":
                 continue
             b = str(_get_val(v, "branch") or DEFAULT_BRANCH)
             if b not in branch_stats:
@@ -423,7 +446,7 @@ class AnalyticsService:
                 }
             orig = float(_get_val(v, "original_price") or 0.0)
             disc = float(_get_val(v, "discount_amount") or 0.0)
-            fin = float(_get_val(v, "final_price") or (orig - disc))
+            fin = _final_price(v)
 
             branch_stats[b]["visit_count"] += 1
             branch_stats[b]["gross_revenue"] += orig

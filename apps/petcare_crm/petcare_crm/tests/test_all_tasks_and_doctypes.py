@@ -220,8 +220,13 @@ class TestAllTasksAndDocTypes(unittest.TestCase):
 
         # Revert
         ledger.quantity_redeemed = 1
+        mock_frappe.db.sql = MagicMock(return_value=[{"status": "Applied"}])
+        benefit = MockDoc(benefit_type="Grooming", used_quantity=1, total_quantity=5)
+        membership = MockDoc(benefits=[benefit])
+        mock_frappe.get_doc = lambda *args, **kwargs: membership
         ledger.revert(reason="Test Revert")
         self.assertEqual(ledger.status, "Reverted")
+        self.assertEqual(benefit.used_quantity, 0)
 
     def test_07_care_recommendation_controller(self):
         """CareRecommendation validate, mark_contacted, mark_converted, dismiss."""
@@ -302,6 +307,9 @@ class TestAllTasksAndDocTypes(unittest.TestCase):
         self.assertEqual(appt.status, "Checked-In")
         self.assertEqual(appt.assigned_staff, "BS. Mai")
 
+        with self.assertRaises(Exception):
+            appt.cancel_appointment(reason="Khách có việc bận")
+        appt.status = "Scheduled"
         appt.cancel_appointment(reason="Khách có việc bận")
         self.assertEqual(appt.status, "Cancelled")
 

@@ -117,6 +117,8 @@ class ServiceVisitService:
         membership_id: Optional[str] = None,
         override_discount: Optional[float] = None,
         idempotency_key: Optional[str] = None,
+        existing_visit: Optional[str] = None,
+        defer_commit: bool = False,
     ) -> Dict[str, Any]:
         """
         Ghi nhận một lượt dịch vụ thực tế cho thú cưng với Transaction Safety & Idempotency:
@@ -180,20 +182,38 @@ class ServiceVisitService:
             final_price = original_price
 
             target_mem_id = membership_id
-            if not target_mem_id:
-                # Tìm thẻ Active của khách hàng
-                active_mem_id = frappe.db.get_value(
-                    "Customer Membership",
-                    {
-                        "customer": customer,
-                        "status": "Active",
-                        "start_date": ["<=", str(v_date)],
-                        "end_date": [">=", str(v_date)],
-                    },
-                    "name"
-                )
-                if active_mem_id:
-                    target_mem_id = active_mem_id
+            if not target_mem_id and not override_discount:
+                # Lock all eligible cards in a stable order before choosing a benefit.
+                # This prevents two simultaneous visits from consuming the same last use.
+                cards = frappe.get_all("Customer Membership", filters={
+                    "customer": customer, "status": "Active",
+                    "start_date": ["<=", str(v_date)], "end_date": [">=", str(v_date)],
+                }, fields=["name", "pet", "end_date"], order_by="name asc", limit_page_length=0)
+                candidates = []
+                for row in cards:
+                    if row.get("pet") and row.get("pet") != pet:
+                        continue
+                    frappe.db.sql("SELECT name FROM `tabCustomer Membership` WHERE name = %s FOR UPDATE", row["name"])
+                    card = frappe.get_doc("Customer Membership", row["name"], for_update=True)
+                    if card.status != "Active" or (card.pet and card.pet != pet) or (card.end_date and getdate(card.end_date) < v_date) or (card.start_date and getdate(card.start_date) > v_date):
+                        continue
+                    for benefit in card.benefits:
+                        kind = str(benefit.benefit_type or "").lower()
+                        if not kind or not (kind in service_type_name.lower() or service_type_name.lower() in kind):
+                            continue
+                        if (benefit.total_quantity or 0) - (benefit.used_quantity or 0) <= 0:
+                            continue
+                        discount_type = benefit.discount_type or "FREE"
+                        value = float(benefit.discount_value or 0)
+                        discount = original_price if discount_type == "FREE" else min(original_price, original_price * value / 100 if discount_type == "PERCENTAGE" else value)
+                        if discount > 0:
+                            candidates.append((discount, str(card.end_date or "9999-12-31"), card.name))
+                if candidates:
+                    candidates.sort(key=lambda candidate: (-candidate[0], candidate[1], candidate[2]))
+                    target_mem_id = candidates[0][2]
+
+            if membership_id and not frappe.db.exists("Customer Membership", membership_id):
+                raise EntityNotFoundException(f"Không tìm thấy thẻ hội viên '{membership_id}'.")
 
             if target_mem_id and frappe.db.exists("Customer Membership", target_mem_id):
                 # Khóa dòng trong MariaDB để ngăn 2 request đồng thời trừ cùng 1 lượt
@@ -201,7 +221,7 @@ class ServiceVisitService:
                     "SELECT name FROM `tabCustomer Membership` WHERE name = %s FOR UPDATE",
                     target_mem_id,
                 )
-                membership_doc = frappe.get_doc("Customer Membership", target_mem_id)
+                membership_doc = frappe.get_doc("Customer Membership", target_mem_id, for_update=True)
 
                 if membership_doc.customer != customer:
                     raise ValidationError(
@@ -227,7 +247,7 @@ class ServiceVisitService:
                     membership_doc = None
 
             # 3. Phân tích quyền lợi và Thứ tự ưu tiên (FREE > PERCENTAGE > FIXED)
-            if membership_doc and membership_doc.status == "Active":
+            if membership_doc and membership_doc.status == "Active" and not override_discount:
                 # Kiểm tra thẻ gia đình hay thẻ riêng của bé
                 if not membership_doc.pet or membership_doc.pet == pet:
                     candidate_benefits = []
@@ -238,9 +258,11 @@ class ServiceVisitService:
                         ):
                             candidate_benefits.append(b)
 
-                    # Sắp xếp candidate benefits theo thứ tự ưu tiên: FREE (3) > PERCENTAGE (2) > FIXED (1)
-                    priority_map = {"FREE": 3, "PERCENTAGE": 2, "FIXED": 1}
-                    candidate_benefits.sort(key=lambda x: priority_map.get(getattr(x, "discount_type", "FREE"), 0), reverse=True)
+                    def discount_value(benefit):
+                        kind = getattr(benefit, "discount_type", "FREE") or "FREE"
+                        value = float(getattr(benefit, "discount_value", 0) or 0)
+                        return original_price if kind == "FREE" else min(original_price, original_price * value / 100 if kind == "PERCENTAGE" else value)
+                    candidate_benefits.sort(key=discount_value, reverse=True)
 
                     if candidate_benefits:
                         available_benefits = [
@@ -284,7 +306,7 @@ class ServiceVisitService:
             discount_amount = max(0.0, original_price - final_price)
 
             # 4. Tạo bản ghi Service Visit
-            visit_doc = frappe.get_doc({
+            visit_values = {
                 "doctype": "Service Visit",
                 "pet": pet,
                 "customer": customer,
@@ -300,8 +322,16 @@ class ServiceVisitService:
                 "weight_kg": float(weight_kg) if weight_kg else None,
                 "notes": notes,
                 "status": "Completed",
-            })
-            visit_doc.insert(ignore_permissions=True)
+            }
+            if existing_visit:
+                visit_doc = frappe.get_doc("Service Visit", existing_visit, for_update=True)
+                if visit_doc.pet != pet or visit_doc.customer != customer or visit_doc.status != "In Progress":
+                    raise ValidationError("Phiếu dịch vụ không khớp lịch hẹn hoặc không còn đang thực hiện.")
+                visit_doc.update({k: v for k, v in visit_values.items() if k != "doctype" and not (k == "notes" and v is None)})
+                visit_doc.save(ignore_permissions=True)
+            else:
+                visit_doc = frappe.get_doc(visit_values)
+                visit_doc.insert(ignore_permissions=True)
 
             # 5. Tạo bản ghi Audit trong Benefit Redemption Ledger nếu có cấn trừ
             if membership_doc and benefit_used and frappe.db.exists("DocType", "Benefit Redemption Ledger"):
@@ -321,7 +351,8 @@ class ServiceVisitService:
             if weight_kg and float(weight_kg) > 0:
                 frappe.db.set_value("Pet", pet, "weight_kg", float(weight_kg))
 
-            frappe.db.commit()
+            if not defer_commit:
+                frappe.db.commit()
 
             return {
                 "status": "success",

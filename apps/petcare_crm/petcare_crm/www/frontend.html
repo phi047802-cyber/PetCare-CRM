@@ -7,15 +7,11 @@
     window.frappe_csrf_token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "demo-preview-token";
   </script>
 
-  <!-- Unified 2-Font System: Inter + JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Local copies keep the interface available without an Internet connection. -->
+  <script src="/assets/petcare_crm/vendor/tailwind-3.4.17.js"></script>
   <script>
-    tailwind.config = {
+    if (window.tailwind) document.documentElement.classList.add('has-tailwind');
+    if (window.tailwind) window.tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -32,9 +28,11 @@
   </script>
 
   <!-- Lucide Vector Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/petcare_crm/vendor/lucide-0.468.0.min.js"></script>
+  <script>window.lucide = window.lucide || { createIcons() {} };</script>
 
   <style>
+    html:not(.has-tailwind) .hidden { display: none !important; }
     html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #FAF8F5;
@@ -75,7 +73,6 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #D6D0C4; border-radius: 3px; }
     @media (max-width: 767px) {
-      #quick-customer-pills { max-width: 100%; overflow-x: auto; }
       #customer-profile-strip .grid.grid-cols-3 { grid-template-columns: 1fr; }
       #customer-pets-list .surface-card > div:first-child { flex-wrap: wrap; }
       main { min-width: 0; }
@@ -142,7 +139,7 @@
           </div>
         </div>
 
-        <a href="/workspace" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
+        <a href="/desk" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="1.75"></i>
           <span class="hidden lg:inline">Frappe Desk</span>
         </a>
@@ -182,9 +179,20 @@
           <div class="mono text-[11px] uppercase tracking-[0.08em] text-[#0D9488] font-medium mb-1">Hồ Sơ Khách Hàng &amp; Hội Viên</div>
           <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Hồ sơ Khách hàng &amp; Quyền lợi Thú cưng</h1>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <div id="quick-customer-pills" class="flex items-center gap-1 bg-white border border-[#EAE6DF] rounded-xl p-1 text-xs">
-            <!-- Populated dynamically from server -->
+        <div id="customer-quick-actions" class="hidden flex items-center gap-2.5 flex-wrap">
+          <div id="customer-picker" class="relative max-w-full">
+            <button id="customer-picker-toggle" type="button" onclick="toggleCustomerPicker()" aria-expanded="false" aria-controls="customer-picker-panel" class="btn-ghost h-9 max-w-full px-3 text-xs inline-flex items-center gap-2">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-[#0D9488] shrink-0"></i>
+              <span class="text-[#57534E] shrink-0">Khách:</span>
+              <span id="customer-picker-name" class="font-semibold text-[#0F766E] truncate max-w-[11rem]">Chọn khách hàng</span>
+              <span class="text-[#57534E] shrink-0">Đổi</span>
+            </button>
+            <div id="customer-picker-panel" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-3rem)] rounded-xl border border-[#EAE6DF] bg-white shadow-lg p-3">
+              <label for="customer-picker-search" class="block text-xs font-semibold text-[#1C1917] mb-2">Tìm khách hàng</label>
+              <input id="customer-picker-search" type="search" autocomplete="off" placeholder="Tên, số điện thoại, thú cưng..." oninput="renderCustomerPickerResults()" onkeydown="handleCustomerPickerKey(event)" class="input-clean w-full h-9 px-3 text-xs">
+              <p id="customer-picker-status" class="text-[11px] text-[#57534E] mt-2" aria-live="polite"></p>
+              <div id="customer-picker-results" class="mt-1 max-h-64 overflow-y-auto"></div>
+            </div>
           </div>
           <button type="button" onclick="openTopUpModal(appState.selectedCustomerId)" class="btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white shadow-xs font-semibold cursor-pointer">
             <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
@@ -203,10 +211,10 @@
           <span class="dot dot-nominal animate-pulse"></span>
           <span id="sync-status">Đang kết nối máy chủ...</span>
         </div>
-        <div id="pulse-stats" class="flex items-center gap-6 flex-wrap text-[#57534E] whitespace-nowrap">
+        <div id="pulse-stats" class="hidden flex items-center gap-6 flex-wrap text-[#57534E] whitespace-nowrap">
           <span><strong class="mono text-[#1C1917]" id="pulse-cust-count">3</strong> Khách hàng</span>
           <span><strong class="mono text-[#1C1917]" id="pulse-pet-count">4</strong> Thú cưng</span>
-          <span><strong class="mono text-[#0F766E]" id="pulse-outbox-count">2</strong> Tin nhắn đã gửi</span>
+          <span><strong class="mono text-[#0F766E]" id="pulse-outbox-count">2</strong> Thông báo trong nhật ký</span>
         </div>
       </div>
 
@@ -215,8 +223,28 @@
         <!-- Populated by JS -->
       </div>
 
+      <section id="customer-journey-section" class="hidden surface-card p-5 space-y-4" aria-labelledby="journey-heading">
+        <div>
+          <h2 id="journey-heading" class="text-sm font-semibold text-[#1C1917]">Hành trình khách hàng</h2>
+          <p class="text-xs text-[#57534E] mt-1">Theo dõi hội viên, dịch vụ, chăm sóc và các lần liên hệ của khách đang chọn.</p>
+          <a href="/app/query-report/PetCare%20KPI%20Overview" class="text-xs text-[#0F766E] underline">Mở báo cáo KPI trong Frappe</a>
+        </div>
+        <div id="customer-journey" aria-live="polite" class="text-xs text-[#57534E]">Đang tải hồ sơ...</div>
+        <form id="customer-interaction-form" class="hidden space-y-2" onsubmit="saveCustomerInteraction(event)">
+          <label for="customer-interaction-note" class="block text-xs font-semibold text-[#1C1917]">Ghi nhận nội dung đã liên hệ</label>
+          <textarea id="customer-interaction-note" required maxlength="2000" rows="2" class="w-full rounded-lg border border-[#EAE6DF] p-2 text-sm" placeholder="Ví dụ: Đã gọi nhắc lịch, khách muốn đặt lịch tuần sau."></textarea>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="customer-interaction-medium" class="text-xs text-[#57534E]">Kênh liên hệ</label>
+            <select id="customer-interaction-medium" class="rounded-lg border border-[#EAE6DF] p-2 text-xs">
+              <option value="Phone">Điện thoại</option><option value="Email">Email</option><option value="Other">Khác</option>
+            </select>
+            <button type="submit" class="btn-primary h-9 px-4 text-xs">Lưu tương tác</button>
+          </div>
+        </form>
+      </section>
+
       <!-- 2-Column Workspace -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="customer-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-[#1C1917] flex items-center gap-2">
@@ -251,7 +279,8 @@
                     <th class="py-3 px-4 font-medium">Thú cưng &amp; Nội dung</th>
                     <th class="py-3 px-3 font-medium text-right">Niêm yết</th>
                     <th class="py-3 px-3 font-medium text-right">Khấu trừ</th>
-                    <th class="py-3 px-4 font-medium text-right">Thực thu</th>
+                    <th class="py-3 px-4 font-medium text-right">Thành tiền</th>
+                    <th class="py-3 px-4 font-medium">Thanh toán</th>
                   </tr>
                 </thead>
                 <tbody id="customer-visits-tbody" class="divide-y divide-[#F4F1EA]"></tbody>
@@ -351,7 +380,7 @@
               </div>
             </div>
 
-            <button type="button" onclick="submitPosCheckout()" class="btn-primary w-full h-11 text-xs font-semibold flex items-center justify-center gap-2">
+            <button id="pos-checkout-button" type="button" onclick="submitPosCheckout()" class="btn-primary w-full h-11 text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50">
               <i data-lucide="check-circle-2" class="w-4 h-4" stroke-width="2"></i>
               <span>Xác nhận hoàn tất &amp; Trừ quyền lợi</span>
             </button>
@@ -381,7 +410,7 @@
         <div class="surface-card p-5">
           <div class="mono text-[11px] uppercase tracking-wider text-[#57534E]">Đang theo dõi</div>
           <div id="tel-stat-total" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
-          <div class="text-xs text-[#57534E] mt-1">Thú cưng theo dõi</div>
+          <div class="text-xs text-[#57534E] mt-1">Đề xuất đang hiển thị</div>
         </div>
         <div class="surface-card p-5">
           <div class="flex items-center gap-2 mono text-[11px] uppercase tracking-wider text-[#DC2626]">
@@ -395,14 +424,14 @@
             <span class="dot dot-warn"></span><span>Sắp đến hạn</span>
           </div>
           <div id="tel-stat-due" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
-          <div class="text-xs text-[#57534E] mt-1">Dự kiến 3-5 ngày tới</div>
+          <div class="text-xs text-[#57534E] mt-1">Đề xuất cần theo dõi</div>
         </div>
         <div class="surface-card p-5">
           <div class="flex items-center gap-2 mono text-[11px] uppercase tracking-wider text-[#0D9488]">
             <span class="dot dot-nominal"></span><span>Đã chuyển đổi</span>
           </div>
           <div id="tel-stat-converted" class="mono text-3xl font-bold text-[#1C1917] mt-2">0</div>
-          <div class="text-xs text-[#57534E] mt-1">Đặt lịch thành công</div>
+          <div class="text-xs text-[#57534E] mt-1">Đề xuất đã đánh dấu</div>
         </div>
       </div>
 
@@ -515,6 +544,10 @@
         <button type="button" onclick="closeModal('modal-topup')" class="text-[#A8A29E] hover:text-[#1C1917]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitTopUp(event)" class="space-y-4 text-xs">
+        <div id="topup-membership-group" class="hidden">
+          <label for="topup-membership" class="block font-medium text-[#57534E] mb-1">Chọn thẻ cần nạp</label>
+          <select id="topup-membership" class="input-clean w-full h-10 px-3"></select>
+        </div>
         <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-1">
           <div class="flex justify-between text-[#57534E]">
             <span>Khách hàng:</span>
@@ -538,11 +571,9 @@
         <div>
           <label class="block font-medium text-[#57534E] mb-1">Phương thức thanh toán</label>
           <select id="topup-method" class="input-clean w-full h-10 px-3">
-            <option value="Bank Transfer">Chuyển khoản VietQR (Quét mã tức thì)</option>
-            <option value="Cash">Tiền mặt tại quầy</option>
-            <option value="Card">Quẹt thẻ ngân hàng (POS)</option>
-            <option value="Momo">Ví điện tử MoMo</option>
-            <option value="ZaloPay">Ví điện tử ZaloPay</option>
+            <option value="Cash">Tiền mặt đã nhận tại quầy</option>
+            <option value="Bank Transfer">Chuyển khoản đã đối soát</option>
+            <option value="Card">Thẻ ngân hàng đã thanh toán</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t hairline">
@@ -1274,11 +1305,19 @@
       selectedServiceId: 'SVC-GROOM',
       selectedPlanName: 'PLAN-GOLD',
       telemetryFilter: 'ALL',
-      ...JSON.parse(JSON.stringify(DEFAULT_STORE))
+      customers: [], pets: [], plans: [], services: [], visits: [], appointments: [],
+      telemetry: [], opportunities: [], outbox: [], serviceRevenueMonth: 0
     };
 
     let syncReady = false;
+    let frappeReadMode = false;
     async function apiCall(method, args = {}, isGet = false) {
+      if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
+        throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
+      }
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment'].includes(method)) {
+        throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
+      }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
         throw new Error('Chưa kết nối dữ liệu. Vui lòng tải lại trang và kiểm tra máy chủ.');
       }
@@ -1286,23 +1325,10 @@
         const params = new URLSearchParams(args).toString();
         const res = await fetch(`/api/method/petcare_crm.api.${method}${params ? '?' + params : ''}`);
         if (!res.ok) {
-        let errMsg = 'HTTP ' + res.status;
-        try {
-          const errData = await res.json();
-          if (errData._server_messages) {
-            const msgs = JSON.parse(errData._server_messages);
-            if (msgs.length) {
-              const parsed = JSON.parse(msgs[0]);
-              errMsg = parsed.message || errMsg;
-            }
-          } else if (errData.exception) {
-            errMsg = errData.exception.split(':').slice(1).join(':').trim() || errMsg;
-          } else if (errData.message) {
-            errMsg = typeof errData.message === 'string' ? errData.message : JSON.stringify(errData.message);
-          }
-        } catch (_) {}
-        throw new Error(errMsg);
-      }
+          const error = new Error('HTTP ' + res.status);
+          error.status = res.status;
+          throw error;
+        }
         const data = await res.json();
         return data.message;
       }
@@ -1314,24 +1340,7 @@
         },
         body: JSON.stringify(args)
       });
-      if (!res.ok) {
-        let errMsg = 'HTTP ' + res.status;
-        try {
-          const errData = await res.json();
-          if (errData._server_messages) {
-            const msgs = JSON.parse(errData._server_messages);
-            if (msgs.length) {
-              const parsed = JSON.parse(msgs[0]);
-              errMsg = parsed.message || errMsg;
-            }
-          } else if (errData.exception) {
-            errMsg = errData.exception.split(':').slice(1).join(':').trim() || errMsg;
-          } else if (errData.message) {
-            errMsg = typeof errData.message === 'string' ? errData.message : JSON.stringify(errData.message);
-          }
-        } catch (_) {}
-        throw new Error(errMsg);
-      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (data.message?.success === false || data.message?.status === 'error') {
         throw new Error(data.message.message || data.message.error || 'Máy chủ không hoàn tất thao tác.');
@@ -1341,55 +1350,88 @@
 
     async function syncFromServer() {
       syncReady = false;
-      let overview;
-      try {
-        overview = await apiCall('get_portal_overview', {}, true);
-      } catch (err) {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
-        document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
-        renderAll();
-        return;
-      }
-
-      if (!overview) {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
-        renderAll();
-        return;
-      }
-
-      if (Array.isArray(overview.customers) && overview.customers.length > 0) {
-        appState.customers = overview.customers;
-      }
-      if (Array.isArray(overview.pets) && overview.pets.length > 0) {
-        appState.pets = overview.pets.map(p => ({
-          id: p.id || p.pet_id,
-          ownerId: p.ownerId || p.customer_id,
-          name: p.name || p.pet_name,
-          species: p.species || 'Chó',
-          weight: p.weight || (p.weight_kg ? p.weight_kg + ' kg' : '10 kg'),
-          ewmaCycleDays: p.ewmaCycleDays || 14,
-          daysSinceLast: p.daysSinceLast || 10,
-          benefits: p.benefits || []
+      const overview = await apiCall('get_portal_overview', {}, true);
+      if (!Array.isArray(overview?.customers) && Array.isArray(overview?.contacts) && Array.isArray(overview?.pets)) {
+        frappeReadMode = true;
+        const plans = await apiCall('get_available_plans', {}, true);
+        const catalog = await apiCall('get_service_catalog', {}, true);
+        const appointmentData = await apiCall('get_appointments', {}, true);
+        const customers = overview.contacts.map(c => ({
+          id: c.name, name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name,
+          phone: c.mobile_no || c.phone || '', email: c.email_id || '', tier: 'Xem gói theo từng thú cưng',
+          wallet: null, lastVisit: '—', membershipExpiry: '—'
         }));
+        const pets = overview.pets.map(p => {
+          const care = p.care_status_grooming || {};
+          const last = p.last_visit_date ? new Date(p.last_visit_date + 'T00:00:00') : null;
+          const elapsed = last && !Number.isNaN(last.getTime()) ? Math.max(0, Math.floor((Date.now() - last.getTime()) / 86400000)) : 0;
+          return {
+            id: p.pet_id, ownerId: p.customer_id, name: p.pet_name, kind: p.species === 'Cat' ? 'cat' : 'dog',
+            species: [p.species, p.breed].filter(Boolean).join(' · '), weight: p.weight_kg ? `${p.weight_kg} kg` : '',
+            ewmaCycleDays: Number(care.average_interval) || 0, daysSinceLast: elapsed,
+            membershipName: p.membership_name, membershipPlan: p.membership_plan, membershipExpiry: p.membership_end_date,
+            membershipBalance: p.has_active_membership ? Number(p.membership_balance || 0) : null,
+            benefits: (p.benefits || []).map(b => ({label: b.benefit_type, total: Number(b.total_quantity) || 0, used: Number(b.used_quantity) || 0}))
+          };
+        });
+        const petIndex = Object.fromEntries(pets.map(p => [p.id, p]));
+        const visits = (overview.service_visits || []).map(v => ({
+          id: v.name, customerId: v.customer, petName: petIndex[v.pet]?.name || v.pet,
+          serviceName: v.service_type, date: v.visit_date, orig: Number(v.original_price || 0),
+          final: Number(v.final_price || 0), discount: Math.max(0, Number(v.original_price || 0) - Number(v.final_price || 0)),
+          note: v.membership ? `Thẻ: ${v.membership}` : '', paymentStatus: v.payment_status || 'Unpaid', paidAmount: Number(v.paid_amount || 0)
+        }));
+        for (const c of customers) {
+          const latest = visits.filter(v => v.customerId === c.id).map(v => v.date).filter(Boolean).sort().at(-1);
+          c.lastVisit = latest || '—';
+        }
+        const telemetry = (overview.recommendations || []).map(r => {
+          const p = petIndex[r.pet];
+          const interval = p?.ewmaCycleDays || 0;
+          return {id:r.name, customerId:r.customer, customerName:customers.find(c => c.id === r.customer)?.name || r.customer,
+            petName:p?.name || r.pet, service:r.service_type, type:r.recommendation_type,
+            status:r.status, reason:r.reason || '', assignee:r.followup_assignee, dueDate:r.followup_due_date, ewmaDays:interval || '—', daysElapsed:p?.daysSinceLast ?? '—',
+            ratio:interval ? (p.daysSinceLast / interval) : 0};
+        });
+        const services = (Array.isArray(catalog) ? catalog : []).map(s => ({id:s.name, name:s.service_name, price:Number(s.standard_price || 0), duration:`${s.estimated_duration_minutes || 0} phút`, cycle:`${s.default_cycle_days || 0} ngày`, icon:'heart'}));
+        const appointments = (appointmentData.appointments || []).map(a => ({id:a.name, customerId:a.customer, customerName:customers.find(c => c.id === a.customer)?.name || a.customer, petName:petIndex[a.pet]?.name || a.pet, serviceName:a.service_type, date:a.appointment_date, time:a.appointment_time, staff:a.assigned_staff || 'Chưa phân công', status:a.status}));
+        Object.assign(overview, {customers, pets, plans: Array.isArray(plans) ? plans : [], telemetry,
+          services, visits, appointments, opportunities: [], outbox: [], serviceRevenueMonth: null});
+        document.querySelectorAll('[onclick*="switchTab(\'kpi\')"]').forEach(el => el.disabled = true);
+      } else {
+        frappeReadMode = false;
       }
-      if (Array.isArray(overview.plans) && overview.plans.length > 0) appState.plans = overview.plans;
-      if (Array.isArray(overview.services) && overview.services.length > 0) appState.services = overview.services;
-      if (Array.isArray(overview.visits) && overview.visits.length > 0) appState.visits = overview.visits;
-      if (Array.isArray(overview.appointments) && overview.appointments.length > 0) appState.appointments = overview.appointments;
-      if (Array.isArray(overview.telemetry) && overview.telemetry.length > 0) appState.telemetry = overview.telemetry;
-      if (Array.isArray(overview.opportunities) && overview.opportunities.length > 0) appState.opportunities = overview.opportunities;
-      if (Array.isArray(overview.outbox) && overview.outbox.length > 0) appState.outbox = overview.outbox;
-      if (overview.serviceRevenueMonth) appState.serviceRevenueMonth = overview.serviceRevenueMonth;
-
+      if (!Array.isArray(overview?.customers) || !Array.isArray(overview?.pets)) {
+        syncReady = false;
+        throw new Error('Dữ liệu máy chủ chưa tương thích với giao diện này.');
+      }
+      appState.customers = overview.customers || [];
+      appState.pets = overview.pets || [];
+      appState.plans = overview.plans || [];
+      appState.services = overview.services || [];
+      if (!appState.services.some(s => s.id === appState.selectedServiceId)) appState.selectedServiceId = appState.services[0]?.id || '';
+      appState.visits = overview.visits || [];
+      appState.appointments = overview.appointments || [];
+      appState.telemetry = overview.telemetry || [];
+      appState.opportunities = overview.opportunities || [];
+      appState.outbox = overview.outbox || [];
+      appState.convertedRecommendationCount = frappeReadMode ? overview.metrics?.converted_recs : null;
+      appState.serviceRevenueMonth = overview.serviceRevenueMonth || 0;
+      document.getElementById('pos-checkout-button').disabled = false;
+      document.getElementById('pos-checkout-button').querySelector('span').textContent = frappeReadMode ? 'Tiếp nhận khách đến trực tiếp' : 'Xác nhận hoàn tất & Trừ quyền lợi';
+      document.getElementById('pos-date').disabled = frappeReadMode;
+      document.getElementById('pos-staff').disabled = frappeReadMode;
+      if (frappeReadMode) document.getElementById('pos-staff').innerHTML = '<option>Chưa phân công</option>';
+      if (appState.plans.length && !appState.plans.some(p => p.name === appState.selectedPlanName)) appState.selectedPlanName = appState.plans[0].name;
       syncReady = true;
-      document.getElementById('sync-status').innerText = 'Đã kết nối máy chủ';
+      document.getElementById('sync-status').innerText = 'Đã đồng bộ với máy chủ';
+      ['customer-quick-actions', 'pulse-stats', 'customer-journey-section', 'customer-workspace'].forEach(id => document.getElementById(id).classList.remove('hidden'));
 
       if (!appState.customers.find(c => c.id === appState.selectedCustomerId) && appState.customers.length > 0) {
         appState.selectedCustomerId = appState.customers[0].id;
       }
       renderAll();
+      loadCustomerJourney();
     }
 
     async function resetDemoState() {
@@ -1501,7 +1543,71 @@
       if (container && !container.contains(e.target)) {
         hideSearchDropdown();
       }
+      const picker = document.getElementById('customer-picker');
+      if (picker && !picker.contains(e.target)) closeCustomerPicker();
     });
+
+    function normalizeCustomerSearch(value) {
+      return String(value || '').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    }
+
+    function closeCustomerPicker(restoreFocus = false) {
+      document.getElementById('customer-picker-panel').classList.add('hidden');
+      const toggle = document.getElementById('customer-picker-toggle');
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toggle.focus();
+    }
+
+    function toggleCustomerPicker() {
+      const panel = document.getElementById('customer-picker-panel');
+      if (!panel.classList.contains('hidden')) { closeCustomerPicker(); return; }
+      panel.classList.remove('hidden');
+      document.getElementById('customer-picker-toggle').setAttribute('aria-expanded', 'true');
+      const input = document.getElementById('customer-picker-search');
+      input.value = '';
+      renderCustomerPickerResults();
+      input.focus();
+    }
+
+    function renderCustomerPickerResults() {
+      const input = document.getElementById('customer-picker-search');
+      const results = document.getElementById('customer-picker-results');
+      const status = document.getElementById('customer-picker-status');
+      const query = normalizeCustomerSearch(input.value.trim());
+      const phoneQuery = /^[+\d\s().-]+$/.test(input.value.trim()) ? input.value.replace(/\D/g, '') : '';
+      const petNames = new Map();
+      for (const pet of appState.pets) petNames.set(pet.ownerId, `${petNames.get(pet.ownerId) || ''} ${pet.name || ''}`);
+      const matches = appState.customers.filter(c => normalizeCustomerSearch(`${c.name || ''} ${c.id || ''} ${c.phone || ''} ${petNames.get(c.id) || ''}`).includes(query) || (phoneQuery && String(c.phone || '').replace(/\D/g, '').includes(phoneQuery)));
+      results.replaceChildren();
+      status.textContent = matches.length > 8 ? `Có ${matches.length} khách phù hợp. Nhập thêm để thu hẹp kết quả.` : `${matches.length} khách phù hợp`;
+      if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-3 text-xs text-[#57534E]';
+        empty.textContent = 'Không tìm thấy khách hàng.';
+        results.appendChild(empty);
+      }
+      for (const customer of matches.slice(0, 8)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'w-full text-left rounded-lg px-2 py-2 hover:bg-[#F0FDFA] focus:bg-[#F0FDFA] text-xs';
+        const name = document.createElement('span');
+        name.className = 'block font-semibold text-[#1C1917]';
+        name.textContent = customer.name || customer.id;
+        const details = document.createElement('span');
+        details.className = 'block text-[#57534E] mt-0.5';
+        details.textContent = [customer.phone || 'Chưa có số điện thoại', (petNames.get(customer.id) || '').trim()].filter(Boolean).join(' · ');
+        button.append(name, details);
+        button.addEventListener('click', () => { selectCustomer(customer.id); closeCustomerPicker(true); });
+        button.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeCustomerPicker(true); } });
+        results.appendChild(button);
+      }
+    }
+
+    function handleCustomerPickerKey(event) {
+      if (event.key === 'Escape') { event.preventDefault(); closeCustomerPicker(true); }
+      else if (event.key === 'ArrowDown') { event.preventDefault(); document.querySelector('#customer-picker-results button')?.focus(); }
+      else if (event.key === 'Enter') { event.preventDefault(); document.querySelector('#customer-picker-results button')?.click(); }
+    }
 
     function handleGlobalSearch(q) {
       const term = (q || '').trim().toLowerCase();
@@ -1526,24 +1632,109 @@
     function selectCustomer(custId) {
       appState.selectedCustomerId = custId;
       renderCustomerView();
+      document.getElementById('customer-interaction-note').value = '';
+      loadCustomerJourney();
       lucide.createIcons();
     }
 
+    let journeyRequestId = 0;
+    function escapeJourney(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+    }
+
+    function customerContactLinks(phone) {
+      const compact = String(phone || '').trim().replace(/[\s().-]/g, '');
+      if (!/^\+?\d{8,15}$/.test(compact)) return {call: '', zalo: ''};
+      const domestic = compact.startsWith('+84') ? '0' + compact.slice(3) :
+        (compact.startsWith('84') ? '0' + compact.slice(2) : compact);
+      return {
+        call: `tel:${compact}`,
+        zalo: /^(03|05|07|08|09)\d{8}$/.test(domestic) ? `https://zalo.me/${domestic}` : ''
+      };
+    }
+
+    async function loadCustomerJourney() {
+      const requestId = ++journeyRequestId;
+      const target = document.getElementById('customer-journey');
+      const form = document.getElementById('customer-interaction-form');
+      form.classList.add('hidden');
+      if (!syncReady || !appState.selectedCustomerId) {
+        target.textContent = 'Chọn khách hàng sau khi kết nối để xem hành trình.';
+        return;
+      }
+      if (!frappeReadMode) {
+        target.textContent = 'Hành trình và lịch sử tương tác cần kết nối Frappe để hiển thị dữ liệu thực tế.';
+        return;
+      }
+      const customerId = appState.selectedCustomerId;
+      target.textContent = 'Đang tải hành trình khách hàng...';
+      try {
+        const data = await apiCall('get_customer_360', {contact_id: customerId}, true);
+        if (requestId !== journeyRequestId || customerId !== appState.selectedCustomerId) return;
+        const memberships = Array.isArray(data.memberships) ? data.memberships : [];
+        const visits = Array.isArray(data.service_visits) ? data.service_visits : [];
+        const recommendations = Array.isArray(data.recommendations) ? data.recommendations : [];
+        const communications = Array.isArray(data.communications) ? data.communications : [];
+        const open = recommendations.filter(r => !['CONVERTED', 'DISMISSED'].includes(r.status));
+        const list = (rows, render, empty) => rows.length ? `<ul class="space-y-1">${rows.map(render).join('')}</ul>` : `<p>${empty}</p>`;
+        target.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><h3 class="font-semibold text-[#1C1917] mb-1">1. Hội viên</h3>${list(memberships, m => `<li>${escapeJourney(m.membership_plan)} · ${escapeJourney(m.status)} · Hạn ${escapeJourney(m.end_date || '—')}</li>`, 'Chưa có gói hội viên.')}</div>
+            <div><h3 class="font-semibold text-[#1C1917] mb-1">2. Dịch vụ</h3>${list(visits.slice(0, 5), v => `<li>${escapeJourney(v.visit_date || '—')} · ${escapeJourney(v.pet)} · ${escapeJourney(v.service_type)}</li>`, 'Chưa có lượt dịch vụ.')}</div>
+            <div><h3 class="font-semibold text-[#1C1917] mb-1">3. Chăm sóc cần theo dõi</h3>${list(open.slice(0, 5), r => `<li>${escapeJourney(r.pet)} · ${escapeJourney(r.service_type)} · ${escapeJourney(r.status)}<br>${escapeJourney(r.reason || '')}</li>`, 'Chưa có đề xuất đang mở.')}</div>
+          </div>
+          <div class="border-t hairline mt-4 pt-3"><h3 class="font-semibold text-[#1C1917] mb-2">Các lần liên hệ gần đây</h3>${list(communications.slice(0, 5), c => `<li>${escapeJourney(c.creation || '—')} · ${escapeJourney(c.communication_medium || 'Khác')}<br>${escapeJourney(c.content || c.subject || '')}</li>`, 'Chưa ghi nhận tương tác.')}</div>`;
+        form.classList.remove('hidden');
+      } catch (err) {
+        if (requestId !== journeyRequestId) return;
+        target.textContent = 'Chưa tải được hành trình. Hãy kiểm tra quyền truy cập và thử tải lại trang.';
+      }
+    }
+
+    async function saveCustomerInteraction(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const note = document.getElementById('customer-interaction-note');
+      const customerId = appState.selectedCustomerId;
+      const content = note.value.trim();
+      if (!content || !customerId || !frappeReadMode) return;
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        await apiCall('add_customer_interaction', {contact_id: customerId, subject: 'Chăm sóc khách hàng', content, communication_medium: document.getElementById('customer-interaction-medium').value});
+        if (customerId === appState.selectedCustomerId) {
+          note.value = '';
+          await loadCustomerJourney();
+        }
+        showToast('Đã lưu tương tác vào hồ sơ khách hàng.');
+      } catch (err) {
+        showToast('Chưa lưu được tương tác: ' + err.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     function renderCustomerView() {
-      if (!appState.customers.length) return;
+      if (!appState.customers.length) {
+        document.getElementById('customer-profile-strip').textContent = syncReady ? 'Chưa có khách hàng.' : 'Đang tải dữ liệu khách hàng...';
+        document.getElementById('customer-pets-list').textContent = '';
+        document.getElementById('customer-next-action').textContent = '';
+        document.getElementById('customer-picker-name').textContent = 'Chọn khách hàng';
+        document.getElementById('customer-picker-toggle').disabled = true;
+        document.getElementById('customer-visits-tbody').textContent = '';
+        return;
+      }
       const cust = appState.customers.find(c => c.id === appState.selectedCustomerId) || appState.customers[0];
       const pets = appState.pets.filter(p => p.ownerId === cust.id);
       const visits = appState.visits.filter(v => v.customerId === cust.id);
+      const contactLinks = customerContactLinks(cust.phone);
 
       document.getElementById('pulse-cust-count').innerText = appState.customers.length;
       document.getElementById('pulse-pet-count').innerText = appState.pets.length;
       document.getElementById('pulse-outbox-count').innerText = appState.outbox.length;
 
-      document.getElementById('quick-customer-pills').innerHTML =
-        `<span class="px-2.5 text-[#A8A29E] whitespace-nowrap">Khách:</span>` +
-        appState.customers.slice(0, 4).map(c =>
-          `<button type="button" onclick="selectCustomer('${c.id}')" class="px-2.5 py-1 rounded-lg ${c.id === cust.id ? 'bg-[#CCFBF1] text-[#0F766E] font-semibold' : 'hover:bg-[#FAF8F5] text-[#1C1917] font-medium'} transition whitespace-nowrap">${c.name}</button>`
-        ).join('');
+      document.getElementById('customer-picker-name').textContent = cust.name || cust.id;
+      document.getElementById('customer-picker-toggle').disabled = false;
 
       let totalRemaining = 0;
       pets.forEach(p => p.benefits.forEach(b => { totalRemaining += Math.max(0, b.total - b.used); }));
@@ -1560,7 +1751,7 @@
                 <span class="mono text-[11px] text-[#57534E] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-md">${cust.id}</span>
               </div>
               <div class="text-xs text-[#57534E] mt-1 flex items-center gap-2 flex-wrap">
-                <span class="mono">${cust.phone}</span>
+                <span class="mono">${escapeJourney(cust.phone || 'Chưa có số điện thoại')}</span>
                 <span>·</span>
                 <span>${cust.email}</span>
               </div>
@@ -1571,13 +1762,13 @@
           <div class="md:col-span-7 grid grid-cols-3 gap-4 border-t md:border-t-0 md:border-l hairline pt-4 md:pt-0 md:pl-6">
             <div class="whitespace-nowrap">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Quyền lợi còn</div>
-              <div class="mono text-xl font-bold text-[#0F766E] mt-1">${totalRemaining} lượt</div>
+              <div class="mono text-xl font-bold text-[#0F766E] mt-1">${frappeReadMode ? 'Xem theo bé' : `${totalRemaining} lượt`}</div>
               <div class="text-[11px] text-[#57534E]">Hạn thẻ ${cust.membershipExpiry}</div>
             </div>
             <div class="whitespace-nowrap">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Số dư ví</div>
               <div class="flex items-center gap-2 mt-1">
-                <span class="mono text-xl font-bold text-[#1C1917]">${fmtVND(cust.wallet)}</span>
+                <span class="mono text-xl font-bold text-[#1C1917]">${cust.wallet == null ? 'Xem theo thẻ' : fmtVND(cust.wallet)}</span>
                 <button type="button" onclick="openTopUpModal('${cust.id}')" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer">+ Nạp ví</button>
               </div>
               <div class="text-[11px] text-[#57534E]">Khả dụng thanh toán</div>
@@ -1591,6 +1782,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t hairline">
+          ${contactLinks.call ? `<a href="${contactLinks.call}" class="btn-ghost h-8 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="phone" class="w-3.5 h-3.5 text-[#0D9488]"></i><span>Gọi điện</span></a>` : `<span class="text-xs text-[#57534E]">${cust.phone ? 'Số điện thoại chưa hợp lệ để gọi' : 'Thêm số điện thoại để liên hệ'}</span>`}
+          ${contactLinks.zalo ? `<a href="${contactLinks.zalo}" target="_blank" rel="noopener noreferrer" class="btn-ghost h-8 px-3.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#0D9488]"></i><span>Mở Zalo</span></a>` : ''}
           <button type="button" onclick="openTopUpModal('${cust.id}')" class="btn-primary h-8 px-3.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
             <span>+ Nạp tiền vào ví</span>
@@ -1613,7 +1806,7 @@
         const cyclePct = Math.min(100, Math.round(ratio * 100));
         const ringColor = ratio >= 1.3 ? '#EF4444' : (ratio >= 0.8 ? '#F59E0B' : '#0D9488');
         const statusDot = ratio >= 1.3 ? 'dot-critical' : (ratio >= 0.8 ? 'dot-warn' : 'dot-nominal');
-        const statusText = ratio >= 1.3 ? 'QUÁ CHU KỲ' : (ratio >= 0.8 ? 'SẮP ĐẾN HẠN' : 'ỔN ĐỊNH');
+        const statusText = !p.ewmaCycleDays ? 'CHƯA ĐỦ DỮ LIỆU' : (ratio >= 1.3 ? 'QUÁ CHU KỲ' : (ratio >= 0.8 ? 'SẮP ĐẾN HẠN' : 'ỔN ĐỊNH'));
         const avatarBg = p.kind === 'cat' ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#CCFBF1] text-[#0F766E]';
         const petIcon = p.kind === 'cat' ? 'cat' : 'dog';
         const r = 20, circ = 2 * Math.PI * r, offset = circ - (cyclePct / 100) * circ;
@@ -1637,7 +1830,8 @@
                     <h3 class="text-base font-bold text-[#1C1917]">${p.name}</h3>
                     <span class="text-xs text-[#57534E]">· ${p.species}</span>
                   </div>
-                  <div class="mono text-[11px] text-[#57534E] mt-0.5 whitespace-nowrap">${p.weight} · Chu kỳ ${p.ewmaCycleDays}d (đã qua ${p.daysSinceLast}d)</div>
+                  <div class="mono text-[11px] text-[#57534E] mt-0.5">${p.weight || 'Chưa có cân nặng'} · ${p.ewmaCycleDays ? `Chu kỳ ${p.ewmaCycleDays} ngày (đã qua ${p.daysSinceLast} ngày)` : 'Chưa đủ dữ liệu dự đoán'}</div>
+                  ${frappeReadMode ? `<div class="text-xs text-[#57534E] mt-1">${p.membershipPlan ? `Gói: ${p.membershipPlan} · Hạn: ${p.membershipExpiry || '—'} · Số dư thẻ: ${fmtVND(p.membershipBalance)}` : 'Chưa có thẻ hội viên hiệu lực'}</div>` : ''}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 mono text-[10px] tracking-wider font-semibold text-[#1C1917] bg-[#FAF8F5] border border-[#EAE6DF] px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
@@ -1663,7 +1857,7 @@
         `;
       }).join('');
 
-      const rec = appState.telemetry.find(t => t.customerId === cust.id && t.status !== 'CONVERTED');
+      const rec = appState.telemetry.find(t => t.customerId === cust.id && !['CONVERTED', 'DISMISSED'].includes(t.status));
       const nextActionEl = document.getElementById('customer-next-action');
       if (rec) {
         nextActionEl.innerHTML = `
@@ -1674,7 +1868,7 @@
             <div class="text-sm font-bold text-[#1C1917]">${rec.petName} — ${rec.service}</div>
             <div class="text-xs text-[#57534E]">${rec.reason}</div>
           </div>
-          <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-primary h-9 px-4 text-xs shrink-0 whitespace-nowrap">Tiếp nhận ngay tại POS</button>
+          <button type="button" onclick="switchTab('telemetry')" class="btn-primary h-9 px-4 text-xs shrink-0 whitespace-nowrap">Xem đề xuất chăm sóc</button>
         `;
       } else {
         nextActionEl.innerHTML = `
@@ -1682,8 +1876,8 @@
             <div class="flex items-center gap-2 mono text-[10px] uppercase tracking-wider text-[#0F766E] font-semibold">
               <span class="dot dot-nominal"></span><span>Trạng thái chăm sóc</span>
             </div>
-            <div class="text-sm font-bold text-[#1C1917]">Tất cả thú cưng đang trong chu kỳ ổn định</div>
-            <div class="text-xs text-[#57534E]">Không có cảnh báo quá hạn hoặc sắp đến hạn chưa xử lý.</div>
+            <div class="text-sm font-bold text-[#1C1917]">Chưa có đề xuất chăm sóc đang mở</div>
+            <div class="text-xs text-[#57534E]">Kiểm tra lịch sử từng bé để xem có đủ dữ liệu dự đoán hay không.</div>
           </div>
           <button type="button" onclick="quickBookFromCustomer('${cust.id}')" class="btn-ghost h-9 px-4 text-xs shrink-0 whitespace-nowrap">Mở quầy POS</button>
         `;
@@ -1701,9 +1895,10 @@
             <td class="py-3.5 px-3 mono text-right text-[#57534E] whitespace-nowrap">${fmtVND(v.orig)}</td>
             <td class="py-3.5 px-3 mono text-right text-[#0D9488] font-medium whitespace-nowrap">-${fmtVND(v.discount)}</td>
             <td class="py-3.5 px-4 mono text-right font-bold text-[#1C1917] whitespace-nowrap">${fmtVND(v.final)}</td>
+            <td class="py-3.5 px-4 text-[#57534E]">${frappeReadMode ? `${escapeJourney(({Unpaid:'Chưa thanh toán', Paid:'Đã thanh toán', 'Partially Paid':'Thanh toán một phần', Refunded:'Đã hoàn tiền'})[v.paymentStatus] || v.paymentStatus)}<br>Đã trả: ${fmtVND(v.paidAmount)}${v.paymentStatus !== 'Refunded' ? `<br>Còn phải trả: ${fmtVND(Math.max(0, v.final - v.paidAmount))}` : ''}` : 'Không có dữ liệu'}</td>
           </tr>
         `).join('')
-        : `<tr><td colspan="6" class="py-8 text-center text-xs text-[#A8A29E]">Chưa có lịch sử dịch vụ nào được ghi nhận.</td></tr>`;
+        : `<tr><td colspan="7" class="py-8 text-center text-xs text-[#A8A29E]">Chưa có lịch sử dịch vụ hoàn thành.</td></tr>`;
     }
 
     function quickBookFromCustomer(custId) {
@@ -1752,7 +1947,7 @@
             ${a.status === 'Scheduled' ? `
               <button type="button" onclick="checkInAppointment('${a.id}')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Check-in POS</button>
               <button type="button" onclick="cancelAppointment('${a.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Hủy</button>
-            ` : `<span class="mono text-[11px] text-[#57534E]">${a.status}</span>`}
+            ` : a.status === 'Checked-In' && frappeReadMode ? `<button type="button" onclick="completeAppointment('${a.id}')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Hoàn tất dịch vụ</button>` : `<span class="mono text-[11px] text-[#57534E]">${a.status}</span>`}
           </div>
         </div>
       `).join('');
@@ -1780,10 +1975,20 @@
     let posSummaryRequest = 0;
     async function updatePosSummary() {
       const requestId = ++posSummaryRequest;
+      if (!syncReady) return;
       const custId = document.getElementById('pos-customer').value;
       const petId = document.getElementById('pos-pet').value;
       const svc = appState.services.find(s => s.id === appState.selectedServiceId) || appState.services[0];
       if (!svc) return;
+
+      if (frappeReadMode) {
+        document.getElementById('pos-sum-service').innerText = svc.name;
+        document.getElementById('pos-sum-orig').innerText = fmtVND(svc.price);
+        document.getElementById('pos-sum-discount').innerText = 'Chưa tính';
+        document.getElementById('pos-sum-final').innerText = 'Chưa tính';
+        document.getElementById('pos-membership-status').textContent = 'Tiếp nhận tạo phiếu đang thực hiện. Chọn phiếu bên dưới để hoàn tất và tính quyền lợi; chưa ghi nhận thanh toán.';
+        return;
+      }
 
       const match = await apiCall('suggest_best_benefit', {
         customer: custId,
@@ -1825,14 +2030,28 @@
       const customer = document.getElementById('pos-customer').value;
       const pet = document.getElementById('pos-pet').value;
       const visit_date = document.getElementById('pos-date').value;
-      const svc = appState.services.find(s => s.id === appState.selectedServiceId) || appState.services[0];
+      if (frappeReadMode) {
+        if (!customer || !pet || !appState.selectedServiceId) { showToast('Vui lòng chọn khách hàng, thú cưng và dịch vụ.'); return; }
+        const button = document.getElementById('pos-checkout-button');
+        const storageKey = 'petcare-walk-in-request';
+        const fingerprint = JSON.stringify([customer, pet, appState.selectedServiceId]);
+        let pending;
+        try { pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch (_) { pending = null; }
+        if (!pending || pending.fingerprint !== fingerprint) {
+          pending = {fingerprint, key: crypto.randomUUID()};
+          sessionStorage.setItem(storageKey, JSON.stringify(pending));
+        }
+        button.disabled = true;
+        try {
+          const res = await apiCall('check_in_walk_in', {customer, pet, service: appState.selectedServiceId, request_key: pending.key});
+          await syncFromServer();
+          sessionStorage.removeItem(storageKey);
+          showToast(`Đã tiếp nhận ${res.appointment_id}. Chọn lịch bên dưới để hoàn tất dịch vụ.`);
+        } finally { button.disabled = false; }
+        return;
+      }
       const res = await apiCall('quick_record_visit', {
-        customer,
-        pet,
-        service_type: svc ? svc.name : 'Grooming',
-        service_id: appState.selectedServiceId,
-        original_price: svc ? svc.price : 350000,
-        visit_date
+        customer, pet, service_id: appState.selectedServiceId, visit_date
       });
       if (res?.success) {
         appState.selectedCustomerId = customer;
@@ -1853,6 +2072,14 @@
         renderPosView();
         showToast(`Đã Check-in lịch hẹn ${aptId} vào quầy POS`);
       }
+    }
+
+    async function completeAppointment(aptId) {
+      if (!confirm('Xác nhận dịch vụ đã hoàn tất? Quyền lợi phù hợp sẽ được sử dụng.')) return;
+      const res = await apiCall('complete_appointment_service', {appointment_name: aptId});
+      if (!res?.success) throw new Error('Không thể hoàn tất dịch vụ.');
+      await syncFromServer();
+      showToast(res.already_completed ? 'Lịch hẹn này đã được hoàn tất trước đó.' : `Đã hoàn tất phiếu ${res.service_visit}. Chưa ghi nhận thanh toán.`);
     }
 
     async function cancelAppointment(aptId) {
@@ -1881,14 +2108,15 @@
     function renderTelemetryView() {
       const list = appState.telemetry;
       document.getElementById('tel-stat-total').innerText = list.length;
-      document.getElementById('tel-stat-risk').innerText = list.filter(i => i.type === 'AT_RISK' && i.status !== 'CONVERTED').length;
-      document.getElementById('tel-stat-due').innerText = list.filter(i => i.type === 'DUE_SOON' && i.status !== 'CONVERTED').length;
-      document.getElementById('tel-stat-converted').innerText = list.filter(i => i.status === 'CONVERTED').length;
+      document.getElementById('tel-stat-risk').innerText = list.filter(i => i.type === 'AT_RISK' && !['CONVERTED', 'DISMISSED'].includes(i.status)).length;
+      document.getElementById('tel-stat-due').innerText = list.filter(i => i.type === 'DUE_SOON' && !['CONVERTED', 'DISMISSED'].includes(i.status)).length;
+      document.getElementById('tel-stat-converted').innerText = frappeReadMode ? (appState.convertedRecommendationCount ?? '—') : list.filter(i => i.status === 'CONVERTED').length;
 
       const filtered = appState.telemetryFilter === 'ALL' ? list : list.filter(i => i.type === appState.telemetryFilter);
       document.getElementById('telemetry-tbody').innerHTML = filtered.map(item => {
         const dotCls = item.status === 'CONVERTED' ? 'dot-nominal' : (item.type === 'AT_RISK' ? 'dot-critical' : (item.type === 'DUE_SOON' ? 'dot-warn' : 'dot-nominal'));
-        const label = item.status === 'CONVERTED' ? 'CONVERTED' : (item.type === 'AT_RISK' ? 'AT RISK' : (item.type === 'DUE_SOON' ? 'DUE SOON' : 'NOMINAL'));
+        const label = item.status === 'DISMISSED' ? 'ĐÃ BỎ QUA' : (item.status === 'CONVERTED' ? 'ĐÃ CHUYỂN ĐỔI' : (item.type === 'AT_RISK' ? 'AT RISK' : (item.type === 'DUE_SOON' ? 'DUE SOON' : 'THEO DÕI')));
+        const statusLabel = {NEW:'Mới', ASSIGNED:'Đã phân công', CONTACTED:'Đã liên hệ', CONVERTED:'Đã chuyển đổi', DISMISSED:'Đã bỏ qua'}[item.status] || item.status;
         return `
           <tr class="hover:bg-[#FAF8F5] transition-colors">
             <td class="py-3.5 px-5 whitespace-nowrap">
@@ -1900,13 +2128,16 @@
             <td class="py-3.5 px-4 font-medium text-[#1C1917]">${item.service}</td>
             <td class="py-3.5 px-4 mono text-[#57534E]">${item.ewmaDays} ngày</td>
             <td class="py-3.5 px-4 mono font-semibold ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.daysElapsed}d (${item.ratio.toFixed(2)}x)</td>
-            <td class="py-3.5 px-4 text-[#57534E] max-w-xs">${item.reason}</td>
+            <td class="py-3.5 px-4 text-[#57534E] max-w-xs">${escapeJourney(item.reason)}<div class="font-semibold mt-1">Trạng thái: ${escapeJourney(statusLabel)}</div>${item.assignee ? `<div>Phụ trách: ${escapeJourney(item.assignee)} · Hạn: ${escapeJourney(item.dueDate || '—')}</div>` : ''}</td>
             <td class="py-3.5 px-5 text-right whitespace-nowrap">
-              ${item.status === 'CONVERTED'
-                ? `<span class="mono text-[11px] text-[#0F766E] font-semibold">Đã hoàn tất</span>`
+              ${['CONVERTED', 'DISMISSED'].includes(item.status)
+                ? `<span class="mono text-[11px] text-[#0F766E] font-semibold">${escapeJourney(statusLabel)}</span>`
                 : `<div class="inline-flex items-center gap-1.5 whitespace-nowrap">
                     <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Gửi Mail nhắc</button>
-                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Chốt lịch</button>
+                    ${frappeReadMode && !item.assignee ? `<button type="button" onclick="assignCareFollowup('${item.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Nhận theo dõi</button>` : ''}
+                    ${item.status !== 'CONTACTED' ? `<button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONTACTED')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Đã liên hệ</button>` : ''}
+                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Đã chuyển đổi</button>
+                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'DISMISSED')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Bỏ qua</button>
                    </div>`
               }
             </td>
@@ -1915,23 +2146,40 @@
       }).join('');
     }
 
+    async function assignCareFollowup(id) {
+      const dueDate = prompt('Nhập ngày cần liên hệ (YYYY-MM-DD):', new Date().toLocaleDateString('en-CA'));
+      if (dueDate === null) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) { showToast('Ngày phải có dạng YYYY-MM-DD.'); return; }
+      const result = await apiCall('assign_care_followup', {recommendation_name: id, due_date: dueDate});
+      await syncFromServer();
+      showToast(result.action === 'EXISTING' ? 'Đề xuất đã có việc theo dõi đang mở.' : 'Đã tạo việc theo dõi cho tài khoản hiện tại.');
+    }
+
     async function updateTelemetryStatus(id, newStatus) {
-      await apiCall('update_recommendation_status', { recommendation_name: id, status: newStatus });
+      if (newStatus === 'CONVERTED' && !confirm('Xác nhận khách đã chuyển đổi theo đề xuất này?')) return;
+      let notes;
+      if (frappeReadMode && newStatus === 'CONTACTED') {
+        notes = prompt('Ghi nội dung và kết quả đã liên hệ:');
+        if (notes === null) return;
+        if (!notes.trim()) { showToast('Vui lòng ghi kết quả liên hệ.'); return; }
+      }
+      await apiCall('update_recommendation_status', { recommendation_name: id, status: newStatus, ...(notes ? {notes} : {}) });
       await syncFromServer();
       showToast(`Đã cập nhật trạng thái → ${newStatus}`);
     }
 
     async function sendReminderEmail(custId, petName, service) {
       const cust = appState.customers.find(c => c.id === custId);
+      if (!cust?.email) { showToast('Khách hàng chưa có địa chỉ email.'); return; }
       const res = await apiCall('send_omnichannel_notification', {
-        channel: 'Email',
-        recipient: cust ? cust.email : 'customer@example.com',
-        subject: `[PetCare] Nhắc lịch chăm sóc ${service} cho bé ${petName}`,
-        body: `Kính gửi ${cust ? cust.name : 'Quý khách'}, đã đến chu kỳ chăm sóc ${service} cho bé ${petName}. Vui lòng phản hồi để đặt lịch ưu tiên.`
+        channel: 'EMAIL',
+        recipient: cust.email,
+        template_id: 'ZNS_CARE_DUE_SOON',
+        template_data: { customer_name: cust.name, pet_name: petName, service_type: service, appointment_date: 'vui lòng liên hệ', hotline: 'liên hệ phòng khám' }
       });
-      if (res?.success) {
+      if (res?.success || res?.status === 'success') {
         await syncFromServer();
-        showToast(`Đã gửi Email nhắc lịch tới ${cust ? cust.email : 'khách hàng'}`);
+        showToast(res.is_safe_mode !== false ? 'Đã lưu thông báo thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi thông báo.');
       }
     }
 
@@ -2004,8 +2252,29 @@
       const cust = appState.customers.find(c => c.id === custId) || appState.customers[0];
       if (!cust) { showToast('Chưa có khách hàng để nạp ví.'); return; }
       appState.selectedCustomerId = cust.id;
+      const select = document.getElementById('topup-membership');
+      document.getElementById('topup-membership-group').classList.toggle('hidden', !frappeReadMode);
+      select.replaceChildren();
+      if (frappeReadMode) {
+        const seen = new Set();
+        appState.pets.filter(p => p.ownerId === cust.id && p.membershipName).forEach(p => {
+          if (seen.has(p.membershipName)) return;
+          seen.add(p.membershipName);
+          const option = document.createElement('option');
+          option.value = p.membershipName;
+          option.textContent = `${p.membershipName} · ${p.membershipPlan} · ${p.name} · ${fmtVND(p.membershipBalance)}`;
+          select.appendChild(option);
+        });
+        if (!select.options.length) { showToast('Khách chưa có thẻ đang hiệu lực để nạp.'); return; }
+      }
       document.getElementById('topup-cust-name').innerText = `${cust.name} (${cust.phone})`;
-      document.getElementById('topup-current-wallet').innerText = fmtVND(cust.wallet);
+      const walletLabel = document.getElementById('topup-current-wallet');
+      const updateBalance = () => {
+        const selected = appState.pets.find(p => p.ownerId === cust.id && p.membershipName === select.value);
+        walletLabel.innerText = frappeReadMode ? fmtVND(selected?.membershipBalance) : fmtVND(cust.wallet);
+      };
+      select.onchange = updateBalance;
+      updateBalance();
       openModal('modal-topup');
     }
 
@@ -2014,21 +2283,27 @@
       const amount = Number(document.getElementById('topup-amount').value || 0);
       const payment_method = document.getElementById('topup-method').value;
       if (amount <= 0) return;
+      const membershipName = frappeReadMode ? document.getElementById('topup-membership').value : null;
+      if (frappeReadMode && !membershipName) { showToast('Vui lòng chọn thẻ.'); return; }
+      if (!confirm(`Xác nhận đã nhận ${fmtVND(amount)} và nạp vào ${membershipName || 'ví khách hàng'}?`)) return;
 
       const submit = e.submitter;
       if (submit) submit.disabled = true;
       try {
-        const cust = appState.customers.find(c => c.id === appState.selectedCustomerId);
         const result = await apiCall('top_up_membership', {
           customer: appState.selectedCustomerId,
-          membership_name: cust?.membershipId || null,
+          ...(membershipName ? { membership_name: membershipName } : {}),
           amount: amount,
           payment_method: payment_method
         });
         if (!result?.success) throw new Error(result?.message || 'Không thể nạp ví');
         closeModal('modal-topup');
-        await syncFromServer();
-        showToast(`Đã nạp ${fmtVND(amount)} vào ví`);
+        try {
+          await syncFromServer();
+          showToast(`Đã nạp ${fmtVND(amount)} vào ví`);
+        } catch (refreshError) {
+          showToast('Nạp ví đã thành công, nhưng chưa tải lại được dữ liệu. Không nạp lại; hãy kiểm tra lịch sử giao dịch.');
+        }
       } catch (err) {
         showToast(`Không thể nạp ví: ${err.message}`);
       } finally {
@@ -2099,7 +2374,7 @@
       if (res?.success) {
         closeModal('modal-email');
         await syncFromServer();
-        showToast(`Đã gửi ${channel} tới ${recipient} (Lưu vào Outbox)`);
+        showToast(res.is_safe_mode !== false ? 'Đã lưu thông báo thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi thông báo.');
       }
     }
 
@@ -2117,7 +2392,7 @@
       });
       if (res?.success) {
         await syncFromServer();
-        showToast('Đã gửi Test Email thành công vào Outbox!');
+        showToast(res.is_safe_mode ? 'Đã lưu email thử nghiệm; chưa gửi thật.' : 'Đã tiếp nhận yêu cầu gửi email kiểm tra.');
       }
     }
 
@@ -2149,16 +2424,19 @@
 
     async function submitNewAppointment(e) {
       e.preventDefault();
-      const svcId = document.getElementById('apt-service').value;
-      const svc = appState.services.find(s => s.id === svcId);
-      const res = await apiCall('create_appointment', {
+      const serviceId = document.getElementById('apt-service').value;
+      const service = appState.services.find(s => s.id === serviceId);
+      if (!service || !document.getElementById('apt-pet').value) { showToast('Vui lòng chọn khách, thú cưng và dịch vụ.'); return; }
+      const serviceType = ['Grooming', 'Spa', 'Nail Care', 'Vaccination', 'General Health Check'].find(t => service.name.toLowerCase().includes(t.toLowerCase())) || 'Other';
+      const args = {
         customer: document.getElementById('apt-customer').value,
         pet: document.getElementById('apt-pet').value,
-        service_type: svc ? svc.name : 'Grooming',
-        service_id: svcId,
         appointment_date: document.getElementById('apt-date').value,
         appointment_time: document.getElementById('apt-time').value
-      });
+      };
+      if (frappeReadMode) { args.service = serviceId; args.service_type = serviceType; }
+      else args.service_id = serviceId;
+      const res = await apiCall('create_appointment', args);
       if (res?.success) {
         closeModal('modal-new-appointment');
         await syncFromServer();
@@ -2186,12 +2464,9 @@
 
     async function submitNewLead(e) {
       e.preventDefault();
-      const val = Number(document.getElementById('new-opp-val').value || 0);
       const result = await apiCall('create_opportunity', {
         title: document.getElementById('new-opp-title').value.trim(),
-        customer: appState.selectedCustomerId,
-        expected_amount: val,
-        value: val,
+        value: Number(document.getElementById('new-opp-val').value || 0),
         stage: document.getElementById('new-opp-stage').value
       });
       if (!result?.success && result?.status !== 'success') throw new Error(result?.message || 'Không thể tạo cơ hội.');
@@ -2201,7 +2476,7 @@
     }
 
     function updateAlertBadge() {
-      const openCount = appState.telemetry.filter(t => t.status !== 'CONVERTED').length;
+      const openCount = appState.telemetry.filter(t => !['CONVERTED', 'DISMISSED'].includes(t.status)).length;
       document.getElementById('nav-alert-count').innerText = openCount;
     }
 
@@ -2223,10 +2498,32 @@
         if (!button.textContent.trim()) button.setAttribute('aria-label', 'Đóng hộp thoại');
       });
       renderAll();
-      syncFromServer().catch(() => {
-        syncReady = true;
-        document.getElementById('sync-status').innerText = 'Chế độ xem trước (Dữ liệu mẫu)';
-        document.querySelector('#view-customer .animate-pulse')?.classList.remove('animate-pulse');
+      syncFromServer().catch(async err => {
+        appState.customers = []; appState.pets = []; appState.telemetry = [];
+        ['customer-quick-actions', 'pulse-stats', 'customer-journey-section', 'customer-workspace'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        let loginNeeded = false;
+        if (err.status === 401 || err.status === 403) {
+          try {
+            const session = await fetch('/api/method/frappe.auth.get_logged_user');
+            loginNeeded = session.status === 401 || session.status === 403;
+          } catch (_) { /* Keep the connection error when the server cannot be reached. */ }
+        }
+        const profile = document.getElementById('customer-profile-strip');
+        if (loginNeeded) {
+          profile.innerHTML = '<div class="space-y-3"><h2 class="text-base font-semibold text-[#1C1917]">Đăng nhập để mở PetCare</h2><p class="text-sm text-[#57534E]">Phiên làm việc chưa đăng nhập hoặc đã hết hạn. Đăng nhập Frappe để xem hồ sơ khách hàng.</p><a href="/login?redirect-to=%2F" class="btn-primary inline-flex items-center px-4 h-9 text-xs">Đăng nhập Frappe</a></div>';
+        } else {
+          profile.textContent = err.status === 403 ? 'Tài khoản chưa có quyền xem dữ liệu PetCare. Hãy liên hệ quản trị viên để kiểm tra vai trò.' : 'Không thể tải hồ sơ khách hàng. Vui lòng kiểm tra kết nối và tải lại trang.';
+        }
+        document.getElementById('customer-pets-list').textContent = '';
+        document.getElementById('customer-next-action').textContent = '';
+        document.getElementById('customer-picker-name').textContent = 'Chọn khách hàng';
+        document.getElementById('customer-visits-tbody').textContent = '';
+        document.getElementById('telemetry-tbody').textContent = '';
+        document.getElementById('nav-alert-count').innerText = '0';
+        document.getElementById('sync-status').innerText = loginNeeded ? 'Cần đăng nhập Frappe' : 'Chưa tải được dữ liệu';
+        const statusDot = document.querySelector('#view-customer .animate-pulse');
+        if (statusDot) { statusDot.classList.remove('animate-pulse', 'dot-nominal'); statusDot.classList.add('dot-warn'); }
+        if (!loginNeeded) showToast('Không đồng bộ được dữ liệu: ' + err.message);
       });
     });
     window.addEventListener('unhandledrejection', event => {

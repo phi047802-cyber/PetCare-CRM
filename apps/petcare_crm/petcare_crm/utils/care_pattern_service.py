@@ -239,15 +239,16 @@ class CarePatternAnalyzer:
         typical_interval = ewma_val if use_ewma else mean_val
 
         # Assess data sufficiency & qualitative confidence
-        if total_visits == 2:
+        distinct_visit_days = len(positive_deltas) + 1
+        if distinct_visit_days == 2:
             data_sufficiency = "MINIMAL"
             confidence = "LOW"
-            insufficient_data = total_visits < min_visits_for_stable
+            insufficient_data = distinct_visit_days < min_visits_for_stable
             reason = (
-                f"Có 2 lượt sử dụng (1 khoảng cách = {positive_deltas[0]} ngày). "
+                f"Có 2 ngày sử dụng khác nhau (1 khoảng cách = {positive_deltas[0]} ngày). "
                 f"Chu kỳ sơ bộ, độ tin cậy thấp."
             )
-        elif total_visits < 5:
+        elif distinct_visit_days < 5:
             data_sufficiency = "SUFFICIENT"
             confidence = "MEDIUM"
             insufficient_data = False

@@ -86,6 +86,7 @@ class TestMembershipLifecycleAndRedemptionMock(unittest.TestCase):
 
     def setUp(self):
         mock_frappe.db.reset_mock()
+        mock_frappe.db.sql.return_value = [{"status": "Applied"}]
         mock_frappe.db.exists.return_value = True
         mock_frappe.get_doc.side_effect = None
         mock_frappe.get_cached_doc.side_effect = None
@@ -363,6 +364,26 @@ class TestMembershipLifecycleAndRedemptionMock(unittest.TestCase):
         visit.revert_benefit_redemptions.reset_mock()
         visit.on_trash()
         visit.revert_benefit_redemptions.assert_not_called()
+
+    def test_revert_fails_if_benefit_is_missing(self):
+        membership = MockDocument(name="MEM-001", benefits=[])
+        mock_frappe.get_doc.return_value = membership
+        ledger = BenefitRedemptionLedger(name="BRL-001", membership="MEM-001",
+                                         benefit_type="Grooming", quantity_redeemed=1,
+                                         status="Applied")
+        with self.assertRaises(MockFrappeException):
+            ledger.revert()
+        self.assertEqual(ledger.status, "Applied")
+
+    def test_revert_checks_locked_database_status_before_refund(self):
+        mock_frappe.db.sql.return_value = [{"status": "Reverted"}]
+        mock_frappe.get_doc.reset_mock()
+        ledger = BenefitRedemptionLedger(name="BRL-001", membership="MEM-001",
+                                         benefit_type="Grooming", quantity_redeemed=1,
+                                         status="Applied")
+        with self.assertRaises(MockFrappeException):
+            ledger.revert()
+        mock_frappe.get_doc.assert_not_called()
 
     def test_09_and_10_renewal_rollover_and_immutable_history(self):
         """Kịch bản 9 & 10: Gia hạn thẻ -> Kế thừa lượt tồn, bảo toàn số dư và lịch sử cũ."""

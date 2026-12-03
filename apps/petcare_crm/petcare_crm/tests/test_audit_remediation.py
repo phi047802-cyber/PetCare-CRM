@@ -371,10 +371,10 @@ class TestAuditRemediation(unittest.TestCase):
             {"service_type": "Vaccination", "original_price": 400000.0, "final_price": 400000.0, "status": "Cancelled"},
         ]
         metrics = AnalyticsService.get_service_visit_metrics(visits_store=visits)
-        # Cancelled visit must be excluded from gross and net revenue
-        self.assertEqual(metrics["gross_revenue"], 800000.0)
-        self.assertEqual(metrics["net_revenue"], 750000.0)
-        self.assertEqual(metrics["total_service_visits"], 2)
+        # Only completed visits contribute to the completed-service totals.
+        self.assertEqual(metrics["gross_revenue"], 300000.0)
+        self.assertEqual(metrics["net_revenue"], 300000.0)
+        self.assertEqual(metrics["total_service_visits"], 1)
         self.assertEqual(metrics["cancelled_visits_count"], 1)
 
     # ─────────────────────────────────────────────────────────────────
@@ -447,7 +447,10 @@ class TestAuditRemediation(unittest.TestCase):
         self.assertEqual(appt.status, "Checked-In")
         self.assertEqual(appt.assigned_staff, "Staff A")
 
-        # Cancel
+        # An in-progress visit must be resolved before cancelling the appointment.
+        with self.assertRaises(Exception):
+            appt.cancel_appointment(reason="Khách bận đột xuất")
+        appt.status = "Scheduled"
         appt.cancel_appointment(reason="Khách bận đột xuất")
         self.assertEqual(appt.status, "Cancelled")
         self.assertEqual(appt.cancellation_reason, "Khách bận đột xuất")

@@ -11,6 +11,8 @@ def execute(filters=None):
     filters = filters or {}
     from_date = filters.get("from_date")
     to_date = filters.get("to_date")
+    if from_date and to_date and str(from_date) > str(to_date):
+        frappe.throw(_("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc."))
 
     columns = [
         {"label": _("Chỉ Số (KPI)"), "fieldname": "kpi_name", "fieldtype": "Data", "width": 240},
@@ -64,7 +66,7 @@ def execute(filters=None):
         {
             "kpi_name": "Tổng Lượt Dịch Vụ Thực Hiện",
             "metric_value": f"{srv_m['total_service_visits']} lượt",
-            "details": f"Doanh thu thuần: {frappe.format_value(srv_m['net_revenue'], {'fieldtype': 'Currency'})}",
+            "details": f"Giá trị sau giảm giá: {frappe.format_value(srv_m['net_revenue'], {'fieldtype': 'Currency'})} (không phải số tiền đã thu)",
             "segment": "Vận Hành Dịch Vụ",
         },
         {
@@ -75,15 +77,21 @@ def execute(filters=None):
         },
         # Care Retention
         {
-            "kpi_name": "Thú Cưng Sắp Đến Chu Kỳ (Due Soon)",
-            "metric_value": f"{care_m['due_soon_total']} bé",
-            "details": "Cần kích hoạt thông báo nhắc lịch định kỳ",
+            "kpi_name": "Đề Xuất Sắp Đến Chu Kỳ (Due Soon)",
+            "metric_value": f"{care_m['due_soon_total']} đề xuất",
+            "details": "Tổng bản ghi theo loại, gồm cả đề xuất đã xử lý",
             "segment": "Care Retention",
         },
         {
-            "kpi_name": "Khách Hàng Có Nguy Cơ Rời Bỏ (At Risk)",
-            "metric_value": f"{care_m['at_risk_total']} bé",
-            "details": "Vắng mặt vượt >= 1.5 lần chu kỳ sinh học",
+            "kpi_name": "Đề Xuất Nguy Cơ Rời Bỏ (At Risk)",
+            "metric_value": f"{care_m['at_risk_total']} đề xuất",
+            "details": "Tổng bản ghi theo loại, gồm cả đề xuất đã xử lý",
+            "segment": "Care Retention",
+        },
+        {
+            "kpi_name": "Đề Xuất Đã Liên Hệ Hoặc Chuyển Đổi",
+            "metric_value": f"{care_m['contacted_or_converted_count']} đề xuất",
+            "details": f"Trong đó đã chuyển đổi: {care_m['converted_recommendations_count']} đề xuất; số liệu tích lũy",
             "segment": "Care Retention",
         },
         {
@@ -95,10 +103,11 @@ def execute(filters=None):
     ]
 
     report_summary = [
-        {"value": f"{lead_m['conversion_rate_pct']}%", "indicator": "blue", "label": _("Lead Win Rate"), "datatype": "Percent"},
-        {"value": frappe.format_value(srv_m["net_revenue"], {"fieldtype": "Currency"}), "indicator": "green", "label": _("Doanh Thu Thuần"), "datatype": "Currency"},
+        {"value": lead_m['conversion_rate_pct'], "indicator": "blue", "label": _("Lead Win Rate"), "datatype": "Percent"},
+        {"value": srv_m["net_revenue"], "indicator": "green", "label": _("Giá trị sau giảm giá"), "datatype": "Currency"},
         {"value": mem_m["active_memberships"], "indicator": "purple", "label": _("Hội Viên Active"), "datatype": "Int"},
-        {"value": care_m["at_risk_total"], "indicator": "red", "label": _("Bé At-Risk"), "datatype": "Int"},
+        {"value": care_m["at_risk_total"], "indicator": "red", "label": _("Đề xuất At-Risk"), "datatype": "Int"},
     ]
 
-    return columns, data, None, None, report_summary
+    message = _("Khoảng ngày áp dụng cho Lead và lượt dịch vụ; pipeline, hội viên và đề xuất là số liệu hiện tại/tích lũy.")
+    return columns, data, message, None, report_summary

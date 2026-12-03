@@ -9,6 +9,9 @@ app_version = "1.0.0"
 # Default home page
 home_page = "index"
 
+# Chỉ áp dụng giao diện cho Workspace PetCare trong Frappe Desk.
+app_include_css = "/assets/petcare_crm/css/petcare_desk.css"
+
 # ─────────────────────────────────────────────────────────────────────
 # FIXTURES (Finding-08 Fix: Role & Permissions Export)
 # ─────────────────────────────────────────────────────────────────────

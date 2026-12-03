@@ -1194,6 +1194,7 @@ def get_portal_overview():
 
         order_by="creation desc",
 
+        limit_page_length=0,
         ignore_permissions=True,
 
     )
@@ -1206,8 +1207,9 @@ def get_portal_overview():
 
         "Contact",
 
-        fields=["name", "first_name", "last_name", "phone", "email_id"],
+        fields=["name", "first_name", "last_name", "phone", "mobile_no", "email_id"],
 
+        limit_page_length=0,
         ignore_permissions=True,
 
     )
@@ -1228,6 +1230,7 @@ def get_portal_overview():
 
         order_by="end_date desc",
 
+        limit_page_length=0,
         ignore_permissions=True,
 
     )
@@ -1248,6 +1251,7 @@ def get_portal_overview():
 
             fields=["parent", "benefit_type", "total_quantity", "used_quantity", "remaining_quantity", "discount_type", "discount_value"],
 
+            limit_page_length=0,
             ignore_permissions=True,
 
         )
@@ -1278,7 +1282,7 @@ def get_portal_overview():
 
                 memberships_by_pet[m["pet"]] = m
 
-            if m.get("customer") and m["customer"] not in memberships_by_customer:
+            if not m.get("pet") and m.get("customer") and m["customer"] not in memberships_by_customer:
 
                 memberships_by_customer[m["customer"]] = m
 
@@ -1287,9 +1291,14 @@ def get_portal_overview():
     # 5. Batch load all Service Visits
     all_visits_raw = frappe.db.get_list(
         "Service Visit",
-        filters={"docstatus": ["!=", 2]},
-        fields=["name", "pet", "customer", "service_type", "visit_date", "original_price", "final_price", "membership", "notes", "status"],
+
+        filters={"status": "Completed", "docstatus": ["!=", 2]},
+
+        fields=["name", "pet", "customer", "service_type", "visit_date", "original_price", "final_price", "membership", "payment_status", "paid_amount"],
+
         order_by="visit_date asc",
+
+        limit_page_length=0,
         ignore_permissions=True,
     )
 
@@ -1483,6 +1492,16 @@ def get_portal_overview():
 
     ]
 
+    if recent_recs:
+        tasks = frappe.get_all("ToDo", filters={"reference_type": "Care Recommendation", "reference_name": ["in", [r["name"] for r in recent_recs]], "status": "Open"}, fields=["reference_name", "allocated_to", "date"], order_by="creation desc", limit_page_length=0)
+        task_by_rec = {}
+        for task in tasks:
+            task_by_rec.setdefault(task.get("reference_name"), task)
+        for rec in recent_recs:
+            task = task_by_rec.get(rec["name"], {})
+            rec["followup_assignee"] = task.get("allocated_to")
+            rec["followup_due_date"] = task.get("date")
+
 
 
     # Đếm số lượng thực tế không tính test pets
@@ -1490,111 +1509,6 @@ def get_portal_overview():
     active_pets_count = len([p for p in pets_summary if not p["pet_name"].startswith("TEST") and not p["pet_name"].startswith("Sched")])
 
     pets_summary_clean = [p for p in pets_summary if not p["pet_name"].startswith("TEST") and not p["pet_name"].startswith("Sched")]
-
-    customers_list = []
-    for c in contacts:
-        cid = c["name"]
-        c_ms = memberships_by_customer.get(cid)
-        c_name = f"{c.get('first_name') or ''} {c.get('last_name') or ''}".strip() or cid
-        customers_list.append({
-            "id": cid,
-            "name": c_name,
-            "phone": c.get("phone") or "",
-            "email": c.get("email_id") or "",
-            "tier": c_ms.get("membership_plan") if c_ms else "Khách Thân Thiết",
-            "wallet": float(c_ms.get("balance") or 0) if c_ms else 0,
-            "lastVisit": "",
-            "membershipId": c_ms.get("name") if c_ms else "",
-            "membershipExpiry": str(c_ms.get("end_date") or "") if c_ms else "",
-        })
-
-    plans_list = frappe.db.get_list(
-        "Membership Plan",
-        fields=["name", "plan_name", "price", "duration_months", "description"],
-        order_by="price asc",
-        ignore_permissions=True,
-    )
-
-    appointments_raw = frappe.db.get_list(
-        "PetCare Appointment",
-        fields=["name", "customer", "pet", "service_type", "appointment_date", "appointment_time", "status", "assigned_staff"],
-        order_by="appointment_date desc",
-        limit=20,
-        ignore_permissions=True,
-    )
-    appointments_list = []
-    for a in appointments_raw:
-        cust_name = contact_map.get(a["customer"], {}).get("first_name") or a["customer"]
-        appointments_list.append({
-            "id": a["name"],
-            "customerId": a["customer"],
-            "customerName": cust_name,
-            "petId": a.get("pet"),
-            "petName": a.get("pet") or "",
-            "serviceId": "SVC-GROOM" if "groom" in str(a.get("service_type", "")).lower() else "SVC-SPA",
-            "serviceName": a.get("service_type") or "Dịch vụ",
-            "date": str(a.get("appointment_date") or ""),
-            "time": str(a.get("appointment_time") or ""),
-            "staff": a.get("assigned_staff") or "KTV. PetCare",
-            "status": a.get("status") or "Scheduled",
-        })
-
-    visits_list = []
-    this_month_prefix = today.strftime("%Y-%m")
-    month_revenue = 0.0
-    for v in reversed(all_visits_raw):
-        orig = float(v.get("original_price") or 0)
-        final = float(v.get("final_price") or 0)
-        if str(v.get("visit_date") or "").startswith(this_month_prefix):
-            month_revenue += final
-        visits_list.append({
-            "id": v.get("name"),
-            "customerId": v.get("customer"),
-            "customerName": contact_map.get(v.get("customer"), {}).get("first_name") or v.get("customer"),
-            "petId": v.get("pet"),
-            "petName": v.get("pet") or "",
-            "serviceName": v.get("service_type") or "Dịch vụ",
-            "date": str(v.get("visit_date") or ""),
-            "note": v.get("notes") or f"Dịch vụ {v.get('service_type')}",
-            "orig": orig,
-            "discount": max(0.0, orig - final),
-            "final": final,
-        })
-
-    opps_raw = frappe.db.get_list(
-        "PetCare Opportunity",
-        fields=["name", "opportunity_title", "customer", "expected_amount", "stage", "probability"],
-        order_by="creation desc",
-        limit=30,
-        ignore_permissions=True,
-    )
-    opportunities_list = []
-    for o in opps_raw:
-        opportunities_list.append({
-            "id": o["name"],
-            "title": o.get("opportunity_title") or "Cơ hội bán hàng",
-            "customer": o.get("customer"),
-            "value": float(o.get("expected_amount") or 0),
-            "stage": o.get("stage") or "Prospecting",
-            "probability": float(o.get("probability") or 20),
-        })
-
-    telemetry_list = []
-    for r in recent_recs:
-        telemetry_list.append({
-            "id": r.get("name"),
-            "type": r.get("recommendation_type") or "DUE_SOON",
-            "status": r.get("status") or "NEW",
-            "petId": r.get("pet"),
-            "petName": r.get("pet") or "",
-            "customerId": r.get("customer"),
-            "customerName": contact_map.get(r.get("customer"), {}).get("first_name") or r.get("customer"),
-            "service": r.get("service_type") or "Grooming",
-            "daysOverdue": 0,
-            "reason": r.get("reason") or "Chăm sóc định kỳ",
-            "action": r.get("suggested_action") or "Liên hệ khách hàng",
-            "membership": r.get("membership") or "",
-        })
 
     return {
         "metrics": {
@@ -1604,16 +1518,12 @@ def get_portal_overview():
             "total_memberships": total_memberships,
             "total_visits": len(all_visits_raw),
             "total_recs": len(recent_recs),
+            "converted_recs": frappe.db.count("Care Recommendation", {"status": "CONVERTED"}),
         },
-        "customers": customers_list,
         "pets": pets_summary_clean,
+        "contacts": contacts,
+        "service_visits": all_visits_raw,
         "recommendations": recent_recs,
-        "telemetry": telemetry_list,
-        "plans": plans_list,
-        "appointments": appointments_list,
-        "visits": visits_list,
-        "opportunities": opportunities_list,
-        "serviceRevenueMonth": month_revenue,
     }
 
 
@@ -1828,7 +1738,7 @@ def get_customer_portal_details(query):
 
         filters={"customer": contact_id},
 
-        fields=["name", "pet", "service_type", "visit_date", "original_price", "final_price", "notes"],
+        fields=["name", "pet", "service_type", "visit_date", "original_price", "final_price", "notes", "status", "docstatus"],
 
         order_by="visit_date desc",
 
@@ -1849,6 +1759,9 @@ def get_customer_portal_details(query):
     visits_by_pet_and_service = {}
 
     for v in visits_raw:
+
+        if v.get("status") != "Completed" or v.get("docstatus") == 2:
+            continue
 
         p_name = v.get("pet")
 
@@ -2191,6 +2104,30 @@ def quick_record_visit(customer, pet, service_type=None, original_price=300000, 
 
 
 
+@frappe.whitelist(methods=["POST"])
+def assign_care_followup(recommendation_name: str, due_date: str) -> Dict[str, Any]:
+    """Assign the current user one open follow-up task for a care recommendation."""
+    check_role_permission("Care Recommendation", "write", raise_exception=True)
+    check_role_permission("ToDo", "create", raise_exception=True)
+    try:
+        deadline = date.fromisoformat(str(due_date))
+    except (ValueError, TypeError):
+        frappe.throw(_("Ngày nhắc việc không hợp lệ."))
+    rec = frappe.get_doc("Care Recommendation", recommendation_name, for_update=True)
+    if rec.status in ("CONVERTED", "DISMISSED"):
+        frappe.throw(_("Đề xuất đã đóng, không thể tạo việc theo dõi."))
+    from petcare_crm.utils.workflow_automation import TaskManager
+    task, action = TaskManager.ensure_todo(
+        reference_type="Care Recommendation", reference_name=rec.name,
+        description=f"Theo dõi chăm sóc: {rec.reason or rec.service_type}",
+        allocated_to=frappe.session.user, priority=rec.priority or "Medium", due_date=deadline,
+    )
+    if rec.status == "NEW":
+        rec.status = "ASSIGNED"
+        rec.save(ignore_permissions=True)
+    return {"success": True, "action": action, "task": task.get("name"), "assigned_to": task.get("allocated_to"), "due_date": str(task.get("date") or "")}
+
+
 @frappe.whitelist()
 
 def update_recommendation_status(recommendation_name, status, notes=None):
@@ -2227,10 +2164,23 @@ def update_recommendation_status(recommendation_name, status, notes=None):
     update_dict = {"status": status}
 
     if notes:
+        note = _sanitize_string(notes, max_len=2000)
+        recommendation = frappe.get_doc("Care Recommendation", recommendation_name)
+        if not recommendation.customer:
+            frappe.throw(_("Đề xuất chưa có khách hàng để lưu lịch sử liên hệ."))
+        from petcare_crm.utils.customer_service import CustomerService
+        CustomerService.add_communication_log(
+            reference_doctype="Contact", reference_name=recommendation.customer,
+            subject=f"Chăm sóc: {recommendation_name}", content=note, communication_medium="Phone",
+        )
 
-        update_dict["suggested_action"] = _sanitize_string(notes, max_len=255)
 
 
+    if status in ("CONVERTED", "DISMISSED"):
+        check_role_permission("ToDo", "write", raise_exception=True)
+        tasks = frappe.get_all("ToDo", filters={"reference_type": "Care Recommendation", "reference_name": recommendation_name, "status": "Open"}, pluck="name", limit_page_length=0)
+        for task_name in tasks:
+            frappe.db.set_value("ToDo", task_name, "status", "Closed")
 
     frappe.db.set_value("Care Recommendation", recommendation_name, update_dict)
 
@@ -2437,6 +2387,9 @@ def top_up_membership(membership_name=None, customer=None, pet=None, amount=0, p
 
 
     ms = ms_records[0]
+
+    if customer and ms.get("customer") != customer:
+        frappe.throw(_("Thẻ hội viên không thuộc khách hàng đã chọn."), frappe.ValidationError)
 
     if ms["status"] != "Active":
 
@@ -4957,9 +4910,59 @@ def get_appointments(
         filters=filters,
         fields=["name", "customer", "pet", "service_type", "appointment_date", "appointment_time", "branch", "status", "assigned_staff", "linked_service_visit"],
         order_by="appointment_date asc, appointment_time asc",
+        limit_page_length=0,
         ignore_permissions=True,
     )
     return {"success": True, "total": len(appts), "appointments": appts}
+
+
+@frappe.whitelist(methods=["POST"])
+def check_in_walk_in(customer: str, pet: str, service: str, request_key: str) -> Dict[str, Any]:
+    """Create one walk-in and its in-progress visit, safely replaying the same request."""
+    from uuid import UUID
+    from petcare_crm.utils.service_operations import ServiceCatalogService
+
+    check_role_permission("PetCare Appointment", "create", raise_exception=True)
+    check_role_permission("Service Visit", "create", raise_exception=True)
+    try:
+        request_key = str(UUID(str(request_key)))
+    except (ValueError, TypeError, AttributeError):
+        frappe.throw(_("Mã yêu cầu tiếp nhận không hợp lệ."))
+    if frappe.db.get_value("Pet", pet, "customer") != customer:
+        frappe.throw(_("Thú cưng không thuộc khách hàng đã chọn."))
+    item = ServiceCatalogService.get_service(service)
+    if not item or not item.get("is_active"):
+        frappe.throw(_("Dịch vụ không tồn tại hoặc đã ngừng hoạt động."))
+
+    def previous_result():
+        name = frappe.db.get_value("PetCare Appointment", {"walk_in_request_key": request_key}, "name")
+        if not name:
+            return None
+        appt = frappe.get_doc("PetCare Appointment", name)
+        if appt.customer != customer or appt.pet != pet or appt.service != service:
+            frappe.throw(_("Mã yêu cầu đã được sử dụng cho lượt tiếp nhận khác."))
+        return {"success": True, "appointment_id": appt.name, "service_visit": appt.linked_service_visit, "status": appt.status, "already_created": True}
+
+    existing = previous_result()
+    if existing:
+        return existing
+    service_name = str(item.get("service_name") or "")
+    service_type = next((x for x in ("Grooming", "Spa", "Nail Care", "Vaccination", "General Health Check") if x.lower() in service_name.lower()), "Other")
+    now = frappe.utils.now_datetime()
+    try:
+        appt = frappe.get_doc({"doctype": "PetCare Appointment", "customer": customer, "pet": pet,
+            "service": service, "service_type": service_type, "appointment_date": str(now.date()),
+            "appointment_time": now.strftime("%H:%M:%S"), "branch": "CN-TRUNGTAM", "status": "Scheduled",
+            "walk_in_request_key": request_key, "notes": "Khách đến trực tiếp"})
+        appt.insert(ignore_permissions=True)
+        visit_id = appt.check_in()
+        return {"success": True, "appointment_id": appt.name, "service_visit": visit_id, "status": appt.status, "already_created": False}
+    except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
+        frappe.db.rollback()
+        existing = previous_result()
+        if existing:
+            return existing
+        raise
 
 
 @frappe.whitelist()
@@ -4968,34 +4971,36 @@ def check_in_appointment(appointment_name: str, technician: Optional[str] = None
     check_role_permission("PetCare Appointment", "write", raise_exception=True)
     check_role_permission("Service Visit", "create", raise_exception=True)
 
-    if not frappe.db.exists("PetCare Appointment", appointment_name):
-        first_cust = frappe.db.get_value("Contact", {}, "name") or "Khách Hàng Mẫu"
-        first_pet = frappe.db.get_value("Pet", {"customer": first_cust}, "name") if first_cust else None
-        new_appt = frappe.get_doc({
-            "doctype": "PetCare Appointment",
-            "customer": first_cust,
-            "pet": first_pet or "Mun",
-            "service_type": "Grooming",
-            "appointment_date": str(frappe.utils.nowdate()),
-            "appointment_time": "14:00",
-            "branch": "CN-TRUNGTAM",
-            "status": "Scheduled",
-        })
-        new_appt.insert(ignore_permissions=True)
-        appointment_name = new_appt.name
-
-    appt = frappe.get_doc("PetCare Appointment", appointment_name)
+    appt = frappe.get_doc("PetCare Appointment", appointment_name, for_update=True)
     visit_id = appt.check_in(technician=technician)
-    return {
-        "success": True,
-        "appointment_id": appt.name,
-        "status": appt.status,
-        "service_visit": visit_id,
-        "appointment": {
-            "customerId": appt.customer,
-            "serviceId": "SVC-GROOM",
-        }
-    }
+    return {"success": True, "appointment_id": appt.name, "status": appt.status, "service_visit": visit_id}
+
+
+@frappe.whitelist(methods=["POST"])
+def complete_appointment_service(appointment_name: str) -> Dict[str, Any]:
+    """Complete one checked-in appointment and redeem benefits in the same transaction."""
+    check_role_permission("PetCare Appointment", "write", raise_exception=True)
+    check_role_permission("Service Visit", "create", raise_exception=True)
+    from petcare_crm.utils.service_operations import ServiceCatalogService, ServiceVisitService
+
+    appt = frappe.get_doc("PetCare Appointment", appointment_name, for_update=True)
+    if appt.status == "Completed" and appt.linked_service_visit:
+        return {"success": True, "appointment_id": appt.name, "service_visit": appt.linked_service_visit, "already_completed": True}
+    if appt.status != "Checked-In" or not appt.linked_service_visit:
+        frappe.throw(_("Cần check-in lịch hẹn trước khi hoàn tất dịch vụ."))
+    if not appt.service or not ServiceCatalogService.get_service(appt.service):
+        frappe.throw(_("Lịch hẹn cần có dịch vụ trong danh mục để tính quyền lợi."))
+    receipt = ServiceVisitService.create_service_visit(
+        pet=appt.pet,
+        service_identifier=appt.service,
+        visit_date=str(appt.appointment_date),
+        technician=appt.assigned_staff,
+        existing_visit=appt.linked_service_visit,
+        defer_commit=True,
+    )
+    appt.status = "Completed"
+    appt.save(ignore_permissions=True)
+    return {"success": True, "appointment_id": appt.name, "service_visit": receipt["visit_id"], "receipt": receipt}
 
 
 @frappe.whitelist()
@@ -5003,10 +5008,7 @@ def cancel_appointment(appointment_name: str, reason: Optional[str] = None) -> D
     """Hủy lịch hẹn."""
     check_role_permission("PetCare Appointment", "write", raise_exception=True)
 
-    if not frappe.db.exists("PetCare Appointment", appointment_name):
-        return {"success": True, "appointment_id": appointment_name, "status": "Cancelled"}
-
-    appt = frappe.get_doc("PetCare Appointment", appointment_name)
+    appt = frappe.get_doc("PetCare Appointment", appointment_name, for_update=True)
     appt.cancel_appointment(reason=reason)
     return {"success": True, "appointment_id": appt.name, "status": "Cancelled"}
 
@@ -5112,20 +5114,26 @@ def suggest_best_benefit(
     customer = _sanitize_string(customer, max_len=140)
     service_type = _sanitize_string(service_type, max_len=100)
     pet = _sanitize_string(pet, max_len=140, allow_none=True)
-    price = max(0.0, float(original_price or 0.0))
+    price = _parse_finite_float(original_price or 0.0, _("Giá dịch vụ"))
+    if price < 0:
+        frappe.throw(_("Giá dịch vụ không được âm."), frappe.ValidationError)
+    if pet and frappe.db.get_value("Pet", pet, "customer") != customer:
+        frappe.throw(_("Thú cưng không thuộc khách hàng đã chọn."), frappe.ValidationError)
     ref_date = _parse_date(check_date)
 
     filters = {"customer": customer, "status": STATUS_ACTIVE}
     memberships = frappe.get_all(
         "Customer Membership",
         filters=filters,
-        fields=["name", "membership_plan", "pet", "end_date"],
+        fields=["name", "membership_plan", "pet", "start_date", "end_date"],
     ) or []
 
     candidates: List[Dict[str, Any]] = []
     for ms_row in memberships:
         ms_pet = ms_row.get("pet")
         if pet and ms_pet and ms_pet != pet:
+            continue
+        if ms_row.get("start_date") and _parse_date(ms_row["start_date"]) > ref_date:
             continue
         end_date = _parse_date(ms_row.get("end_date"))
         if end_date < ref_date:

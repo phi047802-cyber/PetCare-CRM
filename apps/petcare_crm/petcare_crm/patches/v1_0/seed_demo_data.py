@@ -264,6 +264,7 @@ def _clean_existing_demo_records():
         ("ToDo", {"reference_type": "Care Recommendation", "reference_name": ["in", recommendation_names]} if recommendation_names else None),
         ("Benefit Redemption Ledger", {"membership": ["in", membership_names]} if membership_names else None),
         ("Membership Transaction", {"membership": ["in", membership_names]} if membership_names else None),
+        # The sync DocType links CRM records through linked_customer, not `contact`.
         ("WooCommerce Order Sync", {"linked_customer": ["in", contact_names]} if contact_names else None),
         ("Care Recommendation", {"name": ["in", recommendation_names]} if recommendation_names else None),
         ("PetCare Case", {"customer": ["in", contact_names]} if contact_names else None),

@@ -60,6 +60,22 @@ class TestRuntimeReadinessContract(unittest.TestCase):
     def setUpClass(cls):
         cls.schemas = load_schemas()
 
+    def test_workspace_blocks_reference_existing_shortcuts_and_cards(self):
+        path = APP_ROOT / "petcare_crm" / "workspace" / "petcare_crm" / "petcare_crm.json"
+        workspace = json.loads(path.read_text(encoding="utf-8"))
+        blocks = json.loads(workspace["content"])
+        shortcuts = {row["label"] for row in workspace["shortcuts"]}
+        cards = {row["label"] for row in workspace["links"] if row.get("type") == "Card Break"}
+        self.assertTrue(cards)
+        self.assertTrue(all(row.get("type") in {"Card Break", "Link"} for row in workspace["links"]))
+        for block in blocks:
+            if block["type"] == "shortcut":
+                self.assertIn(block["data"]["shortcut_name"], shortcuts)
+            elif block["type"] == "card":
+                self.assertIn(block["data"]["card_name"], cards)
+        self.assertTrue(any(row.get("type") == "URL" and row.get("url") == "/" for row in workspace["shortcuts"]))
+        self.assertTrue(any(row.get("link_type") == "Report" and row.get("link_to") == "PetCare KPI Overview" for row in workspace["links"]))
+
     def test_01_python_sources_compile(self):
         failures = []
         for path in APP_ROOT.rglob("*.py"):
