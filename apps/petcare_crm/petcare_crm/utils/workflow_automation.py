@@ -116,21 +116,28 @@ class SafeCommunicationGateway:
             }
 
         # Real communication dispatch (when explicitly enabled)
-        if frappe and hasattr(frappe, "sendmail"):
-            frappe.sendmail(
-                recipients=[recipient],
-                subject=subject,
-                message=content,
-                reference_doctype=reference_doctype,
-                reference_name=reference_name,
-            )
-            return {
-                "sent": True,
-                "mode": "LIVE",
-                "channel": channel,
-                "recipient": recipient,
-                "subject": subject,
-            }
+        from petcare_crm.utils.email_service import (
+            _clear_missing_email_account_messages,
+            _has_frappe_outgoing_email_account,
+        )
+        if frappe and hasattr(frappe, "sendmail") and _has_frappe_outgoing_email_account():
+            try:
+                frappe.sendmail(
+                    recipients=[recipient],
+                    subject=subject,
+                    message=content,
+                    reference_doctype=reference_doctype,
+                    reference_name=reference_name,
+                )
+                return {
+                    "sent": True,
+                    "mode": "LIVE",
+                    "channel": channel,
+                    "recipient": recipient,
+                    "subject": subject,
+                }
+            except Exception:
+                _clear_missing_email_account_messages()
 
         return {"sent": False, "mode": "NO_DISPATCHER", "recipient": recipient}
 

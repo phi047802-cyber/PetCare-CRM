@@ -1,6 +1,6 @@
 """Browser smoke test for the Frappe customer journey, with API responses mocked.
 
-Run separately: python apps/petcare_crm/petcare_crm/tests/test_customer_journey_browser.py
+Run separately: python apps/petcare_crm/tests_mock/test_customer_journey_browser.py
 Requires Playwright and its Chromium browser. This is not a live Frappe test.
 """
 import functools
@@ -19,7 +19,7 @@ except ImportError:
 @unittest.skipIf(sync_playwright is None, "Playwright is not installed in this environment")
 class JourneyBrowserTest(unittest.TestCase):
     def test_customer_switch_and_interaction(self):
-        root = Path(__file__).resolve().parents[1] / "www"
+        root = Path(__file__).resolve().parents[1] / "petcare_crm" / "www"
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()

@@ -19,97 +19,97 @@ if hasattr(sys.stderr, "reconfigure"):
 # Test suite configuration
 TEST_SUITES = [
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_crm_core_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_crm_core_mock.py",
         "name": "Suite 1: CRM Core & Lead/Opportunity Lifecycle",
         "layer": "Unit & Integration",
         "description": "Validation số điện thoại, chu kỳ Lead, phân giai đoạn Opportunity, phòng chống gộp trùng Customer."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_service_operations_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_service_operations_mock.py",
         "name": "Suite 2: PetCare Service Operations & Visit Catalog",
         "layer": "Unit & Integration",
         "description": "Danh mục dịch vụ chuẩn, tính giá dịch vụ, cấn trừ quyền lợi 100% FREE, kiểm tra hồ sơ Pet."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_membership_lifecycle_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_membership_lifecycle_mock.py",
         "name": "Suite 3: Membership Lifecycle, Benefits & Redemption Engine",
         "layer": "Domain & Transaction Safety",
         "description": "Gói hội viên Active/Expired, cấn trừ quyền lợi, bảo vệ Idempotency chống double-redeem, rollover gia hạn."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_care_intelligence_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_care_intelligence_mock.py",
         "name": "Suite 4: Care Intelligence, Pattern Analytics & Deduplication",
         "layer": "Intelligence & Retention",
         "description": "Thuật toán lọc IQR outlier, tính EWMA, dự đoán ngày tiếp theo, phân loại Due Soon/At Risk, khử trùng lặp."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_workflow_automation_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_workflow_automation_mock.py",
         "name": "Suite 5: Workflow Automation & Scheduled Jobs",
         "layer": "Automation & Integration",
         "description": "Tác vụ nền idempotent: nhắc Lead chưa liên hệ, cảnh báo hết hạn thẻ, quét SLA khiếu nại, Safe Mode."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_security_and_reporting_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_security_and_reporting_mock.py",
         "name": "Suite 6: Security, RBAC Matrix & Analytics KPIs",
         "layer": "Security & Analytics",
         "description": "Thực thi phân quyền RBAC đa vai trò, kiểm tra sở hữu chéo, khử nhiễm đầu vào, 8 chỉ số KPI chuẩn."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_e2e_scenarios_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_e2e_scenarios_mock.py",
         "name": "Suite 7: End-to-End (E2E) Scenarios A-F",
         "layer": "End-to-End Systems Validation",
         "description": "6 kịch bản E2E toàn diện: Lead->Khách hàng, Dịch vụ->360, Hội viên->Redemption, Care Engine, RBAC, Automation."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_extended_capabilities_mock.py",
+        "file": "apps/petcare_crm/tests_mock/test_extended_capabilities_mock.py",
         "name": "Suite 8: Advanced Extensions & Resolved Limitations",
         "layer": "Extensions & Integrations",
         "description": "Hệ số mùa vụ & độ tuổi, Dynamic VietQR, Payment Webhook đối soát tự động, Omnichannel ZNS/SMS, Owner Portal."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_wordpress_lead_integration.py",
+        "file": "apps/petcare_crm/tests_mock/test_wordpress_lead_integration.py",
         "name": "Suite 9: WordPress Lead Capture & Server-Side Proxy Integration (A4.8)",
         "layer": "External Web Integration & Security",
         "description": "Validation số điện thoại VN, bẫy bot Honeypot, khử trùng lặp, bảo mật Zero Secret và Proxy Server."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_audit_remediation.py",
+        "file": "apps/petcare_crm/tests_mock/test_audit_remediation.py",
         "name": "Suite 10: Audit Remediation & System Hardening (All 20 Findings)",
         "layer": "Security, Data Integrity & Analytics Hardening",
         "description": "Kiểm tra toàn diện 14 kịch bản xác minh vá lỗi cho các phát hiện P0-P4 từ hội đồng kiểm toán."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_woocommerce_integration.py",
+        "file": "apps/petcare_crm/tests_mock/test_woocommerce_integration.py",
         "name": "Suite 11: WooCommerce Order Webhook Integration (A4.8)",
         "layer": "Commerce Integration & Security",
         "description": "HMAC-SHA256, ánh xạ đơn hàng, chống webhook trùng, cập nhật Opportunity và retry WordPress."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_demo_dataset_contract.py",
+        "file": "apps/petcare_crm/tests_mock/test_demo_dataset_contract.py",
         "name": "Suite 12: Reproducible Demo Dataset Contract",
         "layer": "Data Quality & Runtime Evidence",
         "description": "Manifest, schema Select values, document links, idempotent seed policy và dữ liệu KPI demo."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_runtime_readiness_contract.py",
+        "file": "apps/petcare_crm/tests_mock/test_runtime_readiness_contract.py",
         "name": "Suite 13: Frappe Runtime Readiness Contract",
         "layer": "Schema, API Security & RBAC Consistency",
         "description": "Đối chiếu truy vấn/payload với DocType, guest allowlist, backend authorization, secret và ma trận quyền."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_all_api_functions.py",
+        "file": "apps/petcare_crm/tests_mock/test_all_api_functions.py",
         "name": "Suite 14: Full System Public APIs & Controller Layer",
         "layer": "API & Public Endpoints Layer",
         "description": "Toàn bộ 61 hàm API @frappe.whitelist trong api.py: Membership, Care Engine, Appointments, Payments, Omnichannel, Leads, Opportunities, Cases, WooCommerce, Diagnostics."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_all_tasks_and_doctypes.py",
+        "file": "apps/petcare_crm/tests_mock/test_all_tasks_and_doctypes.py",
         "name": "Suite 15: Scheduled Background Tasks & 13 DocType Controllers",
         "layer": "Automation Tasks & Entity Life-Cycle",
         "description": "Toàn bộ 5 tác vụ nền Frappe Scheduler trong tasks.py và phương thức vòng đời 13 DocType Controllers."
     },
     {
-        "file": "apps/petcare_crm/petcare_crm/tests/test_live_server_and_services.py",
+        "file": "apps/petcare_crm/tests_mock/test_live_server_and_services.py",
         "name": "Suite 16: Live Preview Web Server & Utilities Engine",
         "layer": "Live Network Transport & Domain Services",
         "description": "Thực thi socket mạng thật trên DualStack/Threading HTTP Server (GET/HEAD, 200 OK), VietQR, Deals sync, Omnichannel và Mailtrap SMTP."

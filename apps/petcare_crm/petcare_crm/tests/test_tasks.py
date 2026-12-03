@@ -22,14 +22,30 @@ class TestSchedulerTasks(unittest.TestCase):
 
     def tearDown(self):
         frappe.db.rollback()
+        self._cleanup()
 
     def _cleanup(self):
-        frappe.db.delete("Care Recommendation", {"customer": ["like", "TestSched%"]})
-        frappe.db.delete("Service Visit", {"customer": ["like", "TestSched%"]})
-        frappe.db.delete("Customer Membership", {"customer": ["like", "TestSched%"]})
-        frappe.db.delete("Pet", {"pet_name": ["in", ["Sched-Mochi", "Sched-Luna", "Sched-Lucky"]]})
+        pet_names = frappe.get_all(
+            "Pet",
+            filters={"pet_name": ["in", ["Sched-Mochi", "Sched-Luna", "Sched-Lucky"]]},
+            pluck="name",
+        )
+        contact_names = frappe.get_all(
+            "Contact",
+            filters={"first_name": ["in", ["TestSched1", "TestSched2"]]},
+            pluck="name",
+        )
+        if pet_names:
+            frappe.db.delete("Care Recommendation", {"pet": ["in", pet_names]})
+            frappe.db.delete("Service Visit", {"pet": ["in", pet_names]})
+            frappe.db.delete("Customer Membership", {"pet": ["in", pet_names]})
+            frappe.db.delete("Pet", {"name": ["in", pet_names]})
+        if contact_names:
+            frappe.db.delete("Care Recommendation", {"customer": ["in", contact_names]})
+            frappe.db.delete("Service Visit", {"customer": ["in", contact_names]})
+            frappe.db.delete("Customer Membership", {"customer": ["in", contact_names]})
+            frappe.db.delete("Contact", {"name": ["in", contact_names]})
         frappe.db.delete("Membership Plan", {"plan_name": "Sched Plan"})
-        frappe.db.delete("Contact", {"first_name": ["in", ["TestSched1", "TestSched2"]]})
         frappe.db.commit()
 
     def _setup_data(self):
@@ -66,18 +82,18 @@ class TestSchedulerTasks(unittest.TestCase):
 
         # 3. Pets
         # Mochi: DUE_SOON
-        frappe.get_doc({
+        self.pet_mochi = frappe.get_doc({
             "doctype": "Pet",
             "pet_name": "Sched-Mochi",
             "customer": self.c1,
             "species": "Dog",
             "breed": "Corgi",
-        }).insert(ignore_permissions=True)
+        }).insert(ignore_permissions=True).name
 
         for d_off in [84, 56, 28]:
             frappe.get_doc({
                 "doctype": "Service Visit",
-                "pet": "Sched-Mochi",
+                "pet": self.pet_mochi,
                 "customer": self.c1,
                 "service_type": "Grooming",
                 "visit_date": str(self.today - timedelta(days=d_off)),
@@ -85,18 +101,18 @@ class TestSchedulerTasks(unittest.TestCase):
             }).insert(ignore_permissions=True)
 
         # Luna: AT_RISK
-        frappe.get_doc({
+        self.pet_luna = frappe.get_doc({
             "doctype": "Pet",
             "pet_name": "Sched-Luna",
             "customer": self.c2,
             "species": "Cat",
             "breed": "Persian",
-        }).insert(ignore_permissions=True)
+        }).insert(ignore_permissions=True).name
 
         for d_off in [100, 75, 50]:
             frappe.get_doc({
                 "doctype": "Service Visit",
-                "pet": "Sched-Luna",
+                "pet": self.pet_luna,
                 "customer": self.c2,
                 "service_type": "Grooming",
                 "visit_date": str(self.today - timedelta(days=d_off)),
@@ -107,8 +123,8 @@ class TestSchedulerTasks(unittest.TestCase):
         frappe.get_doc({
             "doctype": "Customer Membership",
             "customer": self.c1,
-            "pet": "Sched-Mochi",
-            "membership_plan": "Sched Plan",
+            "pet": self.pet_mochi,
+            "membership_plan": self.plan,
             "start_date": str(self.today - timedelta(days=27)),
             "end_date": str(self.today + timedelta(days=3)),
             "status": "Active",
@@ -136,17 +152,19 @@ class TestSchedulerTasks(unittest.TestCase):
         # Verify DUE_SOON
         rec_due = frappe.db.get_value(
             "Care Recommendation",
-            {"pet": "Sched-Mochi", "service_type": "Grooming", "recommendation_type": "DUE_SOON"},
+            {"pet": self.pet_mochi, "service_type": "Grooming", "recommendation_type": "DUE_SOON"},
             ["name", "priority"],
             as_dict=True
         )
         self.assertIsNotNone(rec_due)
-        self.assertEqual(rec_due["priority"], "Medium")
+        # Sched-Mochi has an active membership with 1 remaining Grooming turn,
+        # so frappe_recommendation_engine elevates DUE_SOON priority to High.
+        self.assertEqual(rec_due["priority"], "High")
 
         # Verify AT_RISK
         rec_risk = frappe.db.get_value(
             "Care Recommendation",
-            {"pet": "Sched-Luna", "service_type": "Grooming", "recommendation_type": "AT_RISK"},
+            {"pet": self.pet_luna, "service_type": "Grooming", "recommendation_type": "AT_RISK"},
             ["name", "priority"],
             as_dict=True
         )

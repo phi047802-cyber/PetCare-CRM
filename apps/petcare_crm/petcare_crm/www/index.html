@@ -444,15 +444,15 @@
       <div class="surface-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-[#FAF8F5] border-b hairline text-[#57534E] mono text-[11px] uppercase whitespace-nowrap">
+            <thead class="bg-[#FAF8F5] border-b hairline text-[#57534E] mono text-[11px] uppercase xl:whitespace-nowrap">
               <tr>
-                <th class="py-3.5 px-5 font-medium">Trạng thái</th>
-                <th class="py-3.5 px-4 font-medium">Thú cưng / Chủ nuôi</th>
-                <th class="py-3.5 px-4 font-medium">Dịch vụ</th>
-                <th class="py-3.5 px-4 font-medium">Chu kỳ định kỳ</th>
-                <th class="py-3.5 px-4 font-medium">Tiến độ</th>
-                <th class="py-3.5 px-4 font-medium">Nội dung đề xuất</th>
-                <th class="py-3.5 px-5 font-medium text-right">Hành động</th>
+                <th class="py-3 px-2.5 xl:py-3.5 xl:px-5 font-medium">Trạng thái</th>
+                <th class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium">Thú cưng / Chủ nuôi</th>
+                <th class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium">Dịch vụ</th>
+                <th class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium">Chu kỳ định kỳ</th>
+                <th class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium">Tiến độ</th>
+                <th class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium">Nội dung đề xuất</th>
+                <th class="py-3 px-2.5 xl:py-3.5 xl:px-5 font-medium text-right">Hành động</th>
               </tr>
             </thead>
             <tbody id="telemetry-tbody" class="divide-y divide-[#F4F1EA]"></tbody>
@@ -471,6 +471,10 @@
           <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Điều hành Kinh doanh &amp; Nhật ký Gửi Mail</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
+          <a href="/desk/query-report/PetCare%20KPI%20Overview" class="btn-ghost h-9 px-4 text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-[#0D9488]"></i>
+            <span>Báo cáo KPI chi tiết trên Desk</span>
+          </a>
           <button type="button" onclick="openEmailModal()" class="btn-ghost h-9 px-4 text-xs flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="mail" class="w-3.5 h-3.5 text-[#0D9488]"></i>
             <span>Soạn &amp; Gửi Email / Test Mail</span>
@@ -499,9 +503,9 @@
           <div class="text-xs text-[#57534E] mt-2">Kênh Email &amp; Zalo</div>
         </div>
         <div class="surface-card p-6">
-          <div class="text-xs text-[#57534E] font-medium">Đơn Online (WooCommerce)</div>
-          <div class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">1.450.000 ₫</div>
-          <div class="text-xs text-[#57534E] mt-2">Đơn đồng bộ tự động</div>
+          <div id="kpi-card4-label" class="text-xs text-[#57534E] font-medium">Đơn Online (WooCommerce)</div>
+          <div id="kpi-card4-val" class="mono text-[26px] font-bold text-[#1C1917] tracking-tight mt-2">1.450.000 ₫</div>
+          <div id="kpi-card4-sub" class="text-xs text-[#57534E] mt-2">Đơn đồng bộ tự động</div>
         </div>
       </div>
 
@@ -1337,7 +1341,7 @@
       if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
         throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
       }
-      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment'].includes(method)) {
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity'].includes(method)) {
         throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
       }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
@@ -1375,10 +1379,12 @@
       const overview = await apiCall('get_portal_overview', {}, true);
       if (!Array.isArray(overview?.customers) && Array.isArray(overview?.contacts) && Array.isArray(overview?.pets)) {
         frappeReadMode = true;
-        const [plans, catalog, appointmentData] = await Promise.all([
+        const [plans, catalog, appointmentData, kpiRes, outboxRes] = await Promise.all([
           apiCall('get_available_plans', {}, true),
           apiCall('get_service_catalog', {}, true),
-          apiCall('get_appointments', {}, true)
+          apiCall('get_appointments', {}, true),
+          apiCall('get_kpi_dashboard_metrics', {}, true).catch(err => ({ _errStatus: err?.status || 500 })),
+          apiCall('get_omnichannel_outbox', {}, true).catch(err => ({ _errStatus: err?.status || 500 }))
         ]);
         const customers = overview.contacts.map(c => ({
           id: c.name, name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name,
@@ -1426,11 +1432,35 @@
         });
         const services = (Array.isArray(catalog) ? catalog : []).map(s => ({id:s.name, name:s.service_name, price:Number(s.standard_price || 0), duration:`${s.estimated_duration_minutes || 0} phút`, cycle:`${s.default_cycle_days || 0} ngày`, icon:'heart'}));
         const appointments = (appointmentData.appointments || []).map(a => ({id:a.name, customerId:a.customer, customerName:customers.find(c => c.id === a.customer)?.name || a.customer, petName:petIndex[a.pet]?.name || a.pet, serviceName:a.service_type, date:a.appointment_date, time:a.appointment_time, staff:a.assigned_staff || 'Chưa phân công', status:a.status}));
+        const kpiData = kpiRes?.data || null;
+        const opportunities = Object.entries(kpiData?.sales_pipeline?.by_stage || {}).map(([stage, info]) => ({
+          title: `${stage} (${info.count || 0} cơ hội)`,
+          stage: `Trọng số ${fmtVND(info.weighted || 0)}`,
+          value: Number(info.amount || 0)
+        }));
+        const outbox = (outboxRes?.outbox || []).slice().reverse().map(m => ({
+          channel: m.channel || 'EMAIL',
+          subject: m.payload?.subject || m.template_id || 'Thông báo hệ thống',
+          sent_at: String(m.timestamp || '').replace('T', ' ').slice(0, 16),
+          recipient: m.recipient || m.payload?.recipient || '—',
+          status: m.status || 'LOGGED',
+          body: m.preview_text || m.payload?.body || ''
+        }));
+        const serviceRevenueMonth = Number(kpiData?.service_visits?.net_revenue || 0);
+        const kpiDenied = Boolean(kpiRes?._errStatus === 403 && outboxRes?._errStatus === 403);
+        appState.retentionRatePct = kpiData?.care_retention?.customer_retention_rate_pct ?? null;
+        appState.pipelineTotalAmount = kpiData?.sales_pipeline?.total_pipeline_amount ?? null;
         Object.assign(overview, {customers, pets, plans: Array.isArray(plans) ? plans : [], telemetry,
-          services, visits, appointments, opportunities: [], outbox: [], serviceRevenueMonth: null});
-        document.querySelectorAll('[onclick*="switchTab(\'kpi\')"]').forEach(el => el.disabled = true);
+          services, visits, appointments, opportunities, outbox, serviceRevenueMonth});
+        document.querySelectorAll('[onclick*="switchTab(\'kpi\')"]').forEach(el => {
+          el.disabled = kpiDenied;
+          el.title = kpiDenied ? 'Tài khoản hiện tại không có quyền xem báo cáo KPI' : '';
+        });
       } else {
         frappeReadMode = false;
+        appState.retentionRatePct = null;
+        appState.pipelineTotalAmount = null;
+        document.querySelectorAll('[onclick*="switchTab(\'kpi\')"]').forEach(el => { el.disabled = false; el.title = ''; });
       }
       if (!Array.isArray(overview?.customers) || !Array.isArray(overview?.pets)) {
         syncReady = false;
@@ -1840,10 +1870,10 @@
             <div class="min-w-0">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Số dư ví</div>
               <div class="flex items-center flex-wrap gap-2 mt-1">
-                <span class="mono text-lg xl:text-xl font-bold text-[#1C1917]">${cust.wallet == null ? 'Xem theo thẻ' : fmtVND(cust.wallet)}</span>
-                <button type="button" onclick="openTopUpModal('${cust.id}')" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">+ Nạp ví</button>
+                <span class="mono text-lg xl:text-xl font-bold text-[#1C1917]">${cust.wallet == null ? (pets.some(p => p.membershipName) ? 'Xem theo thẻ' : 'Chưa có thẻ') : fmtVND(cust.wallet)}</span>
+                <button type="button" onclick="openTopUpModal('${cust.id}')" title="${frappeReadMode && !pets.some(p => p.membershipName) ? 'Khách chưa có thẻ hiệu lực — đăng ký gói hội viên trước khi nạp' : 'Nạp tiền vào ví hội viên'}" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">+ Nạp ví</button>
               </div>
-              <div class="text-[11px] text-[#57534E]">Khả dụng thanh toán</div>
+              <div class="text-[11px] text-[#57534E]">${frappeReadMode && !pets.some(p => p.membershipName) ? 'Cần đăng ký thẻ trước khi nạp' : 'Khả dụng thanh toán'}</div>
             </div>
             <div class="min-w-0">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Lần ghé gần nhất</div>
@@ -2191,25 +2221,25 @@
         const statusLabel = {NEW:'Mới', ASSIGNED:'Đã phân công', CONTACTED:'Đã liên hệ', CONVERTED:'Đã chuyển đổi', DISMISSED:'Đã bỏ qua'}[item.status] || item.status;
         return `
           <tr class="hover:bg-[#FAF8F5] transition-colors">
-            <td class="py-3.5 px-5 whitespace-nowrap">
+            <td class="py-3 px-2.5 xl:py-3.5 xl:px-5 whitespace-nowrap">
               <span class="inline-flex items-center gap-1.5 mono text-[10px] tracking-wider font-semibold text-[#1C1917] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-full">
                 <span class="dot ${dotCls}"></span><span>${label}</span>
               </span>
             </td>
-            <td class="py-3.5 px-4"><div class="font-bold text-[#1C1917]">${item.petName}</div><div class="text-[11px] text-[#57534E]">${item.customerName}</div></td>
-            <td class="py-3.5 px-4 font-medium text-[#1C1917]">${item.service}</td>
-            <td class="py-3.5 px-4 mono text-[#57534E] whitespace-nowrap">${item.ewmaDays === '—' ? '—' : `${item.ewmaDays} ngày`}</td>
-            <td class="py-3.5 px-4 mono font-semibold whitespace-nowrap ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.ratio ? `${item.daysElapsed}d (${item.ratio.toFixed(2)}x)` : '—'}</td>
-            <td class="py-3.5 px-4 text-[#57534E] max-w-xs">${escapeJourney(item.reason)}<div class="font-semibold mt-1">Trạng thái: ${escapeJourney(statusLabel)}</div>${item.assignee ? `<div>Phụ trách: ${escapeJourney(item.assignee)} · Hạn: ${escapeJourney(item.dueDate || '—')}</div>` : ''}</td>
-            <td class="py-3.5 px-4 text-right">
+            <td class="py-3 px-2 xl:py-3.5 xl:px-4"><div class="font-bold text-[#1C1917]">${item.petName}</div><div class="text-[11px] text-[#57534E]">${item.customerName}</div></td>
+            <td class="py-3 px-2 xl:py-3.5 xl:px-4 font-medium text-[#1C1917]">${item.service}</td>
+            <td class="py-3 px-2 xl:py-3.5 xl:px-4 mono text-[#57534E] whitespace-nowrap">${item.ewmaDays === '—' ? '—' : `${item.ewmaDays} ngày`}</td>
+            <td class="py-3 px-2 xl:py-3.5 xl:px-4 mono font-semibold whitespace-nowrap ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.ratio ? `${item.daysElapsed}d (${item.ratio.toFixed(2)}x)` : '—'}</td>
+            <td class="py-3 px-2 xl:py-3.5 xl:px-4 text-[#57534E] max-w-[170px] lg:max-w-[220px] xl:max-w-xs break-words">${escapeJourney(item.reason)}<div class="font-semibold mt-1">Trạng thái: ${escapeJourney(statusLabel)}</div>${item.assignee ? `<div>Phụ trách: ${escapeJourney(item.assignee)} · Hạn: ${escapeJourney(item.dueDate || '—')}</div>` : ''}</td>
+            <td class="py-3 px-2.5 xl:py-3.5 xl:px-5 text-right">
               ${['CONVERTED', 'DISMISSED'].includes(item.status)
                 ? `<span class="mono text-[11px] text-[#0F766E] font-semibold">${escapeJourney(statusLabel)}</span>`
-                : `<div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                    <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Gửi Mail nhắc</button>
-                    ${frappeReadMode && !item.assignee ? `<button type="button" onclick="assignCareFollowup('${item.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Nhận theo dõi</button>` : ''}
-                    ${item.status !== 'CONTACTED' ? `<button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONTACTED')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Đã liên hệ</button>` : ''}
-                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Đã chuyển đổi</button>
-                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'DISMISSED')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Bỏ qua</button>
+                : `<div class="inline-flex flex-wrap items-center justify-end gap-1 xl:gap-1.5">
+                    <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2 xl:px-2.5 text-[11px] whitespace-nowrap">Gửi Mail nhắc</button>
+                    ${frappeReadMode && !item.assignee ? `<button type="button" onclick="assignCareFollowup('${item.id}')" class="btn-ghost h-7 px-2 xl:px-2.5 text-[11px] whitespace-nowrap">Nhận theo dõi</button>` : ''}
+                    ${item.status !== 'CONTACTED' ? `<button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONTACTED')" class="btn-ghost h-7 px-2 xl:px-2.5 text-[11px] whitespace-nowrap">Đã liên hệ</button>` : ''}
+                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONVERTED')" class="btn-primary h-7 px-2 xl:px-2.5 text-[11px] whitespace-nowrap">Đã chuyển đổi</button>
+                    <button type="button" onclick="updateTelemetryStatus('${item.id}', 'DISMISSED')" class="btn-ghost h-7 px-2 xl:px-2.5 text-[11px] whitespace-nowrap">Bỏ qua</button>
                    </div>`
               }
             </td>
@@ -2257,36 +2287,48 @@
 
     function renderKpiView() {
       document.getElementById('kpi-service-rev').innerText = fmtVND(appState.serviceRevenueMonth);
-      const totalPipe = appState.opportunities.reduce((s, o) => s + Number(o.value || 0), 0);
+      const totalPipe = appState.pipelineTotalAmount != null
+        ? Number(appState.pipelineTotalAmount)
+        : appState.opportunities.reduce((s, o) => s + Number(o.value || 0), 0);
       document.getElementById('kpi-pipeline-val').innerText = fmtVND(totalPipe);
       document.getElementById('kpi-outbox-val').innerText = appState.outbox.length;
+      if (frappeReadMode && appState.retentionRatePct != null) {
+        document.getElementById('kpi-card4-label').innerText = 'Tỷ lệ giữ chân khách';
+        document.getElementById('kpi-card4-val').innerText = `${Number(appState.retentionRatePct).toFixed(1)}%`;
+        document.getElementById('kpi-card4-sub').innerText = 'Khách quay lại từ lượt 2+';
+      }
 
-      document.getElementById('kpi-pipeline-list').innerHTML = appState.opportunities.map(o => {
-        const pct = Math.min(100, Math.round((o.value / 20000000) * 100));
-        return `
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <div><span class="font-semibold text-[#1C1917]">${o.title}</span><span class="mono text-[10px] text-[#0D9488] ml-2">${o.stage}</span></div>
-              <span class="mono font-bold text-[#1C1917]">${fmtVND(o.value)}</span>
-            </div>
-            <div class="track"><div class="track-fill" style="width: ${pct}%"></div></div>
-          </div>
-        `;
-      }).join('');
+      const maxStageVal = Math.max(1, ...appState.opportunities.map(o => Number(o.value || 0)), 20000000);
+      document.getElementById('kpi-pipeline-list').innerHTML = appState.opportunities.length
+        ? appState.opportunities.map(o => {
+            const pct = Math.min(100, Math.round((Number(o.value || 0) / maxStageVal) * 100));
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs gap-2">
+                  <div class="min-w-0"><span class="font-semibold text-[#1C1917]">${escapeJourney(o.title)}</span><span class="mono text-[10px] text-[#0D9488] ml-2">${escapeJourney(o.stage)}</span></div>
+                  <span class="mono font-bold text-[#1C1917] shrink-0">${fmtVND(o.value)}</span>
+                </div>
+                <div class="track"><div class="track-fill" style="width: ${pct}%"></div></div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="text-xs text-[#57534E]">Chưa có cơ hội trong phễu bán hàng hoặc chưa đủ quyền xem KPI.</div>';
 
-      document.getElementById('kpi-outbox-list').innerHTML = appState.outbox.map(m => `
-        <div class="px-6 py-4 hover:bg-[#FAF8F5] space-y-1 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-semibold text-[#1C1917]">
-              <span class="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] mono text-[10px]">${m.channel}</span>
-              <span>${m.subject}</span>
+      document.getElementById('kpi-outbox-list').innerHTML = appState.outbox.length
+        ? appState.outbox.map(m => `
+            <div class="px-6 py-4 hover:bg-[#FAF8F5] space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 font-semibold text-[#1C1917]">
+                  <span class="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] mono text-[10px]">${escapeJourney(m.channel)}</span>
+                  <span>${escapeJourney(m.subject)}</span>
+                </div>
+                <span class="mono text-[10px] text-[#57534E] whitespace-nowrap">${escapeJourney(m.sent_at)}</span>
+              </div>
+              <div class="text-[#57534E]">Tới: <span class="mono text-[#1C1917]">${escapeJourney(m.recipient)}</span> · ${escapeJourney(m.status)}</div>
+              <div class="text-[#57534E] text-[11px]">${escapeJourney(m.body)}</div>
             </div>
-            <span class="mono text-[10px] text-[#57534E] whitespace-nowrap">${m.sent_at}</span>
-          </div>
-          <div class="text-[#57534E]">Tới: <span class="mono text-[#1C1917]">${m.recipient}</span> · ${m.status}</div>
-          <div class="text-[#57534E] text-[11px]">${m.body}</div>
-        </div>
-      `).join('');
+          `).join('')
+        : '<div class="px-6 py-6 text-xs text-[#57534E] text-center">Chưa có nhật ký gửi email / Zalo ZNS trong phiên làm việc hiện tại.</div>';
     }
 
     // -------------------------------------------------------------------
@@ -2337,7 +2379,10 @@
           option.textContent = `${p.membershipName} · ${p.membershipPlan} · ${p.name} · ${fmtVND(p.membershipBalance)}`;
           select.appendChild(option);
         });
-        if (!select.options.length) { showToast('Khách chưa có thẻ đang hiệu lực để nạp.'); return; }
+        if (!select.options.length) {
+          showToast('Khách chưa có thẻ hội viên hiệu lực — hãy đăng ký gói hội viên trước khi nạp ví.');
+          return;
+        }
       }
       document.getElementById('topup-cust-name').innerText = `${cust.name} (${cust.phone})`;
       const walletLabel = document.getElementById('topup-current-wallet');
@@ -2600,6 +2645,7 @@
 
     async function submitNewCustomer(e) {
       e.preventDefault();
+      const form = e.target;
       const res = await apiCall('create_customer_and_pet', {
         name: document.getElementById('new-cust-name').value.trim(),
         phone: document.getElementById('new-cust-phone').value.trim(),
@@ -2609,23 +2655,27 @@
       });
       if (res?.success) {
         appState.selectedCustomerId = res.customer_id;
+        form.reset();
         closeModal('modal-new-customer');
-        await syncFromServer();
         showToast('Đã tạo hồ sơ mới đồng bộ lên Server');
+        await syncFromServer();
       }
     }
 
     async function submitNewLead(e) {
       e.preventDefault();
+      const form = e.target;
       const result = await apiCall('create_opportunity', {
         title: document.getElementById('new-opp-title').value.trim(),
+        customer: appState.selectedCustomerId || undefined,
         value: Number(document.getElementById('new-opp-val').value || 0),
         stage: document.getElementById('new-opp-stage').value
       });
       if (!result?.success && result?.status !== 'success') throw new Error(result?.message || 'Không thể tạo cơ hội.');
+      form.reset();
       closeModal('modal-new-lead');
-      await syncFromServer();
       showToast('Đã thêm cơ hội mới vào Pipeline');
+      await syncFromServer();
     }
 
     function updateAlertBadge() {

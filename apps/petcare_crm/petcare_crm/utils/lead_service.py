@@ -188,7 +188,7 @@ class LeadConversionCoordinator:
                 first_name = name_parts[0]
                 last_name = name_parts[1] if len(name_parts) > 1 else ""
 
-                contact_doc = frappe.get_doc({
+                contact_payload = {
                     "doctype": "Contact",
                     "first_name": first_name,
                     "last_name": last_name,
@@ -196,7 +196,19 @@ class LeadConversionCoordinator:
                     "mobile_no": lead.phone,
                     "email_id": lead.email if lead.email else None,
                     "is_primary_contact": 1,
-                })
+                }
+                if lead.phone:
+                    contact_payload["phone_nos"] = [{
+                        "phone": lead.phone,
+                        "is_primary_phone": 1,
+                        "is_primary_mobile_no": 1,
+                    }]
+                if lead.email:
+                    contact_payload["email_ids"] = [{
+                        "email_id": lead.email,
+                        "is_primary": 1,
+                    }]
+                contact_doc = frappe.get_doc(contact_payload)
                 contact_doc.insert(ignore_permissions=True)
                 contact_name = contact_doc.name
                 is_existing_customer = False

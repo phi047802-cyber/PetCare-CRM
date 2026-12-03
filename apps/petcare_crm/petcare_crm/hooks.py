@@ -9,6 +9,16 @@ app_version = "1.0.0"
 # Default home page
 home_page = "index"
 
+add_to_apps_screen = [
+    {
+        "name": "petcare_crm",
+        "logo": "/assets/petcare_crm/images/petcare-logo.svg",
+        "title": "PetCare CRM",
+        "route": "/desk/petcare-crm",
+        "has_permission": "petcare_crm.setup.install.has_app_permission",
+    }
+]
+
 # Chỉ áp dụng giao diện cho Workspace PetCare trong Frappe Desk.
 app_include_css = "/assets/petcare_crm/css/petcare_desk.css"
 

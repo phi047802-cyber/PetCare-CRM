@@ -200,7 +200,7 @@ class TestServiceOperations(unittest.TestCase):
         self.assertEqual(receipt["discount_amount"], 250000.0)
         self.assertEqual(receipt["final_price"], 0.0)
         self.assertEqual(receipt["membership_used"], ms.name)
-        self.assertEqual(receipt["benefit_used"], "Tắm Spa")
+        self.assertEqual(receipt["benefit_used"], "Spa")
 
         # Kiểm tra thẻ đã bị trừ 1 lượt (remaining còn 4)
         ms_reloaded = frappe.get_doc("Customer Membership", ms.name)

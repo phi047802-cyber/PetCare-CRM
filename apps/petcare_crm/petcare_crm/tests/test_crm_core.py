@@ -202,6 +202,15 @@ class TestCRMCore(unittest.TestCase):
             "phone": self.phone_test,
             "mobile_no": self.phone_test,
             "email_id": self.email_test,
+            "phone_nos": [{
+                "phone": self.phone_test,
+                "is_primary_phone": 1,
+                "is_primary_mobile_no": 1,
+            }],
+            "email_ids": [{
+                "email_id": self.email_test,
+                "is_primary": 1,
+            }],
         }).insert(ignore_permissions=True)
 
         # Tạo một Lead mới nhưng cùng số điện thoại (khách cũ quan tâm thêm dịch vụ mới)

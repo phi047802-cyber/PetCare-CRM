@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 APP_ROOT = REPO_ROOT / "apps" / "petcare_crm"
 sys.path.insert(0, str(APP_ROOT))
 

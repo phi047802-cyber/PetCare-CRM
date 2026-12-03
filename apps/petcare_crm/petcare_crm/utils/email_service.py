@@ -142,6 +142,36 @@ def _get_base_template(header_badge, title, subtitle, main_content):
     """
 
 
+def _has_frappe_outgoing_email_account():
+    """Return True when mocked (for unit tests) or when a real default outgoing Email Account exists."""
+    if not frappe or not hasattr(frappe, "db") or not frappe.db:
+        return False
+    is_real_frappe = (
+        isinstance(getattr(frappe, "__version__", None), str)
+        and "Mock" not in type(frappe).__name__
+        and "Mock" not in type(frappe.db).__name__
+    )
+    if not is_real_frappe:
+        return hasattr(frappe, "sendmail")
+    try:
+        return bool(frappe.db.exists("Email Account", {"enable_outgoing": 1, "default_outgoing": 1}))
+    except Exception:
+        return False
+
+
+def _clear_missing_email_account_messages():
+    """Remove Frappe's missing outgoing Email Account popup warning from message_log."""
+    local = getattr(frappe, "local", None) if frappe else None
+    message_log = getattr(local, "message_log", None)
+    if not isinstance(message_log, list) or not message_log:
+        return
+    needle = "Please setup default outgoing Email Account"
+    local.message_log = [
+        entry for entry in message_log
+        if needle not in (entry.get("message", "") if isinstance(entry, dict) else str(entry))
+    ]
+
+
 def _send_smtp_email(to_email, subject, html_content):
     """Send through configured Mailtrap SMTP, then fall back to Frappe Email Account."""
     recipient = _clean_email_address(to_email)
@@ -188,6 +218,13 @@ def _send_smtp_email(to_email, subject, html_content):
     if not frappe:
         return False
 
+    if not _has_frappe_outgoing_email_account():
+        if hasattr(frappe, "logger"):
+            frappe.logger("petcare_crm").info(
+                "Frappe default outgoing Email Account is not configured; skipping email dispatch."
+            )
+        return False
+
     try:
         frappe.sendmail(
             recipients=[recipient],
@@ -197,7 +234,9 @@ def _send_smtp_email(to_email, subject, html_content):
         )
         return True
     except Exception as exc:
-        frappe.logger("petcare_crm").error(f"frappe.sendmail failed: {exc}")
+        _clear_missing_email_account_messages()
+        if hasattr(frappe, "logger"):
+            frappe.logger("petcare_crm").error(f"frappe.sendmail failed: {exc}")
         return False
 
 

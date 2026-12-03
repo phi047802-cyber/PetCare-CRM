@@ -109,8 +109,10 @@ foreach ($c in $activeContainers) {
     }
     docker cp "apps\petcare_crm\petcare_crm\api.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/api.py"
     docker cp "apps\petcare_crm\petcare_crm\hooks.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/hooks.py"
+    docker cp "apps\petcare_crm\petcare_crm\modules.txt" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/modules.txt"
     docker cp "apps\petcare_crm\petcare_crm\tasks.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tasks.py"
-    docker exec -u root ${c} mkdir -p /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/workspace /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/report
+    docker exec -u root ${c} sh -c "rm -rf /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/*.py /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/__pycache__"
+    docker exec -u root ${c} mkdir -p /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/workspace /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/report /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests
     docker cp "apps\petcare_crm\petcare_crm\public\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public/"
     docker cp "apps\petcare_crm\petcare_crm\setup\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/setup/"
     docker cp "apps\petcare_crm\petcare_crm\utils\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/utils/"
@@ -121,6 +123,38 @@ foreach ($c in $activeContainers) {
     docker cp "apps\petcare_crm\petcare_crm\patches\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/"
     docker exec -u root ${c} chmod -R a+rX /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm
     docker exec ${c} ln -sfn /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/assets/petcare_crm
+}
+
+if (docker ps --format '{{.Names}}' | Select-String "^$frontendContainer$") {
+    $nginxPatchPy = @'
+import re
+from pathlib import Path
+p = Path('/templates/nginx/frappe.conf.template')
+text = p.read_text(encoding='utf-8')
+def patch_block(src, marker, replacements):
+    m = re.search(rf'({re.escape(marker)}\s*\{{.*?\n\t\}})', src, flags=re.S)
+    if not m:
+        return src
+    block = m.group(1)
+    for pattern, repl in replacements:
+        block = re.sub(pattern, repl, block)
+    return src[:m.start(1)] + block + src[m.end(1):]
+text = patch_block(text, 'location /socket.io', [
+    (r'proxy_set_header X-Frappe-Site-Name .*?;', 'proxy_set_header X-Frappe-Site-Name __SITE_NAME__;'),
+    (r'proxy_set_header Origin .*?;', 'proxy_set_header Origin http://frontend:${NGINX_LISTEN_PORT};'),
+    (r'proxy_set_header Host .*?;', 'proxy_set_header Host frontend:${NGINX_LISTEN_PORT};'),
+])
+text = patch_block(text, 'location @webserver', [
+    (r'proxy_set_header X-Frappe-Site-Name .*?;', 'proxy_set_header X-Frappe-Site-Name __SITE_NAME__;'),
+])
+p.write_text(text, encoding='utf-8')
+'@.Replace('__SITE_NAME__', $siteName)
+    $nginxPatchB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($nginxPatchPy))
+    docker exec -u root $frontendContainer python3 -c "import base64; exec(base64.b64decode('$nginxPatchB64').decode('utf-8'))"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Khong the cap nhat nginx template cho Socket.IO / Site header."
+        exit 1
+    }
 }
 
 $petcareSiteConfigs = @(
@@ -147,7 +181,13 @@ if ($LASTEXITCODE -ne 0) {
 docker exec $backendContainer bench clear-cache
 docker exec $backendContainer bench clear-website-cache
 docker restart $backendContainer
+if (docker ps --format '{{.Names}}' | Select-String "^$frontendContainer$") {
+    docker restart $frontendContainer
+}
 Start-Sleep -Seconds 4
+foreach ($c in $activeContainers) {
+    docker exec ${c} ln -sfn /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/assets/petcare_crm
+}
 docker exec $backendContainer bench --site $siteName set-admin-password $petcareAdminPassword
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Khong the cap nhat mat khau Administrator. Dung deploy de tranh dung credential mac dinh."
@@ -159,9 +199,9 @@ Write-Host "[4/6] Nap du lieu mau thuan Viet va tinh toan khuyen nghi..." -Foreg
 docker exec $backendContainer bench --site $siteName execute petcare_crm.patches.v1_0.seed_demo_data.execute
 docker exec $backendContainer bench --site $siteName execute petcare_crm.tasks.daily_petcare_scan
 
-# 5. Chay kiem thu tu dong tren Frappe runtime (co lap khoi mock suites)
+# 5. Chay kiem thu tu dong tren Frappe runtime (full app live suite)
 Write-Host "[5/6] Chay kiem thu tu dong tren Frappe runtime..." -ForegroundColor White
-docker exec -w /home/frappe/frappe-bench/sites $backendContainer /home/frappe/frappe-bench/env/bin/python -c "import sys, unittest, frappe; frappe.init('$siteName'); frappe.connect(); frappe.flags.in_test = True; res = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName('petcare_crm.tests.test_appointment_journey_live')); frappe.db.rollback(); frappe.destroy(); sys.exit(0 if res.wasSuccessful() else 1)"
+docker exec -w /home/frappe/frappe-bench/sites $backendContainer bench --site $siteName run-tests --app petcare_crm
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Frappe runtime tests that bai. Khong danh dau deploy thanh cong."
     exit 1

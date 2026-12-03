@@ -234,15 +234,23 @@ class OmnichannelDispatcher:
         # Frappe integration: if Frappe is available and in live mode or logging enabled
         if frappe and hasattr(frappe, "db") and frappe.db and ENABLE_LIVE_COMMUNICATION:
             if channel_upper == CHANNEL_EMAIL:
-                try:
-                    frappe.sendmail(
-                        recipients=[recipient],
-                        subject=payload.get("subject"),
-                        message=payload.get("body"),
-                    )
-                except Exception as e:
-                    outbox_entry["status"] = "SEND_FAILED"
-                    outbox_entry["error"] = str(e)
+                from petcare_crm.utils.email_service import (
+                    _clear_missing_email_account_messages,
+                    _has_frappe_outgoing_email_account,
+                )
+                if not _has_frappe_outgoing_email_account():
+                    outbox_entry["status"] = "SEND_SKIPPED_NO_EMAIL_ACCOUNT"
+                else:
+                    try:
+                        frappe.sendmail(
+                            recipients=[recipient],
+                            subject=payload.get("subject"),
+                            message=payload.get("body"),
+                        )
+                    except Exception as e:
+                        _clear_missing_email_account_messages()
+                        outbox_entry["status"] = "SEND_FAILED"
+                        outbox_entry["error"] = str(e)
 
         return {
             "success": True,
@@ -265,14 +273,21 @@ class OmnichannelDispatcher:
         channel: Optional[str] = None,
         recipient: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Retrieves messages from outbox with optional filtering."""
-        items = cls._outbox
+        """Retrieves messages from outbox (including Redis persistent cache in live Frappe)."""
+        items = list(cls._outbox)
+        if not _is_mock_frappe() and frappe and hasattr(frappe, "cache") and frappe.cache():
+            try:
+                cached = frappe.cache().get_value("petcare:omnichannel:persistent_outbox")
+                if isinstance(cached, list) and cached:
+                    items = cached
+            except Exception:
+                pass
         if channel:
             c_up = str(channel).strip().upper()
-            items = [x for x in items if x["channel"] == c_up]
+            items = [x for x in items if x.get("channel") == c_up]
         if recipient:
             r_str = str(recipient).strip()
-            items = [x for x in items if r_str in x["recipient"]]
+            items = [x for x in items if r_str in str(x.get("recipient") or "")]
         return items
 
     @classmethod
