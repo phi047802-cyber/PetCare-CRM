@@ -131,3 +131,9 @@ body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Đơn hàng online"] .indicator-pill { color: #5367a9; }
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Hội viên & Quyền lợi"] .links-widget-box { border-top: 3px solid #56a991; }
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Chăm sóc & Nhắc lịch"] .links-widget-box { border-top: 3px solid #e1ad5d; }
+
+/* Keep PetCare KPI Overview date filters readable (prevent dd-mm-yyyy year clipping) */
+body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Date"],
+body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Date"] input {
+  min-width: 132px;
+}

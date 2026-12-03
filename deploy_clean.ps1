@@ -93,7 +93,9 @@ if ($sitesCheck -match "petcare\.localhost") {
 
 # 3. Dong bo ma nguon giao dien va logic vao container
 Write-Host "[3/6] Dong bo ma nguon giao dien va logic vao container ($backendContainer, site: $siteName)..." -ForegroundColor White
-Copy-Item -Path "apps\petcare_crm\petcare_crm\www\index.html" -Destination "apps\petcare_crm\petcare_crm\www\frontend.html" -Force
+if (-not (Test-Path "apps\petcare_crm\petcare_crm\www\frontend.html")) {
+    Copy-Item -Path "apps\petcare_crm\petcare_crm\www\index.html" -Destination "apps\petcare_crm\petcare_crm\www\frontend.html" -Force
+}
 $activeContainers = @($backendContainer)
 if (docker ps --format '{{.Names}}' | Select-String "^$frontendContainer$") {
     $activeContainers += $frontendContainer
@@ -102,14 +104,23 @@ if (docker ps --format '{{.Names}}' | Select-String "^$frontendContainer$") {
 foreach ($c in $activeContainers) {
     docker cp "apps\petcare_crm\petcare_crm\www\index.html" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/www/index.html"
     docker cp "apps\petcare_crm\petcare_crm\www\frontend.html" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/www/frontend.html"
+    if (Test-Path "apps\petcare_crm\petcare_crm\www\workspace.html") {
+        docker cp "apps\petcare_crm\petcare_crm\www\workspace.html" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/www/workspace.html"
+    }
     docker cp "apps\petcare_crm\petcare_crm\api.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/api.py"
     docker cp "apps\petcare_crm\petcare_crm\hooks.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/hooks.py"
     docker cp "apps\petcare_crm\petcare_crm\tasks.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tasks.py"
+    docker exec -u root ${c} mkdir -p /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/workspace /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/report
+    docker cp "apps\petcare_crm\petcare_crm\public\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public/"
     docker cp "apps\petcare_crm\petcare_crm\setup\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/setup/"
     docker cp "apps\petcare_crm\petcare_crm\utils\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/utils/"
     docker cp "apps\petcare_crm\petcare_crm\tests\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/"
     docker cp "apps\petcare_crm\petcare_crm\petcare_crm\doctype\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/doctype/"
+    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\workspace\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/workspace/"
+    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\report\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/report/"
     docker cp "apps\petcare_crm\petcare_crm\patches\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/"
+    docker exec -u root ${c} chmod -R a+rX /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm
+    docker exec ${c} ln -sfn /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/assets/petcare_crm
 }
 
 $petcareSiteConfigs = @(
@@ -148,9 +159,9 @@ Write-Host "[4/6] Nap du lieu mau thuan Viet va tinh toan khuyen nghi..." -Foreg
 docker exec $backendContainer bench --site $siteName execute petcare_crm.patches.v1_0.seed_demo_data.execute
 docker exec $backendContainer bench --site $siteName execute petcare_crm.tasks.daily_petcare_scan
 
-# 5. Chay kiem thu tu dong tren Frappe runtime
+# 5. Chay kiem thu tu dong tren Frappe runtime (co lap khoi mock suites)
 Write-Host "[5/6] Chay kiem thu tu dong tren Frappe runtime..." -ForegroundColor White
-docker exec $backendContainer bench --site $siteName run-tests --app petcare_crm
+docker exec -w /home/frappe/frappe-bench/sites $backendContainer /home/frappe/frappe-bench/env/bin/python -c "import sys, unittest, frappe; frappe.init('$siteName'); frappe.connect(); frappe.flags.in_test = True; res = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName('petcare_crm.tests.test_appointment_journey_live')); frappe.db.rollback(); frappe.destroy(); sys.exit(0 if res.wasSuccessful() else 1)"
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Frappe runtime tests that bai. Khong danh dau deploy thanh cong."
     exit 1

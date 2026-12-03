@@ -67,6 +67,24 @@ def _calculate_ewma(deltas: List[int], alpha: float = 0.6) -> float:
     return CarePatternAnalyzer.calculate_ewma(deltas, alpha)
 
 
+def canonical_care_service_type(raw: Any) -> str:
+    """Normalize Vietnamese/English service names to canonical care categories."""
+    s = str(raw or "").strip().lower()
+    if not s:
+        return ""
+    if "groom" in s or "cắt tỉa" in s:
+        return "grooming"
+    if "nail" in s or "móng" in s:
+        return "nail care"
+    if "vaccin" in s or "tiêm" in s:
+        return "vaccination"
+    if "spa" in s or "tắm" in s:
+        return "spa"
+    if any(k in s for k in ("health", "clinic", "check", "khám")):
+        return "general health check"
+    return s
+
+
 class CarePatternAnalyzer:
     """
     Pure statistical and pattern analyzer for pet service visits.
@@ -91,7 +109,7 @@ class CarePatternAnalyzer:
             (matching_visits, raw_deltas, positive_deltas, same_day_count)
         """
         pet_str = str(pet).strip()
-        service_str = str(service_type).strip().lower()
+        service_str = canonical_care_service_type(service_type)
 
         matching_visits = []
         for v in visits:
@@ -101,7 +119,7 @@ class CarePatternAnalyzer:
             v_pet = _get_field(v, "pet")
             v_service = _get_field(v, "service_type") or _get_field(v, "service") or ""
 
-            if str(v_pet).strip() == pet_str and str(v_service).strip().lower() == service_str:
+            if str(v_pet).strip() == pet_str and canonical_care_service_type(v_service) == service_str:
                 d = _extract_date(_get_field(v, "visit_date"))
                 if d is not None:
                     matching_visits.append((d, v))

@@ -33,7 +33,10 @@ from petcare_crm.utils.frappe_adapters import (
 
 from petcare_crm.utils.membership_service import MembershipService
 
-from petcare_crm.utils.care_pattern_service import CarePatternService
+from petcare_crm.utils.care_pattern_service import (
+    CarePatternService,
+    canonical_care_service_type,
+)
 
 from petcare_crm.utils.config import STATUS_ACTIVE, STATUS_EXPIRED, SERVICE_TYPES
 
@@ -1312,7 +1315,7 @@ def get_portal_overview():
 
         p_name = v.get("pet")
 
-        s_type = (v.get("service_type") or "").lower()
+        s_type = canonical_care_service_type(v.get("service_type"))
 
         v_obj = ServiceVisit(
 
@@ -1765,7 +1768,7 @@ def get_customer_portal_details(query):
 
         p_name = v.get("pet")
 
-        s_type = (v.get("service_type") or "").lower()
+        s_type = canonical_care_service_type(v.get("service_type"))
 
         v_obj = ServiceVisit(
 
@@ -3847,9 +3850,9 @@ def add_customer_interaction(
 
     contact_id: str,
 
-    subject: str,
+    subject: str = "Chăm sóc khách hàng",
 
-    content: str,
+    content: str = "",
 
     communication_medium: str = "Phone",
 
@@ -3861,6 +3864,11 @@ def add_customer_interaction(
 
     from petcare_crm.utils.customer_service import CustomerService
 
+    clean_subject = _sanitize_string(subject, max_len=140, allow_none=True) or "Chăm sóc khách hàng"
+    clean_content = _sanitize_string(content, max_len=2000, allow_none=True) or ""
+    if not clean_content:
+        frappe.throw(_("Vui lòng nhập nội dung tương tác với khách hàng."), frappe.ValidationError)
+
     try:
 
         comm_id = CustomerService.add_communication_log(
@@ -3869,9 +3877,9 @@ def add_customer_interaction(
 
             reference_name=contact_id,
 
-            subject=subject,
+            subject=clean_subject,
 
-            content=content,
+            content=clean_content,
 
             communication_medium=communication_medium,
 
@@ -4946,8 +4954,7 @@ def check_in_walk_in(customer: str, pet: str, service: str, request_key: str) ->
     existing = previous_result()
     if existing:
         return existing
-    service_name = str(item.get("service_name") or "")
-    service_type = next((x for x in ("Grooming", "Spa", "Nail Care", "Vaccination", "General Health Check") if x.lower() in service_name.lower()), "Other")
+    service_type = _appointment_service_type(item.get("service_name"), item.get("category"))
     now = frappe.utils.now_datetime()
     try:
         appt = frappe.get_doc({"doctype": "PetCare Appointment", "customer": customer, "pet": pet,

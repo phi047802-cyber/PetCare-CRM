@@ -75,16 +75,15 @@
     @media (max-width: 767px) {
       #customer-profile-strip .grid.grid-cols-3 { grid-template-columns: 1fr; }
       #customer-pets-list .surface-card > div:first-child { flex-wrap: wrap; }
-      main { min-width: 0; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b hairline">
-    <div class="max-w-[1360px] mx-auto px-6 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-6">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4 xl:gap-6 min-w-0">
         <a href="#" onclick="switchTab('customer'); return false;" class="flex items-center gap-2.5 shrink-0">
           <div class="w-8 h-8 rounded-xl bg-[#0D9488] text-white flex items-center justify-center shadow-xs">
             <i data-lucide="paw-print" class="w-4 h-4" stroke-width="2"></i>
@@ -95,7 +94,7 @@
           </div>
         </a>
 
-        <nav class="hidden md:flex items-center gap-5 h-14 text-[13px] whitespace-nowrap">
+        <nav class="hidden lg:flex items-center gap-4 xl:gap-5 h-14 text-[13px] whitespace-nowrap">
           <button type="button" onclick="switchTab('customer')" id="tab-btn-customer" class="nav-tab active h-full flex items-center gap-2 whitespace-nowrap">
             <i data-lucide="heart-handshake" class="w-3.5 h-3.5" stroke-width="1.75"></i>
             <span>Hồ sơ &amp; Hội viên</span>
@@ -116,7 +115,7 @@
         </nav>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <div class="relative hidden sm:block" id="global-search-container">
           <i data-lucide="search" class="w-3.5 h-3.5 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" stroke-width="1.75"></i>
           <input id="global-search-input" type="text" placeholder="Tìm tên khách, SĐT, thú cưng..."
@@ -124,7 +123,7 @@
             onfocus="showSearchDropdown(this.value)"
             oninput="showSearchDropdown(this.value)"
             onkeydown="if(event.key==='Enter') handleGlobalSearch(this.value)"
-            class="input-clean h-8 pl-8 pr-14 text-xs w-64 bg-[#FAF8F5] border-[#EAE6DF] focus:bg-white focus:w-72 transition-all">
+            class="input-clean h-8 pl-8 pr-14 text-xs w-44 md:w-52 xl:w-64 bg-[#FAF8F5] border-[#EAE6DF] focus:bg-white transition-all">
           <span class="mono text-[10px] text-[#A8A29E] absolute right-2.5 top-1/2 -translate-y-1/2 border border-[#D6D0C4] rounded px-1 bg-white pointer-events-none">Enter</span>
 
           <!-- Autocomplete Dropdown -->
@@ -141,7 +140,7 @@
 
         <a href="/desk" class="btn-ghost h-8 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở Frappe Desk Workspace">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#0D9488]" stroke-width="1.75"></i>
-          <span class="hidden lg:inline">Frappe Desk</span>
+          <span class="hidden xl:inline">Frappe Desk</span>
         </a>
 
         <button type="button" onclick="resetDemoState()" class="btn-ghost h-8 px-2.5 text-xs flex items-center gap-1.5 text-[#57534E]" title="Khôi phục dữ liệu gốc trên Server">
@@ -150,8 +149,8 @@
       </div>
     </div>
 
-    <!-- Mobile Nav -->
-    <div class="md:hidden flex items-center gap-4 px-6 h-10 border-t hairline overflow-x-auto text-xs whitespace-nowrap">
+    <!-- Mobile / Tablet Nav -->
+    <div class="lg:hidden flex items-center gap-4 px-4 sm:px-6 h-10 border-t hairline overflow-x-auto text-xs whitespace-nowrap">
       <button type="button" data-mobile-tab="customer" aria-current="page" onclick="switchTab('customer')" class="font-medium text-[#0F766E]">Hồ sơ &amp; Hội viên</button>
       <button type="button" data-mobile-tab="pos" onclick="switchTab('pos')" class="text-[#57534E]">Tiếp nhận &amp; POS</button>
       <button type="button" data-mobile-tab="telemetry" onclick="switchTab('telemetry')" class="text-[#57534E]">Theo dõi chăm sóc</button>
@@ -168,7 +167,7 @@
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8">
+  <main class="flex-1 min-w-0 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-8">
 
     <!-- =================================================================== -->
     <!-- VIEW 1: HỒ SƠ KHÁCH HÀNG, VÍ & ĐĂNG KÝ HỘI VIÊN                   -->
@@ -1376,22 +1375,29 @@
       const overview = await apiCall('get_portal_overview', {}, true);
       if (!Array.isArray(overview?.customers) && Array.isArray(overview?.contacts) && Array.isArray(overview?.pets)) {
         frappeReadMode = true;
-        const plans = await apiCall('get_available_plans', {}, true);
-        const catalog = await apiCall('get_service_catalog', {}, true);
-        const appointmentData = await apiCall('get_appointments', {}, true);
+        const [plans, catalog, appointmentData] = await Promise.all([
+          apiCall('get_available_plans', {}, true),
+          apiCall('get_service_catalog', {}, true),
+          apiCall('get_appointments', {}, true)
+        ]);
         const customers = overview.contacts.map(c => ({
           id: c.name, name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name,
           phone: c.mobile_no || c.phone || '', email: c.email_id || '', tier: 'Xem gói theo từng thú cưng',
           wallet: null, lastVisit: '—', membershipExpiry: '—'
         }));
         const pets = overview.pets.map(p => {
-          const care = p.care_status_grooming || {};
+          const groomCare = p.care_status_grooming || {};
+          const spaCare = p.care_status_spa || {};
+          const care = groomCare.average_interval ? groomCare : spaCare;
           const last = p.last_visit_date ? new Date(p.last_visit_date + 'T00:00:00') : null;
           const elapsed = last && !Number.isNaN(last.getTime()) ? Math.max(0, Math.floor((Date.now() - last.getTime()) / 86400000)) : 0;
           return {
             id: p.pet_id, ownerId: p.customer_id, name: p.pet_name, kind: p.species === 'Cat' ? 'cat' : 'dog',
             species: [p.species, p.breed].filter(Boolean).join(' · '), weight: p.weight_kg ? `${p.weight_kg} kg` : '',
-            ewmaCycleDays: Number(care.average_interval) || 0, daysSinceLast: elapsed,
+            ewmaCycleDays: Number(care.average_interval) || 0,
+            groomingCycleDays: Number(groomCare.average_interval) || 0,
+            spaCycleDays: Number(spaCare.average_interval) || 0,
+            daysSinceLast: elapsed,
             membershipName: p.membership_name, membershipPlan: p.membership_plan, membershipExpiry: p.membership_end_date,
             membershipBalance: p.has_active_membership ? Number(p.membership_balance || 0) : null,
             benefits: (p.benefits || []).map(b => ({label: b.benefit_type, total: Number(b.total_quantity) || 0, used: Number(b.used_quantity) || 0}))
@@ -1410,11 +1416,13 @@
         }
         const telemetry = (overview.recommendations || []).map(r => {
           const p = petIndex[r.pet];
-          const interval = p?.ewmaCycleDays || 0;
+          const svcLower = String(r.service_type || '').toLowerCase();
+          const isRenewal = r.recommendation_type === 'RENEWAL' || svcLower.includes('renewal');
+          const interval = isRenewal ? 0 : (svcLower.includes('spa') ? (p?.spaCycleDays || p?.ewmaCycleDays || 0) : (p?.groomingCycleDays || p?.ewmaCycleDays || 0));
           return {id:r.name, customerId:r.customer, customerName:customers.find(c => c.id === r.customer)?.name || r.customer,
             petName:p?.name || r.pet, service:r.service_type, type:r.recommendation_type,
             status:r.status, reason:r.reason || '', assignee:r.followup_assignee, dueDate:r.followup_due_date, ewmaDays:interval || '—', daysElapsed:p?.daysSinceLast ?? '—',
-            ratio:interval ? (p.daysSinceLast / interval) : 0};
+            ratio:interval && p ? (p.daysSinceLast / interval) : 0};
         });
         const services = (Array.isArray(catalog) ? catalog : []).map(s => ({id:s.name, name:s.service_name, price:Number(s.standard_price || 0), duration:`${s.estimated_duration_minutes || 0} phút`, cycle:`${s.default_cycle_days || 0} ngày`, icon:'heart'}));
         const appointments = (appointmentData.appointments || []).map(a => ({id:a.name, customerId:a.customer, customerName:customers.find(c => c.id === a.customer)?.name || a.customer, petName:petIndex[a.pet]?.name || a.pet, serviceName:a.service_type, date:a.appointment_date, time:a.appointment_time, staff:a.assigned_staff || 'Chưa phân công', status:a.status}));
@@ -1473,7 +1481,7 @@
       document.getElementById('toast-message').innerText = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
     }
 
     function switchTab(tabId) {
@@ -1733,9 +1741,9 @@
         const open = recommendations.filter(r => !['CONVERTED', 'DISMISSED'].includes(r.status));
         journeyActivityLimit = 10;
         journeyActivityRows = [
-          ...visits.map(v => ({type: 'visit', date: v.visit_date, label: v.service_type || 'Lượt dịch vụ', category: 'Dịch vụ', detail: v.pet || ''})),
-          ...recommendations.map(r => ({type: 'recommendation', date: r.creation || r.recommendation_date, label: r.service_type || 'Đề xuất chăm sóc', category: `Chăm sóc · ${r.status || ''}`, detail: `${r.pet || ''} ${r.reason || ''}`})),
-          ...communications.map(c => ({type: 'communication', date: c.creation, label: c.communication_medium || 'Liên hệ', category: 'Tương tác', detail: c.content || c.subject || ''}))
+          ...visits.map(v => ({type: 'visit', date: String(v.visit_date || '').slice(0, 16), label: v.service_type || 'Lượt dịch vụ', category: 'Dịch vụ', detail: v.pet || ''})),
+          ...recommendations.map(r => ({type: 'recommendation', date: String(r.creation || r.recommendation_date || '').slice(0, 16), label: r.service_type || 'Đề xuất chăm sóc', category: `Chăm sóc · ${r.status || ''}`, detail: `${r.pet || ''} ${r.reason || ''}`})),
+          ...communications.map(c => ({type: 'communication', date: String(c.creation || '').slice(0, 16), label: c.communication_medium || 'Liên hệ', category: 'Tương tác', detail: c.content || c.subject || ''}))
         ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
         const list = (rows, render, empty) => rows.length ? `<ul class="space-y-1">${rows.map(render).join('')}</ul>` : `<p>${empty}</p>`;
         target.innerHTML = `
@@ -1806,41 +1814,40 @@
 
       document.getElementById('customer-profile-strip').innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div class="md:col-span-5 flex items-center gap-4">
+          <div class="md:col-span-5 flex items-center gap-4 min-w-0">
             <div class="w-12 h-12 rounded-2xl bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center text-sm font-bold shrink-0">
               ${cust.name.split(' ').map(w => w[0]).slice(-2).join('')}
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2.5 flex-wrap">
                 <h2 class="text-lg font-bold text-[#1C1917]">${cust.name}</h2>
-                <span class="mono text-[11px] text-[#57534E] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-md">${cust.id}</span>
+                ${cust.id && cust.id !== cust.name ? `<span class="mono text-[11px] text-[#57534E] bg-[#FAF8F5] border border-[#EAE6DF] px-2 py-0.5 rounded-md">${cust.id}</span>` : ''}
               </div>
               <div class="text-xs text-[#57534E] mt-1 flex items-center gap-2 flex-wrap">
                 <span class="mono">${escapeJourney(cust.phone || 'Chưa có số điện thoại')}</span>
-                <span>·</span>
-                <span>${cust.email}</span>
+                ${cust.email ? `<span>·</span><span>${escapeJourney(cust.email)}</span>` : ''}
               </div>
               <div class="text-xs text-[#0F766E] font-semibold mt-0.5">${cust.tier}</div>
             </div>
           </div>
 
-          <div class="md:col-span-7 grid grid-cols-3 gap-4 border-t md:border-t-0 md:border-l hairline pt-4 md:pt-0 md:pl-6">
-            <div class="whitespace-nowrap">
+          <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t md:border-t-0 md:border-l hairline pt-4 md:pt-0 md:pl-6 min-w-0">
+            <div class="min-w-0">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Quyền lợi còn</div>
-              <div class="mono text-xl font-bold text-[#0F766E] mt-1">${frappeReadMode ? 'Xem theo bé' : `${totalRemaining} lượt`}</div>
+              <div class="mono text-lg xl:text-xl font-bold text-[#0F766E] mt-1">${frappeReadMode ? 'Xem theo bé' : `${totalRemaining} lượt`}</div>
               <div class="text-[11px] text-[#57534E]">Hạn thẻ ${cust.membershipExpiry}</div>
             </div>
-            <div class="whitespace-nowrap">
+            <div class="min-w-0">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Số dư ví</div>
-              <div class="flex items-center gap-2 mt-1">
-                <span class="mono text-xl font-bold text-[#1C1917]">${cust.wallet == null ? 'Xem theo thẻ' : fmtVND(cust.wallet)}</span>
-                <button type="button" onclick="openTopUpModal('${cust.id}')" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer">+ Nạp ví</button>
+              <div class="flex items-center flex-wrap gap-2 mt-1">
+                <span class="mono text-lg xl:text-xl font-bold text-[#1C1917]">${cust.wallet == null ? 'Xem theo thẻ' : fmtVND(cust.wallet)}</span>
+                <button type="button" onclick="openTopUpModal('${cust.id}')" class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-[#FDE68A] mono text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">+ Nạp ví</button>
               </div>
               <div class="text-[11px] text-[#57534E]">Khả dụng thanh toán</div>
             </div>
-            <div class="whitespace-nowrap">
+            <div class="min-w-0">
               <div class="text-[11px] text-[#57534E] uppercase mono tracking-wider">Lần ghé gần nhất</div>
-              <div class="mono text-xl font-bold text-[#1C1917] mt-1">${cust.lastVisit}</div>
+              <div class="mono text-lg xl:text-xl font-bold text-[#1C1917] mt-1">${cust.lastVisit}</div>
               <div class="text-[11px] text-[#57534E]">${pets.length} bé đang chăm sóc</div>
             </div>
           </div>
@@ -2009,7 +2016,7 @@
             <div class="mono text-[11px] text-[#57534E] mt-0.5">${a.date} ${a.time} · ${a.staff} · <strong class="text-[#0F766E]">${a.status}</strong></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${a.status === 'Scheduled' ? `
+            ${['Scheduled', 'Confirmed'].includes(a.status) ? `
               <button type="button" onclick="checkInAppointment('${a.id}')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Check-in POS</button>
               <button type="button" onclick="cancelAppointment('${a.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Hủy</button>
             ` : a.status === 'Checked-In' && frappeReadMode ? `<button type="button" onclick="completeAppointment('${a.id}')" class="btn-primary h-7 px-2.5 text-[11px] whitespace-nowrap">Hoàn tất dịch vụ</button>` : `<span class="mono text-[11px] text-[#57534E]">${a.status}</span>`}
@@ -2051,7 +2058,7 @@
         document.getElementById('pos-sum-orig').innerText = fmtVND(svc.price);
         document.getElementById('pos-sum-discount').innerText = 'Chưa tính';
         document.getElementById('pos-sum-final').innerText = 'Chưa tính';
-        document.getElementById('pos-membership-status').textContent = 'Tiếp nhận tạo phiếu đang thực hiện. Chọn phiếu bên dưới để hoàn tất và tính quyền lợi; chưa ghi nhận thanh toán.';
+        document.getElementById('pos-membership-status').textContent = 'Tiếp nhận tạo phiếu đang thực hiện. Chọn lịch hẹn ở danh sách bên cạnh để hoàn tất và tính quyền lợi; chưa ghi nhận thanh toán.';
         return;
       }
 
@@ -2109,9 +2116,9 @@
         button.disabled = true;
         try {
           const res = await apiCall('check_in_walk_in', {customer, pet, service: appState.selectedServiceId, request_key: pending.key});
-          await syncFromServer();
           sessionStorage.removeItem(storageKey);
           showToast(`Đã tiếp nhận ${res.appointment_id}. Chọn lịch bên dưới để hoàn tất dịch vụ.`);
+          await syncFromServer();
         } finally { button.disabled = false; }
         return;
       }
@@ -2191,13 +2198,13 @@
             </td>
             <td class="py-3.5 px-4"><div class="font-bold text-[#1C1917]">${item.petName}</div><div class="text-[11px] text-[#57534E]">${item.customerName}</div></td>
             <td class="py-3.5 px-4 font-medium text-[#1C1917]">${item.service}</td>
-            <td class="py-3.5 px-4 mono text-[#57534E]">${item.ewmaDays} ngày</td>
-            <td class="py-3.5 px-4 mono font-semibold ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.daysElapsed}d (${item.ratio.toFixed(2)}x)</td>
+            <td class="py-3.5 px-4 mono text-[#57534E] whitespace-nowrap">${item.ewmaDays === '—' ? '—' : `${item.ewmaDays} ngày`}</td>
+            <td class="py-3.5 px-4 mono font-semibold whitespace-nowrap ${item.ratio >= 1.3 ? 'text-[#DC2626]' : 'text-[#1C1917]'}">${item.ratio ? `${item.daysElapsed}d (${item.ratio.toFixed(2)}x)` : '—'}</td>
             <td class="py-3.5 px-4 text-[#57534E] max-w-xs">${escapeJourney(item.reason)}<div class="font-semibold mt-1">Trạng thái: ${escapeJourney(statusLabel)}</div>${item.assignee ? `<div>Phụ trách: ${escapeJourney(item.assignee)} · Hạn: ${escapeJourney(item.dueDate || '—')}</div>` : ''}</td>
-            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <td class="py-3.5 px-4 text-right">
               ${['CONVERTED', 'DISMISSED'].includes(item.status)
                 ? `<span class="mono text-[11px] text-[#0F766E] font-semibold">${escapeJourney(statusLabel)}</span>`
-                : `<div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                : `<div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                     <button type="button" onclick="sendReminderEmail('${item.customerId}', '${item.petName}', '${item.service}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Gửi Mail nhắc</button>
                     ${frappeReadMode && !item.assignee ? `<button type="button" onclick="assignCareFollowup('${item.id}')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Nhận theo dõi</button>` : ''}
                     ${item.status !== 'CONTACTED' ? `<button type="button" onclick="updateTelemetryStatus('${item.id}', 'CONTACTED')" class="btn-ghost h-7 px-2.5 text-[11px] whitespace-nowrap">Đã liên hệ</button>` : ''}
@@ -2543,7 +2550,7 @@
     }
 
     function openNewAppointmentModal() {
-      document.getElementById('apt-customer').innerHTML = appState.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('apt-customer').innerHTML = appState.customers.map(c => `<option value="${c.id}" ${c.id === appState.selectedCustomerId ? 'selected' : ''}>${c.name}</option>`).join('');
       document.getElementById('apt-service').innerHTML = appState.services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
       document.getElementById('apt-date').value = new Date().toISOString().slice(0, 10);
       onAptCustomerChange();
@@ -2554,7 +2561,7 @@
     const _origOpenModal = openModal;
     openModal = function(id) {
       if (id === 'modal-new-appointment') {
-        document.getElementById('apt-customer').innerHTML = appState.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        document.getElementById('apt-customer').innerHTML = appState.customers.map(c => `<option value="${c.id}" ${c.id === appState.selectedCustomerId ? 'selected' : ''}>${c.name}</option>`).join('');
         document.getElementById('apt-service').innerHTML = appState.services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
         document.getElementById('apt-date').value = new Date().toISOString().slice(0, 10);
         onAptCustomerChange();
@@ -2567,7 +2574,13 @@
       const serviceId = document.getElementById('apt-service').value;
       const service = appState.services.find(s => s.id === serviceId);
       if (!service || !document.getElementById('apt-pet').value) { showToast('Vui lòng chọn khách, thú cưng và dịch vụ.'); return; }
-      const serviceType = ['Grooming', 'Spa', 'Nail Care', 'Vaccination', 'General Health Check'].find(t => service.name.toLowerCase().includes(t.toLowerCase())) || 'Other';
+      const sLower = service.name.toLowerCase();
+      const serviceType = (sLower.includes('groom') || sLower.includes('cắt tỉa')) ? 'Grooming'
+        : (sLower.includes('nail') || sLower.includes('móng')) ? 'Nail Care'
+        : (sLower.includes('vaccin') || sLower.includes('tiêm')) ? 'Vaccination'
+        : (sLower.includes('spa') || sLower.includes('tắm')) ? 'Spa'
+        : (sLower.includes('health') || sLower.includes('khám') || sLower.includes('clinic')) ? 'General Health Check'
+        : 'Other';
       const args = {
         customer: document.getElementById('apt-customer').value,
         pet: document.getElementById('apt-pet').value,
@@ -2579,9 +2592,9 @@
       const res = await apiCall('create_appointment', args);
       if (res?.success) {
         closeModal('modal-new-appointment');
+        showToast(`Đã đặt lịch hẹn ${res.appointment_id}`);
         await syncFromServer();
         renderPosView();
-        showToast(`Đã đặt lịch hẹn ${res.appointment_id}`);
       }
     }
 

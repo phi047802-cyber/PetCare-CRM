@@ -10,9 +10,13 @@ import threading
 import unittest
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sync_playwright = None
 
 
+@unittest.skipIf(sync_playwright is None, "Playwright is not installed in this environment")
 class JourneyBrowserTest(unittest.TestCase):
     def test_customer_switch_and_interaction(self):
         root = Path(__file__).resolve().parents[1] / "www"
