@@ -270,9 +270,11 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             return
-        if clean_path in ("", "/", "/frontend", "/frontend.html", "/index", "/index.html"):
+        if clean_path.startswith("/assets/petcare_crm/"):
+            self.path = "/apps/petcare_crm/petcare_crm/public/" + clean_path[len("/assets/petcare_crm/"):]
+        elif clean_path in ("", "/", "/frontend", "/frontend.html", "/index", "/index.html", "/petcare"):
             self.path = "/preview.html"
-        elif clean_path in ("/app/petcare-crm", "/app", "/desk", "/desk_preview.html") or clean_path.startswith("/app/"):
+        elif clean_path in ("/app/petcare-crm", "/app", "/desk", "/workspace", "/desk_preview.html") or clean_path.startswith("/app/"):
             self.path = "/desk_preview.html"
         return super().do_HEAD()
 
@@ -309,9 +311,11 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(200, {"message": {"success": True, "outbox": copy.deepcopy(outbox)}})
             return
 
-        if clean_path in ("", "/", "/frontend", "/frontend.html", "/index", "/index.html"):
+        if clean_path.startswith("/assets/petcare_crm/"):
+            self.path = "/apps/petcare_crm/petcare_crm/public/" + clean_path[len("/assets/petcare_crm/"):]
+        elif clean_path in ("", "/", "/frontend", "/frontend.html", "/index", "/index.html", "/petcare"):
             self.path = "/preview.html"
-        elif clean_path in ("/app/petcare-crm", "/app", "/desk", "/desk_preview.html") or clean_path.startswith("/app/"):
+        elif clean_path in ("/app/petcare-crm", "/app", "/desk", "/workspace", "/desk_preview.html") or clean_path.startswith("/app/"):
             self.path = "/desk_preview.html"
         return super().do_GET()
 

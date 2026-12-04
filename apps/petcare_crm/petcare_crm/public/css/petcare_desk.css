@@ -1,54 +1,96 @@
-/* Scoped to the PetCare Workspace; other Frappe Desk pages retain their theme. */
+/* Scoped to the PetCare Workspace & Reports; other Frappe Desk pages retain their theme. */
 body[data-route="Workspaces/PetCare CRM"] {
-  --petcare-border: #dce7e7;
-  --petcare-ink: #17333b;
-  --petcare-muted: #60777b;
-  --petcare-teal: #0f766e;
+  --petcare-bg: #FAF8F5;
+  --petcare-border: #EAE6DF;
+  --petcare-ink: #1C1917;
+  --petcare-muted: #57534E;
+  --petcare-teal: #0D9488;
+  --petcare-teal-dark: #0F766E;
+  --petcare-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+@keyframes pcDeskFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .page-body {
-  background: #f5f8f8;
+  background: var(--petcare-bg);
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .layout-main-section {
   background: transparent;
   border: 0;
   box-shadow: none;
   padding: 0;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .codex-editor__redactor {
   padding-bottom: 32px !important;
 }
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .widget {
+  animation: pcDeskFadeUp 280ms var(--petcare-ease) both;
+}
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box,
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box {
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box {
   height: 100%;
-  background: #fff;
+  background: #FFFFFF;
   border: 1px solid var(--petcare-border);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(20, 62, 65, .04);
-  transition: border-color .15s ease, box-shadow .15s ease;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 180ms ease;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:hover,
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box:hover {
-  border-color: #9dcac4;
-  box-shadow: 0 5px 14px rgba(20, 62, 65, .08);
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box:hover,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box:hover,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box:hover {
+  border-color: #99D5CE;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(13, 148, 136, 0.12);
 }
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:active,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box:active {
+  transform: translateY(0) scale(0.99);
+}
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box {
-  min-height: 106px;
-  padding: 16px;
+  min-height: 82px;
+  padding: 12px 14px;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box .widget-head {
   align-items: flex-start;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box .widget-title {
   color: var(--petcare-muted);
   font-size: 12px;
   font-weight: 600;
   white-space: normal;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box .widget-control {
   min-height: 25px;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box .indicator-pill {
   background: transparent;
   color: var(--petcare-ink);
@@ -57,83 +99,176 @@ body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box 
   line-height: 1.3;
   padding: 0;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box .widget-control > .es-icon {
   display: none;
 }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Mở giao diện PetCare"] {
-  min-height: 56px;
-  padding: 13px 16px;
-  border-color: #b9ded7;
-  background: #effaf7;
+
+/* Top action shortcuts */
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is(
+  [aria-label="Mở giao diện PetCare"],
+  [aria-label="Workspace Quản Trị"],
+  [aria-label="Thêm khách hàng"],
+  [aria-label="Báo cáo KPI"]
+) {
+  min-height: 44px;
+  padding: 9px 14px;
+  background: #F0FDFA;
+  border-color: #B9DED7;
 }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Mở giao diện PetCare"] .widget-head {
-  align-items: center;
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is(
+  [aria-label="Mở giao diện PetCare"],
+  [aria-label="Workspace Quản Trị"],
+  [aria-label="Thêm khách hàng"],
+  [aria-label="Báo cáo KPI"]
+) .widget-head {
   flex-direction: row;
+  align-items: center;
 }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Mở giao diện PetCare"] .widget-title {
-  color: var(--petcare-teal);
-  font-size: 14px;
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is(
+  [aria-label="Mở giao diện PetCare"],
+  [aria-label="Workspace Quản Trị"],
+  [aria-label="Thêm khách hàng"],
+  [aria-label="Báo cáo KPI"]
+) .widget-title {
+  color: var(--petcare-teal-dark);
+  font-size: 13px;
 }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Mở giao diện PetCare"] .widget-control > .es-icon {
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is(
+  [aria-label="Mở giao diện PetCare"],
+  [aria-label="Workspace Quản Trị"],
+  [aria-label="Thêm khách hàng"],
+  [aria-label="Báo cáo KPI"]
+) .widget-control > .es-icon {
   display: inline-block;
 }
+
+/* Number Cards & Dashboard Charts */
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box {
+  padding: 16px 18px;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .widget-title {
+  color: var(--petcare-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .number {
+  color: var(--petcare-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box {
+  padding: 16px 18px;
+}
+
+/* Links cards */
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box {
   min-height: 205px;
   padding: 16px 18px;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .widget-head {
-  border-bottom: 1px solid #eaf0ef;
+  border-bottom: 1px solid #F0EDE6;
   padding-bottom: 11px;
   margin-bottom: 8px;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .widget-title {
   color: var(--petcare-ink);
   font-size: 14px;
   font-weight: 700;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .link-item {
-  border-radius: 7px;
-  color: #385158;
+  border-radius: 8px;
+  color: #44403C;
   padding: 7px 8px;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, color 160ms ease;
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .link-item:hover,
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .link-item:focus-visible {
-  background: #edf9f6;
-  color: var(--petcare-teal);
+  background: #F0FDFA;
+  color: var(--petcare-teal-dark);
+  transform: translateX(3px);
 }
+
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .ce-header {
   color: var(--petcare-ink);
 }
 
-/* Actions and indicators use the native Workspace shortcuts and live counts. */
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is([aria-label="Mở giao diện PetCare"], [aria-label="Thêm khách hàng"], [aria-label="Báo cáo KPI"]) {
-  min-height: 56px;
-  padding: 14px 16px;
-  background: #f0faf7;
-  border-color: #b9ded7;
+/* Sidebar smooth item hover */
+body[data-route^="Workspaces/PetCare CRM"] .standard-sidebar-item,
+body[data-route^="query-report/PetCare"] .standard-sidebar-item {
+  border-radius: 8px;
+  transition: background-color 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
 }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is([aria-label="Mở giao diện PetCare"], [aria-label="Thêm khách hàng"], [aria-label="Báo cáo KPI"]) .widget-head {
-  flex-direction: row;
-  align-items: center;
-}
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is([aria-label="Mở giao diện PetCare"], [aria-label="Thêm khách hàng"], [aria-label="Báo cáo KPI"]) .widget-title {
-  color: var(--petcare-teal);
-  font-size: 14px;
-}
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:is([aria-label="Mở giao diện PetCare"], [aria-label="Thêm khách hàng"], [aria-label="Báo cáo KPI"]) .widget-control > .es-icon {
-  display: inline-block;
-}
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Thẻ trạng thái Active"] .indicator-pill { color: #087a65; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Sắp đến hạn (mới)"] .indicator-pill { color: #b86a0b; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Nguy cơ rời bỏ (mới)"] .indicator-pill { color: #bc4b50; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Khách tiềm năng mới"] .indicator-pill { color: #3169af; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Phản hồi đang xử lý"] .indicator-pill { color: #8556a7; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Đơn hàng online"] .indicator-pill { color: #5367a9; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Hội viên & Quyền lợi"] .links-widget-box { border-top: 3px solid #56a991; }
-body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Chăm sóc & Nhắc lịch"] .links-widget-box { border-top: 3px solid #e1ad5d; }
 
-/* Keep PetCare KPI Overview date filters readable (prevent dd-mm-yyyy year clipping) */
+body[data-route^="Workspaces/PetCare CRM"] .standard-sidebar-item:hover,
+body[data-route^="query-report/PetCare"] .standard-sidebar-item:hover {
+  transform: translateX(2px);
+}
+
+/* Indicator colors */
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Thẻ trạng thái Active"] .indicator-pill { color: #0F766E; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Sắp đến hạn (mới)"] .indicator-pill { color: #B45309; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Nguy cơ rời bỏ (mới)"] .indicator-pill { color: #DC2626; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Khách tiềm năng mới"] .indicator-pill { color: #2563EB; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Phản hồi đang xử lý"] .indicator-pill { color: #7C3AED; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box[aria-label="Đơn hàng online"] .indicator-pill { color: #0D9488; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Hội viên & Quyền lợi"] .links-widget-box { border-top: 3px solid #0D9488; }
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces [card_name="Chăm sóc & Nhắc lịch"] .links-widget-box { border-top: 3px solid #D97706; }
+
+/* Query Reports: PetCare KPI Overview, Service Revenue Analysis, Retention & Risk Radar */
 body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Date"],
 body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Date"] input {
   min-width: 132px;
+}
+
+body[data-route^="query-report/PetCare"] .report-summary {
+  animation: pcDeskFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-route^="query-report/PetCare"] .report-summary .summary-item {
+  border-radius: 14px;
+  border: 1px solid #EAE6DF;
+  background: #FFFFFF;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+body[data-route^="query-report/PetCare"] .report-summary .summary-item:hover {
+  transform: translateY(-2px);
+  border-color: #99D5CE;
+  box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.12);
+}
+
+body[data-route^="query-report/PetCare"] .chart-wrapper {
+  border-radius: 14px;
+  border: 1px solid #EAE6DF;
+  background: #FFFFFF;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  animation: pcDeskFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .widget,
+  body[data-route^="query-report/PetCare"] .report-summary,
+  body[data-route^="query-report/PetCare"] .chart-wrapper {
+    animation: none !important;
+  }
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box,
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box,
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box,
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box,
+  body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .links-widget-box .link-item,
+  body[data-route^="query-report/PetCare"] .report-summary .summary-item {
+    transition: none !important;
+    transform: none !important;
+  }
 }

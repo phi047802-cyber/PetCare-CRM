@@ -1,0 +1,196 @@
+/* PetCare CRM 2.0 - Unified Motion & Micro-Interactions */
+:root {
+  --pc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --pc-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pcViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pcBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pcModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pcToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pc-view-enter {
+  animation: pcViewEnter 280ms var(--pc-ease-out) both;
+}
+
+.pc-modal-open {
+  animation: pcBackdropIn 180ms ease-out both;
+}
+
+.pc-modal-open > div {
+  animation: pcModalIn 240ms var(--pc-ease-spring) both;
+}
+
+.pc-toast-show {
+  animation: pcToastIn 240ms var(--pc-ease-spring) both;
+}
+
+/* Smooth Surface Cards & Interactive Elements */
+.surface-card {
+  transition:
+    transform 220ms var(--pc-ease-out),
+    border-color 200ms ease,
+    box-shadow 220ms ease !important;
+}
+
+.surface-card-interactive:hover,
+.shortcut-card:hover {
+  transform: translateY(-2px);
+  border-color: #99D5CE;
+  box-shadow: 0 10px 24px -8px rgba(13, 148, 136, 0.14);
+}
+
+/* Tactile Buttons */
+.btn-primary,
+.btn-ghost {
+  line-height: 1.2;
+  transition:
+    transform 140ms var(--pc-ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease !important;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+}
+
+.btn-primary:active,
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+/* Animated Underline on Nav Tabs */
+.nav-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  background: #0D9488;
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms var(--pc-ease-out);
+}
+
+.nav-tab.active::after {
+  transform: scaleX(1);
+}
+
+/* Sidebar smooth slide hover */
+.sidebar-link {
+  transition:
+    transform 180ms var(--pc-ease-out),
+    background-color 160ms ease,
+    color 160ms ease !important;
+}
+
+.sidebar-link:hover {
+  transform: translateX(3px);
+}
+
+/* Smooth Progress Bars & SVG Care Rings */
+.track-fill {
+  transition: width 500ms var(--pc-ease-out) !important;
+}
+
+svg circle[stroke-dashoffset] {
+  transition: stroke-dashoffset 600ms var(--pc-ease-out);
+}
+
+/* SVG Chart Bar & Donut Hover */
+.pc-chart-bar {
+  transition: opacity 180ms ease, filter 180ms ease;
+  cursor: pointer;
+}
+
+.pc-chart-bar:hover {
+  opacity: 0.85;
+  filter: brightness(1.06);
+}
+
+.pc-donut-arc {
+  transition: stroke-width 180ms var(--pc-ease-out), opacity 180ms ease;
+  cursor: pointer;
+}
+
+.pc-donut-arc:hover {
+  stroke-width: 14;
+  opacity: 0.9;
+}
+
+/* Table row hover smoothness */
+tbody tr {
+  transition: background-color 140ms ease;
+}
+
+/* Skeleton loading shimmer */
+@keyframes pcShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.pc-skeleton {
+  background: linear-gradient(90deg, #F4F1EA 25%, #FAF8F5 50%, #F4F1EA 75%);
+  background-size: 200% 100%;
+  animation: pcShimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-view-enter,
+  .pc-modal-open,
+  .pc-modal-open > div,
+  .pc-toast-show,
+  .pc-skeleton {
+    animation: none !important;
+  }
+  .surface-card,
+  .shortcut-card,
+  .btn-primary,
+  .btn-ghost,
+  .nav-tab::after,
+  .sidebar-link,
+  .track-fill,
+  svg circle[stroke-dashoffset],
+  .pc-chart-bar,
+  .pc-donut-arc {
+    transition: none !important;
+    transform: none !important;
+  }
+}

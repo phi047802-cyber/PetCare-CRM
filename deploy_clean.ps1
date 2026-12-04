@@ -107,6 +107,9 @@ foreach ($c in $activeContainers) {
     if (Test-Path "apps\petcare_crm\petcare_crm\www\workspace.html") {
         docker cp "apps\petcare_crm\petcare_crm\www\workspace.html" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/www/workspace.html"
     }
+    if (Test-Path "apps\petcare_crm\petcare_crm\www\workspace.py") {
+        docker cp "apps\petcare_crm\petcare_crm\www\workspace.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/www/workspace.py"
+    }
     docker cp "apps\petcare_crm\petcare_crm\api.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/api.py"
     docker cp "apps\petcare_crm\petcare_crm\hooks.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/hooks.py"
     docker cp "apps\petcare_crm\petcare_crm\modules.txt" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/modules.txt"

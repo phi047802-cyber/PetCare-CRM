@@ -1269,6 +1269,9 @@ def get_portal_overview():
 
     memberships_by_customer = {}
 
+    pet_name_map = {p["name"]: (p.get("pet_name") or p["name"]) for p in pets_raw}
+    memberships_list = []
+
     for m in active_memberships_raw:
 
         m["benefits"] = benefits_by_ms.get(m["name"], [])
@@ -1278,6 +1281,38 @@ def get_portal_overview():
         start_d = _parse_date(m.get("start_date"))
 
         is_valid = (not start_d or today >= start_d) and (not end_d or today <= end_d)
+
+        owner_id = m.get("customer") or ""
+        owner_c = contact_map.get(owner_id) or {}
+        owner_display = (
+            " ".join(filter(None, [owner_c.get("first_name"), owner_c.get("last_name")]))
+            or owner_c.get("name")
+            or owner_id
+        )
+        pet_id = m.get("pet")
+        memberships_list.append({
+            "name": m["name"],
+            "customer": owner_id,
+            "customer_name": owner_display,
+            "pet": pet_id,
+            "pet_name": pet_name_map.get(pet_id, pet_id) if pet_id else None,
+            "membership_plan": m.get("membership_plan"),
+            "start_date": str(m.get("start_date") or ""),
+            "end_date": str(m.get("end_date") or ""),
+            "status": m.get("status"),
+            "balance": float(m.get("balance") or 0),
+            "benefits": [
+                {
+                    "benefit_type": b.get("benefit_type"),
+                    "total_quantity": int(b.get("total_quantity") or 0),
+                    "used_quantity": int(b.get("used_quantity") or 0),
+                    "remaining_quantity": int(b.get("remaining_quantity") or 0),
+                    "discount_type": b.get("discount_type"),
+                    "discount_value": float(b.get("discount_value") or 0),
+                }
+                for b in m["benefits"]
+            ],
+        })
 
         if is_valid:
 
@@ -1521,10 +1556,12 @@ def get_portal_overview():
             "total_memberships": total_memberships,
             "total_visits": len(all_visits_raw),
             "total_recs": len(recent_recs),
+            "total_all_recs": total_recs,
             "converted_recs": frappe.db.count("Care Recommendation", {"status": "CONVERTED"}),
         },
         "pets": pets_summary_clean,
         "contacts": contacts,
+        "memberships": memberships_list,
         "service_visits": all_visits_raw,
         "recommendations": recent_recs,
     }

@@ -26,16 +26,19 @@ def has_app_permission():
         return False
 
 
-def _ensure_petcare_desktop_icon():
-    """Create or update the Frappe 16 Desktop Icon so PetCare CRM appears on /desk."""
-    is_real_frappe = (
+def _is_real_frappe() -> bool:
+    return bool(
         isinstance(getattr(frappe, "__version__", None), str)
         and "Mock" not in type(frappe).__name__
         and hasattr(frappe, "db")
         and frappe.db
         and "Mock" not in type(frappe.db).__name__
     )
-    if not is_real_frappe or not frappe.db.exists("DocType", "Desktop Icon"):
+
+
+def _ensure_petcare_desktop_icon():
+    """Create or update the Frappe 16 Desktop Icon so PetCare CRM appears on /desk."""
+    if not _is_real_frappe() or not frappe.db.exists("DocType", "Desktop Icon"):
         return
 
     target_props = {
@@ -76,6 +79,200 @@ def _ensure_petcare_desktop_icon():
         pass
 
 
+def _upsert_doc_by_name(doctype: str, name: str, props: dict):
+    if frappe.db.exists(doctype, name):
+        doc = frappe.get_doc(doctype, name)
+        changed = False
+        for key, value in props.items():
+            if getattr(doc, key, None) != value:
+                setattr(doc, key, value)
+                changed = True
+        if changed:
+            doc.save(ignore_permissions=True)
+        return doc
+
+    doc = frappe.new_doc(doctype)
+    doc.name = name
+    for key, value in props.items():
+        setattr(doc, key, value)
+    doc.insert(ignore_permissions=True)
+    return doc
+
+
+def _ensure_petcare_dashboard_assets():
+    """Create or update standard PetCare Number Cards and Dashboard Charts."""
+    if not _is_real_frappe():
+        return
+
+    if frappe.db.exists("DocType", "Number Card"):
+        for dup_name in (
+            "Thẻ Hội Viên Active-1",
+            "Tổng Lượt Dịch Vụ-1",
+            "Cảnh Báo Chăm Sóc Mở-1",
+            "Cơ Hội Đang Theo Dõi-1",
+        ):
+            if frappe.db.exists("Number Card", dup_name):
+                frappe.delete_doc("Number Card", dup_name, ignore_permissions=True, force=True)
+
+        number_cards = [
+            (
+                "Thẻ Hội Viên Active",
+                {
+                    "label": "Thẻ Hội Viên Active",
+                    "module": "PetCare CRM",
+                    "type": "Document Type",
+                    "document_type": "Customer Membership",
+                    "function": "Count",
+                    "filters_json": '[["Customer Membership","status","=","Active",false]]',
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "show_percentage_stats": 1,
+                    "stats_time_interval": "Monthly",
+                    "color": "#0D9488",
+                },
+            ),
+            (
+                "Tổng Lượt Dịch Vụ",
+                {
+                    "label": "Tổng Lượt Dịch Vụ",
+                    "module": "PetCare CRM",
+                    "type": "Document Type",
+                    "document_type": "Service Visit",
+                    "function": "Count",
+                    "filters_json": '[["Service Visit","status","=","Completed",false]]',
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "show_percentage_stats": 1,
+                    "stats_time_interval": "Monthly",
+                    "color": "#0F766E",
+                },
+            ),
+            (
+                "Cảnh Báo Chăm Sóc Mở",
+                {
+                    "label": "Cảnh Báo Chăm Sóc Mở",
+                    "module": "PetCare CRM",
+                    "type": "Document Type",
+                    "document_type": "Care Recommendation",
+                    "function": "Count",
+                    "filters_json": '[["Care Recommendation","status","in",["NEW","ASSIGNED","CONTACTED"],false]]',
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "show_percentage_stats": 0,
+                    "color": "#D97706",
+                },
+            ),
+            (
+                "Cơ Hội Đang Theo Dõi",
+                {
+                    "label": "Cơ Hội Đang Theo Dõi",
+                    "module": "PetCare CRM",
+                    "type": "Document Type",
+                    "document_type": "PetCare Opportunity",
+                    "function": "Count",
+                    "filters_json": '[["PetCare Opportunity","stage","not in",["Closed Won","Closed Lost"],false]]',
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "show_percentage_stats": 0,
+                    "color": "#2563EB",
+                },
+            ),
+        ]
+        for card_name, props in number_cards:
+            _upsert_doc_by_name("Number Card", card_name, props)
+
+    if frappe.db.exists("DocType", "Dashboard Chart"):
+        charts = [
+            (
+                "PetCare Service Visits Trend",
+                {
+                    "chart_name": "PetCare Service Visits Trend",
+                    "module": "PetCare CRM",
+                    "chart_type": "Count",
+                    "document_type": "Service Visit",
+                    "based_on": "visit_date",
+                    "timespan": "Last Quarter",
+                    "time_interval": "Weekly",
+                    "timeseries": 1,
+                    "type": "Bar",
+                    "filters_json": '[["Service Visit","status","=","Completed",false]]',
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "color": "#0D9488",
+                },
+            ),
+            (
+                "PetCare Opportunity Pipeline",
+                {
+                    "chart_name": "PetCare Opportunity Pipeline",
+                    "module": "PetCare CRM",
+                    "chart_type": "Group By",
+                    "document_type": "PetCare Opportunity",
+                    "group_by_type": "Count",
+                    "group_by_based_on": "stage",
+                    "timeseries": 0,
+                    "type": "Donut",
+                    "filters_json": "[]",
+                    "is_standard": 0,
+                    "is_public": 1,
+                    "color": "#0D9488",
+                },
+            ),
+        ]
+        for chart_name, props in charts:
+            _upsert_doc_by_name("Dashboard Chart", chart_name, props)
+
+
+def _ensure_petcare_workspace_sidebar():
+    """Create or update the Frappe 16 Workspace Sidebar for PetCare CRM."""
+    if not _is_real_frappe() or not frappe.db.exists("DocType", "Workspace Sidebar"):
+        return
+
+    sidebar_items = [
+        {"label": "Tổng Quan PetCare", "type": "Link", "link_type": "Workspace", "link_to": "PetCare CRM", "icon": "home"},
+        {"label": "Cổng Lễ Tân & POS", "type": "Link", "link_type": "URL", "url": "/", "icon": "store"},
+        {"label": "Workspace Quản Trị", "type": "Link", "link_type": "URL", "url": "/workspace", "icon": "layout-dashboard"},
+        {"label": "CRM & Bán Hàng", "type": "Section Break", "collapsible": 1},
+        {"label": "Khách Hàng (Contact)", "type": "Link", "link_type": "DocType", "link_to": "Contact", "icon": "users"},
+        {"label": "Khách Tiềm Năng (Lead)", "type": "Link", "link_type": "DocType", "link_to": "PetCare Lead", "icon": "user-plus"},
+        {"label": "Cơ Hội Bán Hàng", "type": "Link", "link_type": "DocType", "link_to": "PetCare Opportunity", "icon": "trending-up"},
+        {"label": "Thú Cưng & Vận Hành", "type": "Section Break", "collapsible": 1},
+        {"label": "Hồ Sơ Thú Cưng", "type": "Link", "link_type": "DocType", "link_to": "Pet", "icon": "heart"},
+        {"label": "Lịch Hẹn Dịch Vụ", "type": "Link", "link_type": "DocType", "link_to": "PetCare Appointment", "icon": "calendar"},
+        {"label": "Phiếu Dịch Vụ", "type": "Link", "link_type": "DocType", "link_to": "Service Visit", "icon": "clipboard-check"},
+        {"label": "Danh Mục Dịch Vụ", "type": "Link", "link_type": "DocType", "link_to": "PetCare Service", "icon": "tag"},
+        {"label": "Hội Viên & Quyền Lợi", "type": "Section Break", "collapsible": 1},
+        {"label": "Thẻ Hội Viên", "type": "Link", "link_type": "DocType", "link_to": "Customer Membership", "icon": "award"},
+        {"label": "Gói Hội Viên", "type": "Link", "link_type": "DocType", "link_to": "Membership Plan", "icon": "layers"},
+        {"label": "Giao Dịch Ví", "type": "Link", "link_type": "DocType", "link_to": "Membership Transaction", "icon": "credit-card"},
+        {"label": "Lịch Sử Khấu Trừ", "type": "Link", "link_type": "DocType", "link_to": "Benefit Redemption Ledger", "icon": "list"},
+        {"label": "Chăm Sóc & Tích Hợp", "type": "Section Break", "collapsible": 1},
+        {"label": "Đề Xuất Chăm Sóc", "type": "Link", "link_type": "DocType", "link_to": "Care Recommendation", "icon": "bell"},
+        {"label": "Phản Hồi & Khiếu Nại", "type": "Link", "link_type": "DocType", "link_to": "PetCare Case", "icon": "message-square"},
+        {"label": "Đơn Hàng WooCommerce", "type": "Link", "link_type": "DocType", "link_to": "WooCommerce Order Sync", "icon": "shopping-bag"},
+        {"label": "Báo Cáo & Phân Tích", "type": "Section Break", "collapsible": 1},
+        {"label": "PetCare KPI Overview", "type": "Link", "link_type": "Report", "link_to": "PetCare KPI Overview", "icon": "bar-chart-2"},
+        {"label": "Phân Tích Doanh Thu DV", "type": "Link", "link_type": "Report", "link_to": "PetCare Service Revenue Analysis", "icon": "pie-chart"},
+        {"label": "Radar Giữ Chân & Rủi Ro", "type": "Link", "link_type": "Report", "link_to": "PetCare Retention & Risk Radar", "icon": "activity"},
+    ]
+
+    if frappe.db.exists("Workspace Sidebar", "PetCare CRM"):
+        doc = frappe.get_doc("Workspace Sidebar", "PetCare CRM")
+    else:
+        doc = frappe.new_doc("Workspace Sidebar")
+        doc.title = "PetCare CRM"
+
+    doc.module = "PetCare CRM"
+    doc.app = "petcare_crm"
+    doc.header_icon = "heart"
+    doc.standard = 0
+    doc.set("items", sidebar_items)
+    if doc.is_new():
+        doc.insert(ignore_permissions=True)
+    else:
+        doc.save(ignore_permissions=True)
+
+
 def setup_petcare_crm():
     """
     Tự động khởi tạo Roles và phân quyền mặc định khi cài đặt hoặc migrate app (Finding-08 Fix).
@@ -102,8 +299,10 @@ def setup_petcare_crm():
                 )
                 raise
 
-    # 2. Đồng bộ Desktop Icon trên Frappe 16 /desk
+    # 2. Đồng bộ Desktop Icon, Dashboard Assets & Workspace Sidebar trên Frappe 16 /desk
     _ensure_petcare_desktop_icon()
+    _ensure_petcare_dashboard_assets()
+    _ensure_petcare_workspace_sidebar()
 
     if hasattr(frappe.db, "commit"):
         try:

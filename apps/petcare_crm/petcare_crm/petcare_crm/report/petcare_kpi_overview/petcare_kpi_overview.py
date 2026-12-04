@@ -109,5 +109,32 @@ def execute(filters=None):
         {"value": care_m["at_risk_total"], "indicator": "red", "label": _("Đề xuất At-Risk"), "datatype": "Int"},
     ]
 
+    chart = {
+        "data": {
+            "labels": [
+                _("Doanh số niêm yết"),
+                _("Thực thu sau giảm"),
+                _("Ưu đãi đã áp dụng"),
+                _("Tổng số dư ví"),
+                _("Pipeline trọng số"),
+            ],
+            "datasets": [
+                {
+                    "name": _("Giá trị (VND)"),
+                    "values": [
+                        float(srv_m.get("gross_revenue") or 0),
+                        float(srv_m.get("net_revenue") or 0),
+                        float(srv_m.get("total_discounts_granted") or 0),
+                        float(mem_m.get("total_member_balance") or 0),
+                        float(pipe_m.get("total_weighted_amount") or 0),
+                    ],
+                }
+            ],
+        },
+        "type": "bar",
+        "height": 280,
+        "colors": ["#0D9488"],
+    }
+
     message = _("Khoảng ngày áp dụng cho Lead và lượt dịch vụ; pipeline, hội viên và đề xuất là số liệu hiện tại/tích lũy.")
-    return columns, data, message, None, report_summary
+    return columns, data, message, chart, report_summary
