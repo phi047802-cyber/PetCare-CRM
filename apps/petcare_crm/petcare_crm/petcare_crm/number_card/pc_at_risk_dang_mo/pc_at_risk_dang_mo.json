@@ -1,0 +1,22 @@
+{
+ "doctype": "Number Card",
+ "creation": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "PetCare CRM",
+ "type": "Document Type",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "dynamic_filters_json": "[]",
+ "name": "PC At-Risk đang mở",
+ "label": "Khách nguy cơ rời bỏ (đang mở)",
+ "document_type": "Care Recommendation",
+ "function": "Count",
+ "filters_json": "[[\"Care Recommendation\", \"recommendation_type\", \"=\", \"AT_RISK\", false], [\"Care Recommendation\", \"status\", \"in\", [\"NEW\", \"ASSIGNED\", \"CONTACTED\"], false]]",
+ "color": "#ef4444"
+}

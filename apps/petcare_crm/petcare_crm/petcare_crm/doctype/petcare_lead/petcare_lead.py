@@ -44,3 +44,17 @@ class PetCareLead(Document):
             self.lead_owner = frappe.session.user if frappe.session.user else "Administrator"
         if not self.priority:
             self.priority = "Medium"
+        _fill_sales_team(self, self.lead_owner)
+
+
+def _fill_sales_team(doc, user):
+    """Tự gán Sales Team theo người phụ trách nếu chưa chọn (dùng chung cho Lead và Cơ hội)."""
+    if getattr(doc, "sales_team", None) or not user:
+        return
+    try:
+        from petcare_crm.petcare_crm.doctype.petcare_sales_team.petcare_sales_team import get_team_for_user
+        team = get_team_for_user(user)
+    except Exception:
+        team = None
+    if team:
+        doc.sales_team = team

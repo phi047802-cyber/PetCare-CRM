@@ -237,6 +237,7 @@ class LeadConversionCoordinator:
                     "probability": 20.0,
                     "sales_person": lead.lead_owner or frappe.session.user,
                     "source_lead": lead_id,
+                    "sales_team": getattr(lead, "sales_team", None),
                 })
                 opp_doc.insert(ignore_permissions=True)
                 opp_name = opp_doc.name

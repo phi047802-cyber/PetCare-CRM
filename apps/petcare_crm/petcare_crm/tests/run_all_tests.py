@@ -113,6 +113,12 @@ TEST_SUITES = [
         "name": "Suite 16: Live Preview Web Server & Utilities Engine",
         "layer": "Live Network Transport & Domain Services",
         "description": "Thực thi socket mạng thật trên DualStack/Threading HTTP Server (GET/HEAD, 200 OK), VietQR, Deals sync, Omnichannel và Mailtrap SMTP."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_b7_b8_acceptance_mock.py",
+        "name": "Suite 17: Nghiệm thu B7/B8 — hồi quy lỗi & tạo phẩm báo cáo",
+        "layer": "Regression & Reporting Artifacts",
+        "description": "Trạng thái Service Visit khi nộp/hủy, KPI loại phiếu hủy, pipeline mở/win rate, lọc Sales Team, truy vấn không giới hạn 20 dòng, mẫu in và dashboard."
     }
 ]
 

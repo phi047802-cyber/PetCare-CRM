@@ -16,6 +16,13 @@ frappe.query_reports["PetCare KPI Overview"] = {
             fieldtype: "Date",
             default: frappe.datetime.get_today(),
             reqd: 0
+        },
+        {
+            fieldname: "sales_team",
+            label: __("Sales Team"),
+            fieldtype: "Link",
+            options: "PetCare Sales Team",
+            reqd: 0
         }
     ]
 };

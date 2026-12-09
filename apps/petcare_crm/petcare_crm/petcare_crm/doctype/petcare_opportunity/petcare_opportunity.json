@@ -13,6 +13,7 @@
   "pet",
   "stage",
   "sales_person",
+  "sales_team",
   "expected_closing",
   "column_break_1",
   "expected_amount",
@@ -63,6 +64,15 @@
    "in_list_view": 1,
    "label": "Sales Person",
    "options": "User"
+  },
+  {
+   "fieldname": "sales_team",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "in_list_view": 0,
+   "label": "Sales Team",
+   "options": "PetCare Sales Team",
+   "search_index": 1
   },
   {
    "fieldname": "expected_closing",
@@ -125,7 +135,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-26 13:42:00.000000",
+ "modified": "2026-12-09 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "PetCare CRM",
  "name": "PetCare Opportunity",

@@ -54,6 +54,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "create", "write", "delete", "report", "export"},
         "PetCare Appointment": {"read", "create", "write", "delete", "report", "export"},
         "WooCommerce Order Sync": {"read", "create", "write", "delete", "report", "export"},
+        "PetCare Sales Team": {"read", "create", "write", "delete", "report", "export"},
         "ToDo": {"read", "create", "write", "delete", "report", "export"},
     },
     ROLE_CRM_MANAGER: {
@@ -70,6 +71,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "create", "write", "delete", "report", "export"},
         "PetCare Appointment": {"read", "create", "write", "report", "export"},
         "WooCommerce Order Sync": {"read", "report", "export"},
+        "PetCare Sales Team": {"read", "create", "write", "delete", "report", "export"},
         "ToDo": {"read", "create", "write", "delete", "report", "export"},
     },
     ROLE_FRONT_DESK: {
@@ -101,6 +103,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "write", "report"},
         "PetCare Appointment": {"read", "create", "write", "report"},
         "WooCommerce Order Sync": {"read", "report"},
+        "PetCare Sales Team": {"read", "report", "export"},
         "ToDo": {"read", "create", "write"},
     },
     ROLE_TECHNICIAN: {
@@ -132,6 +135,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "report", "export"},
         "PetCare Appointment": {"read", "report", "export"},
         "WooCommerce Order Sync": {"read", "report", "export"},
+        "PetCare Sales Team": {"read", "report", "export"},
         "ToDo": {"read", "report"},
     },
     # Portal users must go through the ownership-aware owner_portal_* APIs.

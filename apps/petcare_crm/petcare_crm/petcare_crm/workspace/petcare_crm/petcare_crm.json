@@ -95,7 +95,7 @@
   {
    "type": "Card Break",
    "label": "Khách hàng & Cơ hội",
-   "link_count": 3,
+   "link_count": 4,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -118,6 +118,17 @@
    "label": "Cơ hội bán hàng",
    "link_count": 0,
    "link_to": "PetCare Opportunity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Team",
+   "link_count": 0,
+   "link_to": "PetCare Sales Team",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -199,7 +210,7 @@
   {
    "type": "Card Break",
    "label": "Phân tích & Báo cáo",
-   "link_count": 1,
+   "link_count": 2,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -212,6 +223,17 @@
    "link_count": 0,
    "link_to": "PetCare KPI Overview",
    "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dashboard PetCare CRM",
+   "link_count": 0,
+   "link_to": "PetCare CRM",
+   "link_type": "Dashboard",
    "onboard": 0,
    "type": "Link"
   },
@@ -336,5 +358,6 @@
    "stats_filter": "[[\"WooCommerce Order Sync\",\"name\",\"is\",\"set\"]]"
   }
  ],
- "title": "PetCare CRM"
+ "title": "PetCare CRM",
+ "modified": "2026-12-09 10:00:00.000000"
 }

@@ -110,6 +110,11 @@ foreach ($c in $activeContainers) {
     docker cp "apps\petcare_crm\petcare_crm\tests\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/"
     docker cp "apps\petcare_crm\petcare_crm\petcare_crm\doctype\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/doctype/"
     docker cp "apps\petcare_crm\petcare_crm\patches\v1_0\seed_demo_data.py" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/v1_0/seed_demo_data.py"
+    # Bo sung nghiem thu B7/B8 (09/12/2026): chep ca module (report, print_format, dashboard, number_card, workspace) va patch du lieu
+    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/"
+    docker cp "apps\petcare_crm\petcare_crm\patches\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/"
+    docker cp "apps\petcare_crm\petcare_crm\patches.txt" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches.txt"
+    docker cp "apps\petcare_crm\petcare_crm\public\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public/"
 }
 
 $petcareSiteConfigs = @(

@@ -48,13 +48,25 @@ class ServiceVisit(Document):
         if not getattr(self, "branch", None):
             self.branch = "CN-TRUNGTAM"
 
-    def on_submit(self):
-        """Khi nộp phiếu dịch vụ (docstatus=1): cập nhật trạng thái thành Completed."""
+    def before_submit(self):
+        """Đặt trạng thái Completed TRƯỚC khi Frappe ghi DB.
+
+        Bản cũ gán self.status trong on_submit; hook đó chạy SAU khi đã ghi DB nên giá trị
+        không được lưu: phiếu đã nộp vẫn ở 'Draft' và bị loại khỏi KPI và bộ quét chăm sóc.
+        """
         if self.status != "Cancelled":
             self.status = "Completed"
 
+    def on_submit(self):
+        """Giữ tương thích với code gọi trực tiếp on_submit (kiểm thử giả lập)."""
+        self.before_submit()
+
+    def before_cancel(self):
+        """Đặt trạng thái Cancelled trước khi ghi DB, để phiếu hủy không còn bị tính doanh thu."""
+        self.status = "Cancelled"
+
     def on_cancel(self):
-        """Khi phiếu dịch vụ bị hủy (docstatus=2): cập nhật trạng thái và tự động hoàn trả quyền lợi hội viên."""
+        """Khi phiếu dịch vụ bị hủy (docstatus=2): tự động hoàn trả quyền lợi hội viên."""
         self.status = "Cancelled"
         self.revert_benefit_redemptions(reason=f"Phiếu dịch vụ {self.name} bị hủy bỏ (on_cancel)")
 
@@ -71,7 +83,8 @@ class ServiceVisit(Document):
         ledgers = frappe.get_all(
             "Benefit Redemption Ledger",
             filters={"service_visit": self.name, "status": "Applied"},
-            fields=["name"]
+            fields=["name"],
+            limit_page_length=0,
         )
         for row in ledgers:
             ledger_doc = frappe.get_doc("Benefit Redemption Ledger", row.name)

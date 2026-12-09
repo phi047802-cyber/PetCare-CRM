@@ -35,6 +35,34 @@ frappe.ui.form.on("Service Visit", {
                 });
             }, __("Hành Động"));
         }
+
+        // Hủy phiếu ghi nhận nhầm và hoàn lượt quyền lợi đã cấn trừ (chỉ quản lý)
+        const is_manager = frappe.user.has_role("PetCare Manager") || frappe.user.has_role("System Manager");
+        if (!frm.is_new() && frm.doc.docstatus !== 2 && frm.doc.status === "Completed" && is_manager) {
+            frm.add_custom_button(__("Hủy phiếu & hoàn quyền lợi"), function() {
+                frappe.prompt(
+                    [{ fieldname: "reason", fieldtype: "Small Text", label: __("Lý do hủy"), reqd: 1 }],
+                    function(values) {
+                        frappe.call({
+                            method: "petcare_crm.api.void_service_visit",
+                            args: { visit_name: frm.doc.name, reason: values.reason },
+                            freeze: true,
+                            callback(r) {
+                                if (r.message && r.message.success) {
+                                    frappe.show_alert({
+                                        message: __("Đã hủy phiếu, hoàn {0} lượt quyền lợi", [r.message.reverted_ledgers.length]),
+                                        indicator: "green"
+                                    });
+                                    frm.reload_doc();
+                                }
+                            }
+                        });
+                    },
+                    __("Hủy phiếu dịch vụ {0}", [frm.doc.name]),
+                    __("Xác nhận hủy")
+                );
+            }, __("Hành Động"));
+        }
     },
 
     customer(frm) {
