@@ -43,6 +43,10 @@ class LeadManagementService:
                 f"Số điện thoại '{phone}' không hợp lệ. Vui lòng nhập số điện thoại Việt Nam hợp lệ (ví dụ: 0912345678)."
             )
 
+        # Plugin WordPress cũ gửi "WordPress Form", không nằm trong danh sách nguồn: quy về đúng tên đề yêu cầu
+        if (lead_source or "").strip().lower() in {"wordpress form", "wordpress", "website wordpress"}:
+            lead_source = "Website WordPress"
+
         lead = frappe.get_doc({
             "doctype": "PetCare Lead",
             "lead_name": lead_name.strip(),
