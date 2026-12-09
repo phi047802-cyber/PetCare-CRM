@@ -283,7 +283,7 @@ class TestSecurityAndReportingMock(unittest.TestCase):
         self.assertEqual(call["limit_page_length"], 0)
         AnalyticsService.get_service_visit_metrics("2026-11-01", "2026-11-30")
         call = mock_frappe.db.get_list.call_args.kwargs
-        self.assertEqual(call["filters"], {"status": "Completed", "visit_date": ["between", ["2026-11-01", "2026-11-30"]]})
+        self.assertEqual(call["filters"], {"status": "Completed", "docstatus": ["!=", 2], "visit_date": ["between", ["2026-11-01", "2026-11-30"]]})
         visits = [
             {"status": "Completed", "original_price": 100, "discount_amount": 0, "final_price": 0},
             {"status": "Draft", "original_price": 200, "final_price": 200},

@@ -1,0 +1,22 @@
+{
+ "doctype": "Number Card",
+ "creation": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "PetCare CRM",
+ "type": "Document Type",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "dynamic_filters_json": "[]",
+ "name": "PC Lead mới",
+ "label": "Lead mới",
+ "document_type": "PetCare Lead",
+ "function": "Count",
+ "filters_json": "[[\"PetCare Lead\", \"status\", \"=\", \"New\", false]]",
+ "color": "#3b82f6"
+}

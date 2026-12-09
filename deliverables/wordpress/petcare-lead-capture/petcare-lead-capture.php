@@ -261,7 +261,7 @@ class PetCare_Lead_Capture {
         $crm_url    = defined('PETCARE_CRM_URL') ? PETCARE_CRM_URL : get_option('petcare_crm_url', 'http://127.0.0.1:8000');
         $api_key    = defined('PETCARE_API_KEY') ? PETCARE_API_KEY : get_option('petcare_api_key', '');
         $api_secret = defined('PETCARE_API_SECRET') ? PETCARE_API_SECRET : get_option('petcare_api_secret', '');
-        $source     = get_option('petcare_lead_source', 'WordPress Form');
+        $source     = get_option('petcare_lead_source', 'Website WordPress');
 
         $crm_url = rtrim($crm_url, '/');
 
@@ -421,9 +421,9 @@ class PetCare_Lead_Capture {
                         <th scope="row"><label for="petcare_lead_source">Nguồn Khách Hàng (Lead Source)</label></th>
                         <td>
                             <input name="petcare_lead_source" type="text" id="petcare_lead_source" 
-                                   value="<?php echo esc_attr(get_option('petcare_lead_source', 'WordPress Form')); ?>" 
+                                   value="<?php echo esc_attr(get_option('petcare_lead_source', 'Website WordPress')); ?>" 
                                    class="regular-text">
-                            <p class="description">Mặc định: <code>WordPress Form</code> hoặc <code>Website Landing Page</code>.</p>
+                            <p class="description">Mặc định: <code>Website WordPress</code> (phải trùng một giá trị Nguồn trong CRM).</p>
                         </td>
                     </tr>
                     <tr>

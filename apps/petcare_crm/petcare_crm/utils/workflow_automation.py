@@ -223,6 +223,7 @@ class LeadFollowupAutomation:
             filters={"status": "New"},
             fields=["name", "lead_name", "phone", "email", "lead_owner", "creation", "lead_source"],
             ignore_permissions=True,
+            limit_page_length=0,
         )
 
         processed = 0
@@ -309,6 +310,7 @@ class MembershipRenewalAutomation:
             },
             fields=["name"],
             ignore_permissions=True,
+            limit_page_length=0,
         )
 
         for ms in expired_list:
@@ -347,6 +349,7 @@ class MembershipRenewalAutomation:
             },
             fields=["name", "customer", "pet", "end_date", "membership_plan"],
             ignore_permissions=True,
+            limit_page_length=0,
         )
 
         recs_created = 0
@@ -479,7 +482,7 @@ class CareEngineAutomation:
 
         from petcare_crm.utils.frappe_recommendation_engine import generate_and_save_recommendation
 
-        all_pets = frappe.db.get_list("Pet", fields=["name", "customer"], ignore_permissions=True)
+        all_pets = frappe.db.get_list("Pet", fields=["name", "customer"], ignore_permissions=True, limit_page_length=0)
         due_soon_created = 0
         at_risk_created = 0
         recs_updated = 0
@@ -495,6 +498,7 @@ class CareEngineAutomation:
                 filters={"status": ["in", ["NEW", "ASSIGNED", "CONTACTED"]]},
                 fields=["name", "pet", "service_type", "status", "recommendation_type", "priority", "reason", "suggested_action"],
                 ignore_permissions=True,
+                limit_page_length=0,
             )
             for r in raw_recs:
                 active_recs_cache[(r.get("pet"), r.get("service_type"))] = r
@@ -538,7 +542,7 @@ class CareEngineAutomation:
                                 reference_type="Care Recommendation",
                                 reference_name=rec_name,
                                 description=todo_desc,
-                                allocated_to="Administrator",
+                                allocated_to=_care_owner_for_customer(rec_doc.customer),
                                 priority=prio,
                                 due_date=current_date + timedelta(days=2),
                             )
@@ -586,9 +590,10 @@ class ServiceRecoveryAutomation:
 
         cases = frappe.db.get_list(
             "PetCare Case",
-            filters={"status": ["in", ["Open", "In Progress", "Pending Customer"]]},
+            filters={"status": ["in", ["New", "In Progress"]]},  # khớp options của PetCare Case (New|In Progress|Resolved|Closed)
             fields=["name", "customer", "pet", "subject", "priority", "status", "assigned_to", "creation"],
             ignore_permissions=True,
+            limit_page_length=0,
         )
 
         escalated_count = 0
@@ -756,3 +761,20 @@ class AutomationCoordinator:
             f"Existing: {results['total_tasks_existing']}, Errors: {len(results['errors'])}"
         )
         return results
+
+def _care_owner_for_customer(customer) -> str:
+    """Người nhận việc chăm sóc: nhân viên phụ trách cơ hội gần nhất của khách,
+    nếu không có thì người phụ trách Lead đã chuyển thành khách này; mặc định Administrator."""
+    if not customer or not frappe or not hasattr(frappe, "db"):
+        return "Administrator"
+    try:
+        owner = frappe.db.get_value(
+            "PetCare Opportunity", {"customer": customer}, "sales_person", order_by="modified desc"
+        )
+        if not isinstance(owner, str) or not owner:
+            owner = frappe.db.get_value("PetCare Lead", {"converted_contact": customer}, "lead_owner")
+        if isinstance(owner, str) and owner and frappe.db.get_value("User", owner, "enabled"):
+            return owner
+    except Exception:
+        pass
+    return "Administrator"

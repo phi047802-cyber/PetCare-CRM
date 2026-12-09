@@ -30,5 +30,6 @@ class Pet(Document):
             "Service Visit",
             filters={"pet": self.name},
             fields=["name", "visit_date", "service_type", "original_price", "final_price", "membership", "benefit_used", "status"],
-            order_by="visit_date asc"
+            order_by="visit_date asc",
+            limit_page_length=0,
         )

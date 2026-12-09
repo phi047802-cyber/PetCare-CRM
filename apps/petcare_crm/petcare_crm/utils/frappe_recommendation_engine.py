@@ -172,7 +172,7 @@ def generate_all_recommendations(current_date: Optional[date] = None) -> dict:
     if current_date is None:
         current_date = date.today()
 
-    all_pets = frappe.db.get_list("Pet", fields=["name", "customer"], ignore_permissions=True)
+    all_pets = frappe.db.get_list("Pet", fields=["name", "customer"], ignore_permissions=True, limit_page_length=0)
     created = []
     skipped = []
 

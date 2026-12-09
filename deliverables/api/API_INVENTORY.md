@@ -21,7 +21,7 @@
 
 ---
 
-## 2. MA TRẬN 56 ENDPOINTS WHITELISTED CHI TIẾT
+## 2. MA TRẬN 57 ENDPOINTS WHITELISTED CHI TIẾT
 
 | STT | Tên API | URL Method Frappe | HTTP Method | Quyền / Roles | Tham số đầu vào (Inputs) | Cấu trúc phản hồi (Output Schema) | Tác động dữ liệu (Side Effects) | Mã lỗi thường gặp | Bộ Test kiểm chứng | Trạng thái bảo mật |
 | :---: | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -84,6 +84,7 @@
 | **54** | `cancel_appointment` | `/api/method/petcare_crm.api.cancel_appointment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | appointment_name (req), reason (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **55** | `woocommerce_order_webhook` | `/api/method/petcare_crm.api.woocommerce_order_webhook` | `POST` | Public Guest (allow_guest=True) — bắt buộc chữ ký HMAC-SHA256 | payload (opt, default=None), signature (opt, default=None), topic (opt, default=None), delivery_id (opt, default=None), source_url (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **56** | `suggest_best_benefit` | `/api/method/petcare_crm.api.suggest_best_benefit` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer (req), service_type (req), original_price (opt, default=0.0), pet (opt, default=None), check_date (opt, default=None) | `Phản hồi JSON theo nghiệp vụ` | Xem mã nguồn API và test contract tương ứng | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
+| **57** | `void_service_visit` | `/api/method/petcare_crm.api.void_service_visit` | `POST` | Authenticated — Frappe Session/Token + backend RBAC (PetCare Manager) | visit_name (req), reason (req) | `{success, visit_id, status, reverted_ledgers}` | Hủy phiếu ghi nhầm, hoàn lượt quyền lợi qua Benefit Redemption Ledger | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 
 ---
 

@@ -38,13 +38,13 @@ Giao diện form hiển thị Alert thành công màu xanh
 
 | STT | Tên minh chứng | Màn hình cần chụp | Các yếu tố bắt buộc xuất hiện trong ảnh | Trạng thái |
 | :---: | :--- | :--- | :--- | :---: |
-| **IMG-01** | **Cấu hình Plugin trong WordPress** | `wp-admin` -> `Settings` -> `PetCare CRM` | • URL máy chủ CRM (ví dụ `http://127.0.0.1:8000`)<br>• Trường API Key có giá trị<br>• API Secret được che dạng password<br>• Nguồn: `WordPress Form` | `[CẦN CHỤP KHI DEMO]` |
+| **IMG-01** | **Cấu hình Plugin trong WordPress** | `wp-admin` -> `Settings` -> `PetCare CRM` | • URL máy chủ CRM (ví dụ `http://127.0.0.1:8000`)<br>• Trường API Key có giá trị<br>• API Secret được che dạng password<br>• Nguồn: `Website WordPress` | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-02** | **Nhúng Form trên Page WordPress** | Trình soạn thảo Gutenberg | • Khối Shortcode `[petcare_lead_form]` hoặc Custom HTML Block trên trang Đặt Lịch | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-03** | **Giao diện Form trên Trình duyệt** | Trang web hiển thị trên PC & Điện thoại | • Form đẹp, responsive, có nhãn tiếng Việt rõ ràng<br>• Các ô nhập: Tên, SĐT, Email, Dịch vụ, Bé cưng<br>• Nút bấm gradient nổi bật | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-04** | **Thao tác Điền Dữ liệu Mẫu** | Form đã điền đầy đủ dữ liệu | • Họ tên: Nguyễn Văn An<br>• SĐT: `0912345678`<br>• Dịch vụ: Tắm Spa & Cắt Tỉa Lông Toàn Diện<br>• Ghi chú: Bé Poodle 4.5kg cần cạo lông chân | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-05** | **F12 DevTools: Request Payload** | `F12` -> Tab `Network` -> Header & Payload | • URL: `/wp-json/petcare/v1/lead`<br>• Request Method: `POST`<br>• Payload JSON chứa đúng các trường<br>• **Chứng minh: Không hề có API Key/Secret của Frappe trong Network** | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-06** | **F12 DevTools: Response JSON & UI Success** | Tab `Network` Response + Giao diện Web | • HTTP Status: `200 OK`<br>• Response: `{"success": true, "lead_id": "LEAD-2026-00001", ...}`<br>• Form chuyển sang thông báo màu xanh có mã Lead | `[CẦN CHỤP KHI DEMO]` |
-| **IMG-07** | **Xác minh Lead trên Frappe Desk** | Frappe Desk -> `PetCare Lead List` | • Bản ghi mới xuất hiện trên đầu danh sách<br>• ID trùng khớp: `LEAD-2026-00001`<br>• Status: `New`<br>• Lead Source: `WordPress Form` hoặc `Website Landing Page` | `[CẦN CHỤP KHI DEMO]` |
+| **IMG-07** | **Xác minh Lead trên Frappe Desk** | Frappe Desk -> `PetCare Lead List` | • Bản ghi mới xuất hiện trên đầu danh sách<br>• ID trùng khớp: `LEAD-2026-00001`<br>• Status: `New`<br>• Lead Source: `Website WordPress` | `[CẦN CHỤP KHI DEMO]` |
 | **IMG-08** | **Chi tiết Hồ sơ Lead trên Desk** | Mở form chi tiết của bản ghi vừa tạo | • Tên: Nguyễn Văn An<br>• SĐT: `0912345678`<br>• Mục `Initial Pet Info` có ghi rõ dịch vụ và thể trạng bé | `[CẦN CHỤP KHI DEMO]` |
 
 ---
@@ -94,7 +94,7 @@ Giao diện form hiển thị Alert thành công màu xanh
   - `name`: `LEAD-2026-00002`
   - `lead_name`: `Trần Thị Mai`
   - `phone`: `0987654321`
-  - `lead_source`: `WordPress Form`
+  - `lead_source`: `Website WordPress`
   - `status`: `New`
   - `priority`: `Medium`
   - `initial_pet_info`: `Dịch vụ quan tâm: Tắm Spa & Cắt Tỉa Lông Toàn Diện. Ghi chú: Bé Corgi 2 tuổi, nặng 11kg, tắm khử mùi hôi và tỉa phao câu`

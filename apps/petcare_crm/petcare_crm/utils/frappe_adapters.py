@@ -49,6 +49,7 @@ def get_service_visits_for_pet(pet_name: str, service_type: str = None) -> list:
                 "visit_date", "original_price", "final_price", "membership"],
         order_by="visit_date asc",
         ignore_permissions=True,
+        limit_page_length=0,
     )
 
     result = []
@@ -112,6 +113,7 @@ def get_membership_objects_for_customer(customer: str, pet: str = None) -> list:
                 "start_date", "end_date", "status"],
         order_by="end_date desc",
         ignore_permissions=True,
+        limit_page_length=0,
     )
 
     if not rows:
@@ -126,6 +128,7 @@ def get_membership_objects_for_customer(customer: str, pet: str = None) -> list:
         fields=["parent", "benefit_type", "total_quantity", "used_quantity",
                 "remaining_quantity", "discount_type", "discount_value"],
         ignore_permissions=True,
+        limit_page_length=0,
     )
     for b in benefits_raw:
         benefits_by_parent.setdefault(b["parent"], []).append(b)

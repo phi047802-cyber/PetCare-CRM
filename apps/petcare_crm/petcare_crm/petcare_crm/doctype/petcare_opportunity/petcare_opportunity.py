@@ -43,3 +43,9 @@ class PetCareOpportunity(Document):
     def _set_defaults(self):
         if not self.sales_person:
             self.sales_person = frappe.session.user if frappe.session.user else "Administrator"
+        # Kế thừa Sales Team từ Lead nguồn, nếu không có thì theo người phụ trách
+        source_lead = getattr(self, "source_lead", None)
+        if not getattr(self, "sales_team", None) and source_lead:
+            self.sales_team = frappe.db.get_value("PetCare Lead", source_lead, "sales_team")
+        from petcare_crm.petcare_crm.doctype.petcare_lead.petcare_lead import _fill_sales_team
+        _fill_sales_team(self, self.sales_person)

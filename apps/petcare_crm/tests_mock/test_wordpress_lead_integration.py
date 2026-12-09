@@ -90,7 +90,8 @@ class TestWordPressLeadIntegration(unittest.TestCase):
         doc = self.created_docs[0]
         self.assertEqual(doc.lead_name, "Nguyễn Văn An")
         self.assertEqual(doc.phone, "0912345678")
-        self.assertEqual(doc.lead_source, "WordPress Form")
+        # Frappe chỉ nhận giá trị nằm trong options của lead_source; "WordPress Form" được quy về "Website WordPress"
+        self.assertEqual(doc.lead_source, "Website WordPress")
         self.assertEqual(doc.status, "New")
 
     def test_02_phone_normalization_plus84_and_spaces(self):

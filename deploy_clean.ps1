@@ -121,9 +121,9 @@ foreach ($c in $activeContainers) {
     docker cp "apps\petcare_crm\petcare_crm\utils\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/utils/"
     docker cp "apps\petcare_crm\petcare_crm\tests\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/tests/"
     docker cp "apps\petcare_crm\petcare_crm\petcare_crm\doctype\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/doctype/"
-    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\workspace\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/workspace/"
-    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\report\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/report/"
+    docker cp "apps\petcare_crm\petcare_crm\petcare_crm\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/petcare_crm/"
     docker cp "apps\petcare_crm\petcare_crm\patches\." "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches/"
+    docker cp "apps\petcare_crm\petcare_crm\patches.txt" "${c}:/home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/patches.txt"
     docker exec -u root ${c} chmod -R a+rX /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm
     docker exec ${c} ln -sfn /home/frappe/frappe-bench/apps/petcare_crm/petcare_crm/public /home/frappe/frappe-bench/assets/petcare_crm
 }

@@ -80,7 +80,7 @@ Thư mục: `deliverables/wordpress/`
    * **URL Máy Chủ Frappe CRM**: `http://127.0.0.1:8000` (hoặc domain máy chủ CRM).
    * **Frappe API Key**: Dán chuỗi API Key từ Bước 3.
    * **Frappe API Secret**: Dán chuỗi API Secret từ Bước 3.
-   * **Nguồn Khách Hàng (Lead Source)**: `WordPress Form` (hoặc `Website Landing Page`).
+   * **Nguồn Khách Hàng (Lead Source)**: `Website WordPress` (phải trùng một giá trị Nguồn trong CRM).
 3. Bấm **Lưu Cấu Hình Kết Nối**.
 
 > [!TIP]

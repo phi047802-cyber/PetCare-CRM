@@ -14,6 +14,7 @@
   "lead_source",
   "status",
   "lead_owner",
+  "sales_team",
   "priority",
   "column_break_1",
   "initial_pet_info",
@@ -54,7 +55,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Lead Source",
-   "options": "Facebook Ads\nZalo\nHotline\nWalk-in\nReferral\nWebsite",
+   "options": "Facebook Ads\nZalo\nHotline\nWalk-in\nReferral\nWebsite\nWebsite WordPress",
    "reqd": 1,
    "search_index": 1
   },
@@ -74,6 +75,15 @@
    "in_list_view": 1,
    "label": "Lead Owner",
    "options": "User",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_team",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "in_list_view": 0,
+   "label": "Sales Team",
+   "options": "PetCare Sales Team",
    "search_index": 1
   },
   {
@@ -135,7 +145,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-26 13:40:00.000000",
+ "modified": "2026-12-09 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "PetCare CRM",
  "name": "PetCare Lead",

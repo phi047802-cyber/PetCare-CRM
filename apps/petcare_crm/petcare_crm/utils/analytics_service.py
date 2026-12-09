@@ -68,6 +68,7 @@ class AnalyticsService:
         from_date: Optional[date] = None,
         to_date: Optional[date] = None,
         leads_store: Optional[List[Any]] = None,
+        sales_team: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         KPI 1: Lead Conversion
@@ -77,6 +78,8 @@ class AnalyticsService:
             filters = {}
             if from_date or to_date:
                 filters["creation"] = _date_filter(from_date, to_date, datetime_field=True)
+            if sales_team:
+                filters["sales_team"] = sales_team
             leads = frappe.db.get_list(
                 "PetCare Lead",
                 filters=filters,
@@ -114,14 +117,26 @@ class AnalyticsService:
     def get_sales_pipeline_metrics(
         cls,
         opportunities_store: Optional[List[Any]] = None,
+        sales_team: Optional[str] = None,
+        from_date: Optional[date] = None,
+        to_date: Optional[date] = None,
     ) -> Dict[str, Any]:
         """
         KPI 2: Sales Pipeline
-        Formula: Weighted Amount = Sum(Expected Amount * (Probability / 100))
+        Pipeline đang mở = Sum(Expected Amount) của cơ hội CHƯA đóng (không tính Closed Won/Closed Lost).
+        Weighted Amount = Sum(Expected Amount * Probability / 100) trên cơ hội đang mở.
+        Win rate = Won / (Won + Lost) trên các cơ hội đã đóng.
+        Khoảng ngày (nếu có) lọc theo expected_closing.
         """
         if opportunities_store is None and frappe and hasattr(frappe, "db"):
+            filters = {}
+            if sales_team:
+                filters["sales_team"] = sales_team
+            if from_date or to_date:
+                filters["expected_closing"] = _date_filter(from_date, to_date)
             opps = frappe.db.get_list(
                 "PetCare Opportunity",
+                filters=filters,
                 fields=["name", "stage", "expected_amount", "probability", "weighted_amount"],
                 limit_page_length=0,
                 ignore_permissions=True,
@@ -132,6 +147,8 @@ class AnalyticsService:
         total_opps = len(opps)
         total_pipeline_val = 0.0
         total_weighted_val = 0.0
+        open_count = won_count = lost_count = 0
+        won_amount = 0.0
         by_stage: Dict[str, Dict[str, Any]] = {}
 
         for opp in opps:
@@ -141,7 +158,14 @@ class AnalyticsService:
             weighted = float(_get_val(opp, "weighted_amount") or (amt * prob / 100.0))
 
             is_lost = stg.lower() in ["closed lost", "lost", "cancelled"]
-            if not is_lost:
+            is_won = stg.lower() in ["closed won", "won"]
+            if is_won:
+                won_count += 1
+                won_amount += amt
+            elif is_lost:
+                lost_count += 1
+            else:
+                open_count += 1
                 total_pipeline_val += amt
                 total_weighted_val += weighted
 
@@ -155,6 +179,11 @@ class AnalyticsService:
             "total_opportunities": total_opps,
             "total_pipeline_amount": round(total_pipeline_val, 2),
             "total_weighted_amount": round(total_weighted_val, 2),
+            "open_opportunities": open_count,
+            "won_count": won_count,
+            "lost_count": lost_count,
+            "won_amount": round(won_amount, 2),
+            "win_rate_pct": round(won_count / (won_count + lost_count) * 100.0, 1) if (won_count + lost_count) else 0.0,
             "by_stage": by_stage,
         }
 
@@ -239,7 +268,7 @@ class AnalyticsService:
         Gross Revenue = Sum(Original Price), Net Revenue = Sum(Final Price)
         """
         if visits_store is None and frappe and hasattr(frappe, "db"):
-            filters = {"status": "Completed"}
+            filters = {"status": "Completed", "docstatus": ["!=", 2]}
             if from_date or to_date:
                 filters["visit_date"] = _date_filter(from_date, to_date)
             visits = frappe.db.get_list(
@@ -357,7 +386,7 @@ class AnalyticsService:
             try:
                 active_visits = frappe.db.get_list(
                     "Service Visit",
-                    filters={"status": "Completed"},
+                    filters={"status": "Completed", "docstatus": ["!=", 2]},
                     fields=["customer"],
                     limit_page_length=0,
                     ignore_permissions=True,
@@ -404,7 +433,7 @@ class AnalyticsService:
         from petcare_crm.utils.config import CLINIC_BRANCHES, BRANCH_DETAILS, DEFAULT_BRANCH
 
         if visits_store is None and frappe and hasattr(frappe, "db"):
-            filters = {"status": "Completed"}
+            filters = {"status": "Completed", "docstatus": ["!=", 2]}
             if from_date or to_date:
                 filters["visit_date"] = _date_filter(from_date, to_date)
             try:
@@ -463,18 +492,21 @@ class AnalyticsService:
         from_date: Optional[date] = None,
         to_date: Optional[date] = None,
         branch: Optional[str] = None,
+        sales_team: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Synthesizes all 8 required KPIs into a comprehensive operational dashboard.
-        Optionally scoped by clinic branch.
+        sales_team lọc các KPI Lead và Pipeline (hai DocType có trường sales_team).
+        Tham số branch chỉ dùng cho mục branch_performance (so sánh chi nhánh).
         """
         dashboard = {
             "generated_at": datetime.now().isoformat(),
             "from_date": str(from_date or ""),
             "to_date": str(to_date or ""),
             "branch": branch or "ALL",
-            "lead_conversion": cls.get_lead_conversion_metrics(from_date, to_date),
-            "sales_pipeline": cls.get_sales_pipeline_metrics(),
+            "sales_team": sales_team or "ALL",
+            "lead_conversion": cls.get_lead_conversion_metrics(from_date, to_date, sales_team=sales_team),
+            "sales_pipeline": cls.get_sales_pipeline_metrics(sales_team=sales_team),
             "membership_status": cls.get_membership_metrics(),
             "service_visits": cls.get_service_visit_metrics(from_date, to_date),
             "care_retention": cls.get_care_retention_metrics(),

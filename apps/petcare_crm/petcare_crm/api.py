@@ -856,6 +856,8 @@ def check_membership_renewal(customer, pet=None):
 
         ignore_permissions=True,
 
+        limit_page_length=0,
+
     )
 
 
@@ -5226,3 +5228,41 @@ def suggest_best_benefit(
     }
 
 
+
+
+# ─────────────────────────────────────────────────────────────────────
+# HỦY PHIẾU DỊCH VỤ & HOÀN QUYỀN LỢI (bổ sung khi nghiệm thu B7, 09/12/2026)
+# Phiếu tạo từ luồng tiếp nhận có docstatus=0 và status=Completed nên không Cancel được
+# theo cách chuẩn của Frappe, và không xóa được vì đã có dòng sổ cấn trừ liên kết.
+# ─────────────────────────────────────────────────────────────────────
+@frappe.whitelist()
+def void_service_visit(visit_name: str, reason: Optional[str] = None) -> Dict[str, Any]:
+    """Hủy một phiếu dịch vụ đã ghi nhận nhầm và hoàn lại các lượt quyền lợi đã cấn trừ."""
+    require_any_role(ROLE_CRM_MANAGER)
+    visit_name = _sanitize_string(visit_name, max_len=140)
+    reason = _sanitize_string(reason, max_len=500, allow_none=True)
+    if not reason or not reason.strip():
+        frappe.throw(_("Vui lòng nhập lý do hủy phiếu."))
+    if not frappe.db.exists("Service Visit", visit_name):
+        frappe.throw(_("Không tìm thấy phiếu dịch vụ {0}.").format(visit_name))
+
+    doc = frappe.get_doc("Service Visit", visit_name, for_update=True)
+    if doc.docstatus == 2 or doc.status == "Cancelled":
+        frappe.throw(_("Phiếu dịch vụ {0} đã bị hủy trước đó.").format(visit_name))
+
+    note = f"Hủy phiếu {visit_name}: {reason.strip()}"
+    if doc.docstatus == 1:
+        doc.flags.ignore_permissions = True
+        doc.cancel()  # before_cancel/on_cancel đặt trạng thái và hoàn lượt
+    else:
+        doc.revert_benefit_redemptions(reason=note)
+        doc.db_set("status", "Cancelled")
+    doc.add_comment("Comment", note)
+
+    reverted = frappe.get_all(
+        "Benefit Redemption Ledger",
+        filters={"service_visit": visit_name, "status": "Reverted"},
+        pluck="name",
+        limit_page_length=0,
+    )
+    return {"success": True, "visit_id": visit_name, "status": "Cancelled", "reverted_ledgers": reverted}
