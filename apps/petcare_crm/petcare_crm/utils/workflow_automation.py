@@ -753,6 +753,20 @@ class AutomationCoordinator:
             results["errors"].append(err)
             _log_error("ServiceRecovery Fatal Error", err)
 
+        # 5. Stale & Overdue Opportunities (Rule A7-7)
+        try:
+            from petcare_crm.utils.crm_automation_rules import process_stale_and_overdue_opportunities
+            opp_res = process_stale_and_overdue_opportunities(current_date)
+            results["opportunity_rules"] = opp_res
+            results["total_tasks_created"] += opp_res.get("tasks_created", 0)
+            results["errors"].extend(opp_res.get("errors", []))
+            if frappe and hasattr(frappe, "db"):
+                frappe.db.commit()
+        except Exception as e:
+            err = f"Fatal error in OpportunityStaleRules: {str(e)}"
+            results["errors"].append(err)
+            _log_error("OpportunityStaleRules Fatal Error", err)
+
         if results["errors"]:
             results["status"] = "partial_success" if results["total_tasks_created"] > 0 else "failed"
 

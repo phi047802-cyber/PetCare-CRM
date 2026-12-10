@@ -20,8 +20,15 @@ body[data-route="Workspaces/PetCare CRM"] {
   }
 }
 
+body[data-route="Workspaces/PetCare CRM"],
+body[data-route="Workspaces/PetCare CRM"] .main-section,
+body[data-route="Workspaces/PetCare CRM"] .page-container,
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .page-body {
-  background: var(--petcare-bg);
+  background: var(--petcare-bg) !important;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .page-body {
+  min-height: calc(100vh - 60px);
 }
 
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .layout-main-section {
@@ -148,13 +155,23 @@ body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .shortcut-widget-box:
 
 /* Number Cards & Dashboard Charts */
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box {
-  padding: 16px 18px;
+  min-height: 98px;
+  padding: 14px 16px;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .widget-head {
+  align-items: flex-start;
+  margin-bottom: 6px;
 }
 
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .widget-title {
   color: var(--petcare-muted);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .number {
@@ -163,7 +180,25 @@ body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .number-widget-box .n
 }
 
 body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box {
-  padding: 16px 18px;
+  padding: 16px 18px 20px;
+  overflow: hidden;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box .widget-body,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box .frappe-chart,
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box .chart-container {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box .frappe-chart svg {
+  max-width: 100%;
+  overflow: visible;
+}
+
+body[data-route="Workspaces/PetCare CRM"] #page-Workspaces .dashboard-widget-box .frappe-chart .x.axis text {
+  font-size: 10.5px;
+  fill: var(--petcare-muted);
 }
 
 /* Links cards */

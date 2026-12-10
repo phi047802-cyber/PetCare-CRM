@@ -12,11 +12,11 @@
  "modified": "2026-12-04 08:58:00.000000",
  "modified_by": "Administrator",
  "module": "PetCare CRM",
- "name": "PetCare Retention & Risk Radar",
+ "name": "PetCare Retention Risk Radar",
  "owner": "Administrator",
  "prepared_report": 0,
  "ref_doctype": "Care Recommendation",
- "report_name": "PetCare Retention & Risk Radar",
+ "report_name": "PetCare Retention Risk Radar",
  "report_type": "Script Report",
  "roles": [
   { "role": "System Manager" },

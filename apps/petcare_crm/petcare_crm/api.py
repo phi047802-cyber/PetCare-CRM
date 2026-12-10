@@ -5266,3 +5266,30 @@ def void_service_visit(visit_name: str, reason: Optional[str] = None) -> Dict[st
         limit_page_length=0,
     )
     return {"success": True, "visit_id": visit_name, "status": "Cancelled", "reverted_ledgers": reverted}
+
+
+@frappe.whitelist()
+def add_opportunity_log_note(opportunity_name: str, message: str) -> Dict[str, Any]:
+    """
+    Ghi Log Note lên PetCare Opportunity (dùng cho n8n Webhook sau khi gửi thông báo Telegram thành công - A7f / B5.4).
+    """
+    require_any_role(ROLE_CRM_MANAGER, ROLE_SALES, ROLE_FRONT_DESK)
+    opportunity_name = _sanitize_string(opportunity_name, max_len=140)
+    message = _sanitize_string(message, max_len=1000)
+    if not opportunity_name or not frappe.db.exists("PetCare Opportunity", opportunity_name):
+        frappe.throw(_("Không tìm thấy cơ hội {0}.").format(opportunity_name or ""))
+    if not message or not message.strip():
+        frappe.throw(_("Nội dung log note không được để trống."))
+
+    note_text = message.strip()
+    if not note_text.startswith("Đã gửi chúc mừng Telegram"):
+        note_text = f"Đã gửi chúc mừng Telegram: {note_text}"
+
+    doc = frappe.get_doc("PetCare Opportunity", opportunity_name)
+    comment = doc.add_comment("Comment", note_text)
+    return {
+        "success": True,
+        "opportunity": opportunity_name,
+        "comment_name": getattr(comment, "name", None),
+        "content": note_text,
+    }

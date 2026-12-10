@@ -92,6 +92,10 @@ class ZaloZNSAdapter:
             "Chào mừng {customer_name} đến với PetCare CRM! "
             "Chuyên viên chăm sóc sẽ liên hệ tư vấn lộ trình sức khỏe tốt nhất cho thú cưng của bạn."
         ),
+        "OPPORTUNITY_WON_THANKS": (
+            "Kính gửi {customer_name}, PetCare Clinic trân trọng cảm ơn quý khách đã tin tưởng lựa chọn "
+            "dịch vụ '{opportunity_title}' (giá trị {amount} VNĐ). Bộ phận CSKH sẽ hỗ trợ đặt lịch ngay!"
+        ),
     }
 
     @classmethod

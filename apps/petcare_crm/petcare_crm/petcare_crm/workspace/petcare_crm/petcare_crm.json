@@ -219,7 +219,7 @@
   {
    "type": "Card Break",
    "label": "Phân tích & Báo cáo",
-   "link_count": 4,
+   "link_count": 8,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -252,7 +252,51 @@
    "is_query_report": 1,
    "label": "Radar Giữ chân & Rủi ro",
    "link_count": 0,
-   "link_to": "PetCare Retention & Risk Radar",
+   "link_to": "PetCare Retention Risk Radar",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Giá trị Vòng đời (CLV)",
+   "link_count": 0,
+   "link_to": "PetCare Customer Lifetime Value",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Pivot Sales Team × Tháng",
+   "link_count": 0,
+   "link_to": "PetCare Sales Team Pivot",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Kiểm tra Pipeline Sạch (A9)",
+   "link_count": 0,
+   "link_to": "PetCare Pipeline Hygiene",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Phân khúc RFM & Chấm điểm Lead (B10)",
+   "link_count": 0,
+   "link_to": "PetCare RFM And Lead Scoring",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"

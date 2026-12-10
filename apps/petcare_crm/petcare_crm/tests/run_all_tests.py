@@ -119,6 +119,30 @@ TEST_SUITES = [
         "name": "Suite 17: Nghiệm thu B7/B8 — hồi quy lỗi & tạo phẩm báo cáo",
         "layer": "Regression & Reporting Artifacts",
         "description": "Trạng thái Service Visit khi nộp/hủy, KPI loại phiếu hủy, pipeline mở/win rate, lọc Sales Team, truy vấn không giới hạn 20 dòng, mẫu in và dashboard."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_crm_automation_rules_mock.py",
+        "name": "Suite 18: Event-driven & Time-based Automation Rules (A7 / B9)",
+        "layer": "Automation Rules & Webhook Integration",
+        "description": "Kiểm thử 7 Automation Rules (Lead mới, Proposal, Closed Won + n8n Webhook, Lost vì giá, VIP, Incoming Email, Stale/Overdue) cho cả điều kiện thỏa & không thỏa."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_clv_and_pivot_reports_mock.py",
+        "name": "Suite 19: Báo cáo CLV (B3) & Pivot 2 chiều Sales Team × Tháng (A5/B4)",
+        "layer": "Reporting & Business Analytics",
+        "description": "Kiểm thử công thức tính CLV, phân khúc VIP/Tiềm năng/Phổ thông và ma trận Pivot Sales Team × Tháng."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_pipeline_hygiene_and_rubric_seed_mock.py",
+        "name": "Suite 20: Kiểm tra Pipeline Sạch (A9) & Gói dữ liệu chuẩn A1/A2/A4",
+        "layer": "Data Quality & Pipeline Governance",
+        "description": "Kiểm thử công cụ audit Pipeline Hygiene (A9a-A9d) và ngưỡng dữ liệu chuẩn học vụ."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_rfm_and_lead_scoring_mock.py",
+        "name": "Suite 21: Đề xuất B10 — Predictive Lead Scoring & Phân khúc RFM",
+        "layer": "Customer Intelligence & Scoring",
+        "description": "Kiểm thử thuật toán chấm điểm Lead (0-100, Hot/Warm/Cold) và phân khúc khách hàng RFM (Champions, Loyal, At-Risk, New, Hibernating)."
     }
 ]
 

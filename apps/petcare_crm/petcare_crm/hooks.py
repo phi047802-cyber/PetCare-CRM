@@ -65,3 +65,17 @@ doctype_list_js = {
     "Care Recommendation": "petcare_crm/doctype/care_recommendation/care_recommendation.js",
     "Customer Membership": "petcare_crm/doctype/customer_membership/customer_membership.js",
 }
+
+# Event-driven CRM Automation Rules (A7 / B9)
+doc_events = {
+    "PetCare Lead": {
+        "after_insert": "petcare_crm.utils.crm_automation_rules.on_lead_after_insert",
+    },
+    "PetCare Opportunity": {
+        "after_insert": "petcare_crm.utils.crm_automation_rules.on_opportunity_change",
+        "on_update": "petcare_crm.utils.crm_automation_rules.on_opportunity_change",
+    },
+    "Communication": {
+        "after_insert": "petcare_crm.utils.crm_automation_rules.on_incoming_communication",
+    },
+}

@@ -1,0 +1,79 @@
+{
+  "name": "PetCare CRM - Chuc Mung Chot Don Telegram (A7e-f / B5.4)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "petcare-opportunity-won",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-won-trigger",
+      "name": "Webhook (Opportunity Won)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=🎉 Chúc mừng {{ $json.body.sales_person }} đã chốt thành công cơ hội {{ $json.body.opportunity_title }} ({{ $json.body.opportunity }}), khách hàng {{ $json.body.customer_name }}, doanh thu {{ $json.body.expected_amount }} VND!",
+        "additionalFields": {}
+      },
+      "id": "telegram-congrats",
+      "name": "Telegram (Send Congrats)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [500, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_N8N_TELEGRAM_CREDENTIAL_ID",
+          "name": "PetCare Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PETCARE_CRM_BASE_URL }}/api/method/petcare_crm.api.add_opportunity_log_note",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "opportunity_name",
+              "value": "={{ $('Webhook (Opportunity Won)').item.json.body.opportunity }}"
+            },
+            {
+              "name": "message",
+              "value": "=Đã gửi chúc mừng Telegram: Chúc mừng {{ $('Webhook (Opportunity Won)').item.json.body.sales_person }} chốt {{ $('Webhook (Opportunity Won)').item.json.body.opportunity_title }} ({{ $('Webhook (Opportunity Won)').item.json.body.expected_amount }} VND)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "frappe-log-note",
+      "name": "Frappe (Log Note Opportunity)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_N8N_FRAPPE_TOKEN_CREDENTIAL_ID",
+          "name": "PetCare Frappe API Token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (Opportunity Won)": {
+      "main": [[{ "node": "Telegram (Send Congrats)", "type": "main", "index": 0 }]]
+    },
+    "Telegram (Send Congrats)": {
+      "main": [[{ "node": "Frappe (Log Note Opportunity)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

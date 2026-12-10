@@ -1,0 +1,27 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2026-12-09 19:55:00.000000",
+ "disable_prepared_report": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "modified": "2026-12-09 19:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "PetCare CRM",
+ "name": "PetCare Pipeline Hygiene",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "PetCare Opportunity",
+ "report_name": "PetCare Pipeline Hygiene",
+ "report_type": "Script Report",
+ "roles": [
+  { "role": "System Manager" },
+  { "role": "PetCare Manager" },
+  { "role": "PetCare Analyst" },
+  { "role": "PetCare Sales" }
+ ]
+}

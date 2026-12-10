@@ -1,4 +1,4 @@
-frappe.query_reports["PetCare Retention & Risk Radar"] = {
+frappe.query_reports["PetCare Retention Risk Radar"] = {
     filters: [
         {
             fieldname: "recommendation_type",
