@@ -1,0 +1,110 @@
+name: petcare-frappe-local
+
+x-app: &app
+  image: petcare-frappe-local:v15
+  build:
+    context: ../apps/petcare_crm
+    dockerfile: Dockerfile
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+
+services:
+  db:
+    image: mariadb:10.6
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--skip-character-set-client-handshake"]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${PETCARE_DB_PASSWORD:?Set PETCARE_DB_PASSWORD in docker-local/.env}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - db-data:/var/lib/mysql
+  redis-cache:
+    image: redis:6.2-alpine
+  redis-queue:
+    image: redis:6.2-alpine
+  configurator:
+    <<: *app
+    entrypoint: ["bash", "-c"]
+    command:
+      - >-
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host db;
+        bench set-config -gp db_port 3306;
+        bench set-config -g redis_cache redis://redis-cache:6379;
+        bench set-config -g redis_queue redis://redis-queue:6379;
+        bench set-config -g redis_socketio redis://redis-queue:6379;
+        bench set-config -gp socketio_port 9000
+    restart: "no"
+  create-site:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+      configurator:
+        condition: service_completed_successfully
+    environment:
+      PETCARE_DB_PASSWORD: ${PETCARE_DB_PASSWORD}
+      PETCARE_ADMIN_PASSWORD: ${PETCARE_ADMIN_PASSWORD:?Set PETCARE_ADMIN_PASSWORD in docker-local/.env}
+    entrypoint: ["bash", "-c"]
+    command:
+      - >-
+        if [ -d sites/petcare.localhost ]; then
+          echo 'Site already exists; not overwriting it';
+        else
+          bench new-site petcare.localhost --db-root-username root --db-root-password "$$PETCARE_DB_PASSWORD" --admin-password "$$PETCARE_ADMIN_PASSWORD" --mariadb-user-host-login-scope='%' --install-app petcare_crm --set-default;
+        fi
+    restart: "no"
+  backend:
+    <<: *app
+    depends_on:
+      create-site:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  websocket:
+    <<: *app
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    depends_on:
+      create-site:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  queue:
+    <<: *app
+    command: ["bench", "worker", "--queue", "short,default,long"]
+    depends_on:
+      create-site:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  scheduler:
+    <<: *app
+    command: ["bench", "schedule"]
+    depends_on:
+      create-site:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  frontend:
+    <<: *app
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: petcare.localhost
+      UPSTREAM_REAL_IP_ADDRESS: 127.0.0.1
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "off"
+      PROXY_READ_TIMEOUT: 120
+      CLIENT_MAX_BODY_SIZE: 50m
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      - backend
+      - websocket
+    restart: unless-stopped
+
+volumes:
+  sites:
+  logs:
+  db-data:
