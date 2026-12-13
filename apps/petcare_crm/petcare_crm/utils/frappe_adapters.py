@@ -33,15 +33,41 @@ def _parse_date(d) -> Optional[date]:
         return None
 
 
+# Từ khóa nhận diện nhóm dịch vụ trong tên dịch vụ của danh mục (không phân biệt hoa thường).
+SERVICE_TYPE_KEYWORDS = {
+    "grooming": ("grooming", "groom"),
+    "spa": ("spa",),
+    "nail care": ("nail", "móng"),
+    "vaccination": ("vaccin", "tiêm"),
+}
+
+
+def service_type_matches(visit_service_type, target_service_type) -> bool:
+    """
+    True nếu tên dịch vụ ghi trên phiếu thuộc nhóm dịch vụ cần quét.
+    Ví dụ: "Grooming Toàn Diện" thuộc "Grooming"; "Spa & Tắm Thảo Dược" thuộc "Spa";
+    "Vệ sinh tai & cắt móng cơ bản" thuộc "Nail Care".
+    """
+    if not visit_service_type or not target_service_type:
+        return False
+    visit = str(visit_service_type).strip().lower()
+    target = str(target_service_type).strip().lower()
+    if visit == target:
+        return True
+    keywords = SERVICE_TYPE_KEYWORDS.get(target, (target,))
+    return any(k in visit for k in keywords)
+
+
 def get_service_visits_for_pet(pet_name: str, service_type: str = None) -> list:
     """
     Lấy danh sách Service Visit từ Frappe DB,
     convert sang ServiceVisit dataclass để service layer dùng.
     """
     filters = {"pet": pet_name, "status": "Completed", "docstatus": ["!=", 2]}
-    if service_type:
-        filters["service_type"] = service_type
 
+    # Không lọc service_type bằng so khớp chính xác ở DB: phiếu thật lưu tên dịch vụ
+    # trong danh mục (vd. "Grooming Toàn Diện"), còn bộ máy chăm sóc quét theo nhóm
+    # ("Grooming"). Lọc theo nhóm ở Python bằng service_type_matches().
     rows = frappe.db.get_list(
         "Service Visit",
         filters=filters,
@@ -54,10 +80,12 @@ def get_service_visits_for_pet(pet_name: str, service_type: str = None) -> list:
 
     result = []
     for r in rows:
+        if service_type and not service_type_matches(r.get("service_type"), service_type):
+            continue
         sv = ServiceVisit(
             pet=r.get("pet", ""),
             customer=r.get("customer", ""),
-            service_type=r.get("service_type", ""),
+            service_type=service_type or r.get("service_type", ""),
             visit_date=_parse_date(r.get("visit_date")),
             original_price=float(r.get("original_price") or 0),
             final_price=float(r.get("final_price") or 0),

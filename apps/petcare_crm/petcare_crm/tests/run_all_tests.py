@@ -143,6 +143,12 @@ TEST_SUITES = [
         "name": "Suite 21: Đề xuất B10 — Predictive Lead Scoring & Phân khúc RFM",
         "layer": "Customer Intelligence & Scoring",
         "description": "Kiểm thử thuật toán chấm điểm Lead (0-100, Hot/Warm/Cold) và phân khúc khách hàng RFM (Champions, Loyal, At-Risk, New, Hibernating)."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_care_engine_service_type_mock.py",
+        "name": "Suite 22: Hồi quy Care Engine — khớp nhóm dịch vụ với tên dịch vụ thật",
+        "layer": "Regression & Care Intelligence",
+        "description": "Phiếu lưu tên dịch vụ trong danh mục (vd. 'Grooming Toàn Diện') vẫn được bộ quét nhóm 'Grooming' nhận ra; bé Bơ chu kỳ 30 ngày, vắng 27 ngày phải ra DUE_SOON."
     }
 ]
 
