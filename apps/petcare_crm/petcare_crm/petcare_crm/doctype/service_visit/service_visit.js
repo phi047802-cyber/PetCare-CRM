@@ -100,17 +100,4 @@ frappe.ui.form.on("Service Visit", {
     }
 });
 
-frappe.listview_settings["Service Visit"] = {
-    filters: [],
-
-    get_indicator: function(doc) {
-        if (doc.status === "Completed") {
-            return [__("Completed"), "green", "status,=,Completed"];
-        } else if (doc.status === "Draft") {
-            return [__("Draft"), "blue", "status,=,Draft"];
-        } else if (doc.status === "Cancelled") {
-            return [__("Cancelled"), "grey", "status,=,Cancelled"];
-        }
-        return [doc.status, "orange", "status,=," + doc.status];
-    }
-};
+// Nhãn trạng thái của danh sách và đầu form nằm ở service_visit_list.js (Frappe tự nạp theo tên file).
