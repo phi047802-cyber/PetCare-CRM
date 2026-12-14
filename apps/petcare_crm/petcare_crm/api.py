@@ -5033,7 +5033,8 @@ def complete_appointment_service(appointment_name: str) -> Dict[str, Any]:
     receipt = ServiceVisitService.create_service_visit(
         pet=appt.pet,
         service_identifier=appt.service,
-        visit_date=str(appt.appointment_date),
+        # Ngày phục vụ là ngày làm dịch vụ thật; ngày hẹn có thể đã qua nếu khách đến trễ
+        visit_date=frappe.utils.nowdate(),
         technician=appt.assigned_staff,
         existing_visit=appt.linked_service_visit,
         defer_commit=True,
@@ -5041,6 +5042,68 @@ def complete_appointment_service(appointment_name: str) -> Dict[str, Any]:
     appt.status = "Completed"
     appt.save(ignore_permissions=True)
     return {"success": True, "appointment_id": appt.name, "service_visit": receipt["visit_id"], "receipt": receipt}
+
+
+@frappe.whitelist(methods=["POST"])
+def record_service_visit_payment(visit_id: str, payment_method: str = "Cash", amount: Optional[Any] = None) -> Dict[str, Any]:
+    """Ghi nhận khách trả tiền tại quầy (tiền mặt / quẹt thẻ) cho phiếu đã hoàn tất.
+
+    Chuyển khoản dùng luồng VietQR + webhook đối soát (get_service_visit_payment_qr, payment_webhook).
+    """
+    from petcare_crm.utils.visit_payment import COUNTER_METHODS, apply_counter_payment, remaining_amount
+
+    check_role_permission("Service Visit", "write", raise_exception=True)
+    visit_id = _sanitize_string(visit_id, max_len=140)
+    if not visit_id or not frappe.db.exists("Service Visit", visit_id):
+        frappe.throw(_("Không tìm thấy phiếu dịch vụ: {0}").format(visit_id))
+    if payment_method not in COUNTER_METHODS:
+        frappe.throw(_("Phương thức thu tại quầy không hợp lệ (Cash hoặc Card)."))
+
+    doc = frappe.get_doc("Service Visit", visit_id, for_update=True)
+    if doc.docstatus == 2 or doc.status == "Cancelled":
+        frappe.throw(_("Phiếu {0} đã hủy, không thu tiền.").format(visit_id))
+    if doc.status != "Completed":
+        frappe.throw(_("Chỉ thu tiền phiếu đã hoàn tất dịch vụ."))
+
+    remaining = remaining_amount(doc.final_price, doc.paid_amount)
+    if doc.payment_status == "Paid" or remaining <= 0:
+        return {"success": True, "already_paid": True, "visit_id": visit_id,
+                "payment_status": doc.payment_status, "paid_amount": float(doc.paid_amount or 0), "remaining": 0}
+
+    pay = remaining if amount in (None, "") else _parse_finite_float(amount, _("Số tiền thu"))
+    if pay <= 0 or pay > remaining + 0.5:
+        frappe.throw(_("Số tiền thu phải lớn hơn 0 và không vượt quá số còn phải trả ({0:,.0f} VNĐ).").format(remaining))
+
+    new_paid, new_status = apply_counter_payment(doc.final_price, doc.paid_amount, pay)
+    now = frappe.utils.now_datetime()
+    note = (f"[Thu tại quầy] {now.strftime('%Y-%m-%d %H:%M')}: {pay:,.0f} VNĐ - "
+            f"{COUNTER_METHODS[payment_method]} - {frappe.session.user}")
+    # set_value để thu được cả phiếu đã Submit (các trường thanh toán không cho sửa sau khi Submit)
+    frappe.db.set_value("Service Visit", visit_id, {
+        "paid_amount": new_paid,
+        "payment_status": new_status,
+        "paid_at": now,
+        "notes": f"{doc.notes or ''}\n{note}".strip(),
+    })
+    doc.add_comment("Comment", note)
+    return {"success": True, "already_paid": False, "visit_id": visit_id, "payment_status": new_status,
+            "paid_amount": new_paid, "remaining": remaining_amount(doc.final_price, new_paid)}
+
+
+@frappe.whitelist(methods=["POST"])
+def run_no_show_check() -> Dict[str, Any]:
+    """Chạy ngay quy tắc vắng hẹn (cùng hàm với job hằng giờ) để demo không phải chờ scheduler."""
+    from petcare_crm.utils.appointment_no_show import mark_overdue_no_shows
+    from petcare_crm.utils.config import NO_SHOW_GRACE_HOURS
+
+    check_role_permission("PetCare Appointment", "write", raise_exception=True)
+    res = mark_overdue_no_shows()
+    res["success"] = True
+    res["message"] = (
+        f"Đã kiểm tra {res['checked']} lịch hẹn mở: {res['marked_no_show']} lịch quá {NO_SHOW_GRACE_HOURS} tiếng "
+        f"chuyển No-Show; {res['tasks_created']} việc gọi lại mới."
+    )
+    return res
 
 
 @frappe.whitelist()

@@ -161,6 +161,12 @@ TEST_SUITES = [
         "name": "Suite 24: Đề xuất chăm sóc tự đóng khi khách đã quay lại",
         "layer": "Regression & Care Intelligence",
         "description": "Bơ grooming 14/12 thì đề xuất 'sắp đến chu kỳ Grooming' chuyển CONVERTED kèm ghi chú [Tự đóng] và đóng ToDo; dịch vụ khác nhóm, phiếu cũ hơn đề xuất và đề xuất RENEWAL không bị đóng."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_payment_noshow_visitdate_mock.py",
+        "name": "Suite 25: Thanh toán tại quầy, tự chuyển No-Show, ngày phục vụ thực tế",
+        "layer": "Regression & Demo Readiness",
+        "description": "Phiếu 0đ hoàn tất tự Đã thanh toán; thu tiền mặt/thẻ cộng dồn đúng; lịch quá 2 tiếng chưa check-in thành No-Show kèm ToDo gọi lại; ngày phục vụ lấy ngày khách đến."
     }
 ]
 

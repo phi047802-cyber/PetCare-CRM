@@ -75,7 +75,8 @@ class PetCareAppointment(Document):
                 "pet": self.pet,
                 "service_type": getattr(self, "service_type", None) or "Other",
                 "service": service_id,
-                "visit_date": self.appointment_date,
+                # Ngày phục vụ là ngày khách thực sự đến, không phải ngày hẹn (khách có thể đến trễ hẹn)
+                "visit_date": frappe.utils.nowdate(),
                 "branch": getattr(self, "branch", None) or "CN-TRUNGTAM",
                 "original_price": original_price,
                 "technician": valid_tech,

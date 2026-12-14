@@ -80,3 +80,6 @@ BRANCH_DETAILS = {
     "CN-THUDUC": {"name": "Chi nhánh Thủ Đức", "address": "78 Võ Văn Ngân, TP. Thủ Đức", "phone": "028.3888.2222"},
     "CN-BINHTHANH": {"name": "Chi nhánh Bình Thạnh", "address": "90 Phan Đăng Lưu, Q. Bình Thạnh, TP.HCM", "phone": "028.3888.3333"},
 }
+
+# Lịch hẹn quá giờ hẹn bao nhiêu tiếng mà chưa check-in thì chuyển No-Show (chốt 14/12/2026).
+NO_SHOW_GRACE_HOURS: int = 2
