@@ -219,7 +219,7 @@ class TestAllApiFunctions(unittest.TestCase):
 
         mock_frappe.db.exists = fake_exists
 
-        def fake_get_value(doctype, filters, fieldname=None, as_dict=False):
+        def fake_get_value(doctype, filters, fieldname=None, as_dict=False, **kwargs):
             if as_dict:
                 if doctype == "PetCare Service":
                     return {
@@ -244,6 +244,56 @@ class TestAllApiFunctions(unittest.TestCase):
         mock_frappe.db.get_all = MagicMock(return_value=[])
         mock_frappe.get_all = MagicMock(return_value=[])
         mock_frappe.get_list = MagicMock(return_value=[])
+
+        class _FakeQbExpr:
+            def __and__(self, other):
+                return self
+
+            def __or__(self, other):
+                return self
+
+        class _FakeQbField:
+            def __eq__(self, other):
+                return _FakeQbExpr()
+
+            def __ne__(self, other):
+                return _FakeQbExpr()
+
+            def __ge__(self, other):
+                return _FakeQbExpr()
+
+            def __le__(self, other):
+                return _FakeQbExpr()
+
+            def __gt__(self, other):
+                return _FakeQbExpr()
+
+            def __lt__(self, other):
+                return _FakeQbExpr()
+
+            def isnull(self):
+                return _FakeQbExpr()
+
+        class _FakeQbTable:
+            def __getattr__(self, item):
+                return _FakeQbField()
+
+        class _FakeQbQuery:
+            def select(self, *args, **kwargs):
+                return self
+
+            def where(self, *args, **kwargs):
+                return self
+
+            def for_update(self):
+                return self
+
+            def run(self, *args, **kwargs):
+                return []
+
+        mock_frappe.qb = MagicMock()
+        mock_frappe.qb.DocType = lambda *a, **kw: _FakeQbTable()
+        mock_frappe.qb.from_ = lambda *a, **kw: _FakeQbQuery()
         mock_frappe.get_doc = lambda *a, **kw: MockDoc(*a, **kw)
         mock_frappe.get_cached_doc = lambda *a, **kw: MockDoc(*a, **kw)
         mock_frappe.db.sql = MagicMock(return_value=[{
@@ -426,6 +476,7 @@ class TestAllApiFunctions(unittest.TestCase):
         up_res = api.update_recommendation_status("REC-001", "CONTACTED", notes="Khách đồng ý đặt lịch")
         self.assertTrue(up_res["success"])
 
+        mock_frappe.db.get_list.return_value = []
         scan_res = api.run_care_scan()
         self.assertTrue(scan_res["success"])
 
