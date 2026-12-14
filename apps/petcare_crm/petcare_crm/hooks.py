@@ -62,7 +62,6 @@ scheduler_events = {
 
 # List View customization
 doctype_list_js = {
-    "Care Recommendation": "petcare_crm/doctype/care_recommendation/care_recommendation.js",
     "Customer Membership": "petcare_crm/doctype/customer_membership/customer_membership.js",
 }
 
