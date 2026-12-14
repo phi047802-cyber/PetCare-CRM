@@ -1057,13 +1057,13 @@ def get_pet_recommendations(pet=None, customer=None, status=None):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 
 def run_care_intelligence_scan(check_date=None):
 
-    """Chạy quét toàn diện Care Intelligence và Retention."""
+    """Phân tích chu kỳ chăm sóc và tạo nhiệm vụ, như lịch quét hằng ngày."""
 
-    check_role_permission("Care Recommendation", "create", raise_exception=True)
+    require_any_role(ROLE_CRM_MANAGER)
     return run_care_scan(check_date)
 
 
@@ -1080,6 +1080,8 @@ def run_care_scan(check_date=None):
 
     """
 
+    require_any_role(ROLE_CRM_MANAGER)
+    check_role_permission("Care Recommendation", "create", raise_exception=True)
     _check_rate_limit("care_scan", max_requests=10, window_sec=60)
 
     from petcare_crm.utils.manual_care_scan import run_care_scan_now
@@ -1087,6 +1089,10 @@ def run_care_scan(check_date=None):
     current_d = _parse_date(check_date) if check_date else frappe.utils.getdate(frappe.utils.nowdate())
 
     result = run_care_scan_now(current_d)
+    result["pets_scanned"] = result["care_engine"].get("pets_scanned", 0)
+    result["created"] = (result["due_soon_created"] + result["at_risk_created"] + result["renewal_created"])
+    result["updated"] = result["recs_updated"]
+    result["success"] = not result["has_errors"]
 
     frappe.db.commit()
 
@@ -1111,7 +1117,8 @@ def run_daily_automation(check_date=None):
 
     from petcare_crm.tasks import daily_petcare_scan
 
-    return daily_petcare_scan()
+    current_d = _parse_date(check_date) if check_date else None
+    return daily_petcare_scan(current_date=current_d)
 
 
 
@@ -2634,6 +2641,32 @@ def _resolve_membership_plan(plan_name: str) -> str:
         if plan_name.lower() in p.name.lower() or plan_name.lower() in (p.plan_name or "").lower():
             return p.name
     return plan_name
+@frappe.whitelist(methods=["POST"])
+def register_opportunity_membership(opportunity_name, plan_name):
+    """Register from a saved, won opportunity using the shared membership flow."""
+    check_role_permission("Customer Membership", "create", raise_exception=True)
+    opportunity = frappe.get_doc("PetCare Opportunity", opportunity_name)
+    opportunity.check_permission("write")
+    if opportunity.stage != "Closed Won":
+        frappe.throw(_("Chỉ có thể đăng ký hội viên từ cơ hội Closed Won."))
+    if not opportunity.pet:
+        frappe.throw(_("Vui lòng chọn thú cưng trên cơ hội và lưu trước khi đăng ký hội viên."))
+
+    result = register_membership(opportunity.customer, opportunity.pet, plan_name)
+    membership = frappe.get_doc("Customer Membership", result["membership_name"])
+    opportunity.add_comment(
+        "Comment",
+        _("Đã đăng ký hội viên: {0}").format(
+            frappe.utils.get_link_to_form("Customer Membership", membership.name)
+        ),
+    )
+    membership.add_comment(
+        "Comment",
+        _("Đăng ký từ cơ hội: {0}").format(
+            frappe.utils.get_link_to_form("PetCare Opportunity", opportunity.name)
+        ),
+    )
+    return result
 
 
 @frappe.whitelist()
@@ -2669,6 +2702,11 @@ def register_membership(customer, pet, plan_name):
     if not frappe.db.exists("Contact", customer):
         frappe.throw(_("Không tìm thấy khách hàng '{0}'.").format(customer))
 
+    # Serialize registrations for one customer so double requests cannot create two cards.
+    frappe.db.get_value("Contact", customer, "name", for_update=True)
+
+
+
     if pet and not frappe.db.exists("Pet", pet):
         matched_p = frappe.db.get_value("Pet", {"pet_name": pet, "customer": customer}, "name")
         if matched_p:
@@ -2693,35 +2731,23 @@ def register_membership(customer, pet, plan_name):
 
     # Check duplicate active membership
 
-    dup_filters = {
-
-        "customer": customer,
-
-        "status": "Active",
-
-        "end_date": [">=", str(today_val)],
-
-    }
-
-    if pet:
-
-        dup_filters["pet"] = pet
-
-    else:
-
-        dup_filters["pet"] = ["in", ["", None]]
-
-    existing_list = frappe.db.get_list(
-
-        "Customer Membership",
-
-        filters=dup_filters,
-
-        fields=["name", "membership_plan", "balance"],
-
-        ignore_permissions=True,
-
+    # A locking read sees registrations committed while this request waited
+    # for the customer lock, even under MariaDB's repeatable-read isolation.
+    membership_table = frappe.qb.DocType("Customer Membership")
+    pet_scope = (membership_table.pet == pet) if pet else (
+        membership_table.pet.isnull() | (membership_table.pet == "")
     )
+    existing_list = (
+        frappe.qb.from_(membership_table)
+        .select(membership_table.name, membership_table.membership_plan, membership_table.balance)
+        .where(
+            (membership_table.customer == customer)
+            & (membership_table.status == "Active")
+            & (membership_table.end_date >= today_val)
+            & pet_scope
+        )
+        .for_update()
+    ).run(as_dict=True)
 
     
 
@@ -2853,10 +2879,7 @@ def register_membership(customer, pet, plan_name):
 
     )
 
-    frappe.db.commit()
-
-
-
+    # The request commits the membership and its source comments together.
     # Đồng bộ doanh thu gói hội viên sang CRM Deal cho Sales Dashboard
 
     try:
@@ -2874,6 +2897,8 @@ def register_membership(customer, pet, plan_name):
                 notes=f"Đăng ký gói hội viên '{plan.plan_name}' cho thú cưng {pet or 'Chung'}",
 
                 transaction_date=str(start),
+
+                commit=False,
 
             )
 

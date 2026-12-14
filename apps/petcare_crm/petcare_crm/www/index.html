@@ -1,7 +1,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="petcare-mode" content="standalone-preview">
-  <title>PetCare Clinic &amp; Spa — Hệ Thống CRM Chăm Sóc Thú Cưng</title>
+  <meta name="petcare-can-run-care-scan" content="{{ '1' if can_run_care_scan else '0' }}">
+  <title>PetCare</title>
   <meta name="csrf-token" content="{% if frappe and frappe.session %}{{ frappe.session.csrf_token }}{% else %}demo-preview-token{% endif %}">
   <script>
     window.frappe_csrf_token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "demo-preview-token";
@@ -99,17 +100,9 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b hairline">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-4 xl:gap-6 min-w-0">
-        <a href="#" onclick="switchTab('customer'); return false;" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-[#0D9488] text-white flex items-center justify-center shadow-xs">
-            <i data-lucide="paw-print" class="w-4 h-4" stroke-width="2"></i>
-          </div>
-          <div class="flex items-baseline gap-2 whitespace-nowrap">
-            <span class="text-sm font-bold tracking-tight text-[#1C1917]">PetCare</span>
-            <span class="mono text-[10px] uppercase tracking-widest text-[#0D9488] font-medium">Clinic &amp; Spa</span>
-          </div>
-        </a>
+    <div class="max-w-[1360px] mx-auto px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="#" onclick="switchTab('customer'); return false;" class="flex items-center shrink-0"><img src="/assets/petcare_crm/images/petcare-logo.svg" alt="PetCare" class="h-9 w-auto"></a>
 
         <nav class="hidden lg:flex items-center gap-4 xl:gap-5 h-14 text-[13px] whitespace-nowrap">
           <button type="button" onclick="switchTab('customer')" id="tab-btn-customer" class="nav-tab active h-full flex items-center gap-2 whitespace-nowrap">
@@ -423,12 +416,15 @@
           <h1 class="text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight">Theo dõi Chu kỳ &amp; Nhắc lịch Chăm sóc</h1>
         </div>
         <div class="flex items-center gap-2 text-xs whitespace-nowrap shrink-0 flex-wrap">
+          <button type="button" id="care-scan-button" hidden onclick="runCareAnalysis()" class="btn-ghost h-7 px-3 text-xs whitespace-nowrap">Chạy phân tích chăm sóc</button>
           <button type="button" onclick="filterTelemetry('ALL')" id="tel-filter-ALL" class="btn-primary h-7 px-3 text-xs whitespace-nowrap">Tất cả</button>
           <button type="button" onclick="filterTelemetry('AT_RISK')" id="tel-filter-AT_RISK" class="btn-ghost h-7 px-3 text-xs whitespace-nowrap">Quá hạn (At-Risk)</button>
           <button type="button" onclick="filterTelemetry('DUE_SOON')" id="tel-filter-DUE_SOON" class="btn-ghost h-7 px-3 text-xs whitespace-nowrap">Sắp đến hạn</button>
           <button type="button" onclick="filterTelemetry('NOMINAL')" id="tel-filter-NOMINAL" class="btn-ghost h-7 px-3 text-xs whitespace-nowrap">Ổn định</button>
         </div>
       </div>
+
+      <p id="care-scan-result" class="text-xs text-[#57534E]" role="status" aria-live="polite" hidden></p>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="surface-card p-5">
@@ -1427,7 +1423,10 @@
     let syncReady = false;
     let frappeReadMode = false;
     async function apiCall(method, args = {}, isGet = false) {
-      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity'].includes(method)) {
+      if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
+        throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
+      }
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity', 'run_care_intelligence_scan'].includes(method)) {
         throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
       }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
@@ -1455,6 +1454,7 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (data.message?.success === false || data.message?.status === 'error') {
+        if (method === 'run_care_intelligence_scan') return data.message;
         throw new Error(data.message.message || data.message.error || 'Máy chủ không hoàn tất thao tác.');
       }
       return data.message;
@@ -2896,7 +2896,36 @@
       document.getElementById('nav-alert-count').innerText = openCount;
     }
 
+    let careScanRunning = false;
+    async function runCareAnalysis() {
+      if (careScanRunning) return;
+      careScanRunning = true;
+      const button = document.getElementById('care-scan-button');
+      const status = document.getElementById('care-scan-result');
+      button.disabled = true;
+      button.textContent = 'Đang phân tích...';
+      status.hidden = false;
+      status.textContent = 'Đang phân tích lịch sử chăm sóc và cập nhật đề xuất...';
+      try {
+        const result = await apiCall('run_care_intelligence_scan');
+        status.textContent = result.message;
+        try {
+          await syncFromServer();
+        } catch (error) {
+          status.textContent += ' Chưa tải lại được dữ liệu; vui lòng tải lại trang.';
+        }
+      } catch (error) {
+        status.textContent = 'Không thể chạy phân tích: ' + error.message;
+      } finally {
+        careScanRunning = false;
+        button.disabled = false;
+        button.textContent = 'Chạy phân tích chăm sóc';
+      }
+    }
+
     function renderAll() {
+      document.getElementById('care-scan-button').hidden =
+        document.querySelector('meta[name="petcare-can-run-care-scan"]')?.content !== '1';
       updateAlertBadge();
       renderCustomerView();
       renderPosView();

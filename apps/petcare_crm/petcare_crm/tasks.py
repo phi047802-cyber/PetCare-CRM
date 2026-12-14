@@ -53,7 +53,7 @@ def check_expiring_memberships(today: Optional[date] = None) -> int:
     return res.get("recs_created", 0)
 
 
-def daily_petcare_scan() -> Dict[str, Any]:
+def daily_petcare_scan(current_date: Optional[date] = None) -> Dict[str, Any]:
     """
     Main daily job — được gọi tự động hàng ngày bởi Frappe Scheduler.
     Chạy toàn bộ chu trình tự động hóa:
@@ -65,7 +65,7 @@ def daily_petcare_scan() -> Dict[str, Any]:
     frappe.logger("petcare_crm").info(
         f"[PetCare Daily Scan] Bắt đầu lúc {frappe.utils.now()}"
     )
-    today = frappe.utils.getdate(frappe.utils.nowdate())
+    today = frappe.utils.getdate(current_date or frappe.utils.nowdate())
 
     results = AutomationCoordinator.run_all_automations(current_date=today)
 

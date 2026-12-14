@@ -92,6 +92,7 @@ def sync_transaction_to_crm_deal(
     transaction_date=None,
     deal_type="Won",
     lead_name=None,
+    commit=True,
 ):
     """
     Tự động ghi nhận/đồng bộ một giao dịch doanh thu PetCare sang CRM Deal trong Frappe CRM.
@@ -153,7 +154,8 @@ def sync_transaction_to_crm_deal(
         })
 
         deal.insert(ignore_permissions=True)
-        frappe.db.commit()
+        if commit:
+            frappe.db.commit()
         return deal.name
     except Exception as e:
         frappe.logger("petcare_crm").warning(f"Failed to sync CRM Deal: {e}")
