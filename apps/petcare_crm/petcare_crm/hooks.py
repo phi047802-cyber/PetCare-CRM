@@ -42,6 +42,20 @@ fixtures = [
                 ],
             ]
         ],
+    },
+    {
+        "doctype": "Print Format",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "PetCare - Phiếu đăng ký hội viên",
+                    "PetCare - Phiếu dịch vụ & thanh toán",
+                    "PetCare - Phiếu hẹn chăm sóc",
+                ],
+            ]
+        ],
     }
 ]
 

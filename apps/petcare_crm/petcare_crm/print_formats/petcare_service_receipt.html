@@ -1,0 +1,44 @@
+{% set customer = frappe.get_doc("Contact", doc.customer) if doc.customer else none %}
+{% set pet = frappe.get_doc("Pet", doc.pet) if doc.pet else none %}
+{% set service = frappe.get_doc("PetCare Service", doc.service) if doc.service else none %}
+{% set membership = frappe.get_doc("Customer Membership", doc.membership) if doc.membership else none %}
+<div class="pc-document">
+  <header class="pc-header">
+    <img class="pc-logo" src="/assets/petcare_crm/images/petcare-logo.svg" alt="PetCare">
+    <div class="pc-brand-note">TIẾP NHẬN DỊCH VỤ<br><span>PHIẾU GIAO DỊCH CRM</span></div>
+  </header>
+  <div class="pc-title-row">
+    <div><p class="pc-eyebrow">DỊCH VỤ THÚ CƯNG</p><h1>Phiếu dịch vụ &amp; thanh toán</h1><p class="pc-subtitle">Đây là phiếu giao dịch của hệ thống CRM, không phải hóa đơn thuế.</p></div>
+    <div class="pc-code"><small>MÃ PHIẾU</small><strong>{{ doc.name }}</strong></div>
+  </div>
+  <section class="pc-grid">
+    <div class="pc-card"><small>KHÁCH HÀNG</small><strong>{{ customer.full_name or customer.first_name if customer else doc.customer or '—' }}</strong>
+      {% if customer and (customer.phone or customer.mobile_no) %}<span>{{ customer.phone or customer.mobile_no }}</span>{% endif %}
+    </div>
+    <div class="pc-card"><small>THÚ CƯNG</small><strong>{{ pet.pet_name if pet else doc.pet or '—' }}</strong>
+      {% if pet %}<span>{{ pet.species or '' }}{% if pet.breed %} · {{ pet.breed }}{% endif %}{% if doc.weight_kg %} · {{ doc.weight_kg }} kg{% endif %}</span>{% endif %}
+    </div>
+  </section>
+  <section class="pc-section">
+    <h2>Chi tiết tiếp nhận</h2>
+    <table><tbody>
+      <tr><th>Ngày sử dụng</th><td>{{ doc.get_formatted('visit_date') if doc.visit_date else '—' }}</td><th>Chi nhánh</th><td>{{ doc.branch or '—' }}</td></tr>
+      <tr><th>Dịch vụ</th><td>{{ service.service_name if service else doc.service_type or '—' }}</td><th>Loại dịch vụ</th><td>{{ doc.service_type or '—' }}</td></tr>
+      <tr><th>Nhân viên phụ trách</th><td>{{ frappe.db.get_value('User', doc.technician, 'full_name') or doc.technician if doc.technician else '—' }}</td><th>Trạng thái</th><td>{{ doc.status or '—' }}</td></tr>
+      {% if membership %}<tr><th>Gói hội viên</th><td colspan="3">{{ membership.name }}{% if doc.benefit_used %} · Quyền lợi dùng: {{ doc.benefit_used }}{% endif %}</td></tr>{% endif %}
+    </tbody></table>
+    {% if doc.notes %}<div class="pc-notes"><strong>Ghi chú:</strong> {{ doc.notes }}</div>{% endif %}
+  </section>
+  <section class="pc-section">
+    <h2>Thanh toán</h2>
+    <table class="pc-money"><tbody>
+      <tr><td>Giá niêm yết</td><td>{{ doc.get_formatted('original_price') }}</td></tr>
+      <tr><td>Giảm giá / quyền lợi</td><td>− {{ doc.get_formatted('discount_amount') }}</td></tr>
+      <tr class="pc-total"><th>Thành tiền</th><th>{{ doc.get_formatted('final_price') }}</th></tr>
+      <tr><td>Đã thanh toán</td><td>{{ doc.get_formatted('paid_amount') }}</td></tr>
+      <tr><td>Trạng thái thanh toán</td><td><strong>{{ doc.payment_status or 'Chưa cập nhật' }}</strong></td></tr>
+    </tbody></table>
+  </section>
+  <div class="pc-signatures"><div>Khách hàng<br><small>(Ký và ghi rõ họ tên)</small></div><div>Nhân viên PetCare<br><small>(Xác nhận giao dịch)</small></div></div>
+  <footer class="pc-footer"><span>PetCare · Cảm ơn Quý khách đã tin tưởng</span><span>Phiếu giao dịch CRM · Không thay thế chứng từ kế toán</span></footer>
+</div>

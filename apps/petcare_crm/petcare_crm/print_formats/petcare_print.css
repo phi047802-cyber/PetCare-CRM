@@ -1,0 +1,46 @@
+@page { size: A4; margin: 12mm; }
+* { box-sizing: border-box; }
+body { color: #24343a; font-family: Arial, "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.45; }
+.pc-document { max-width: 190mm; margin: 0 auto; }
+.pc-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #208f83; }
+.pc-logo { width: 165px; height: auto; }
+.pc-brand-note { color: #64777b; font-size: 8pt; line-height: 1.65; letter-spacing: 1px; text-align: right; }
+.pc-brand-note span, .pc-eyebrow { color: #168a80; font-weight: 700; letter-spacing: 1.1px; }
+.pc-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 0 12px; }
+.pc-title-row h1 { margin: 3px 0 0; color: #20343a; font-size: 21pt; line-height: 1.2; }
+.pc-eyebrow { margin: 0; font-size: 8pt; }
+.pc-subtitle { margin: 6px 0 0; color: #697b7e; font-size: 8.5pt; }
+.pc-code { min-width: 130px; padding: 9px 12px; border: 1px solid #d8e6e3; border-radius: 8px; background: #f5fbf9; }
+.pc-code small, .pc-card small, .pc-price small, .pc-appointment-date small { display: block; color: #718286; font-size: 7.5pt; letter-spacing: .6px; }
+.pc-code strong { display: block; margin-top: 3px; color: #167f75; font-size: 10pt; overflow-wrap: anywhere; }
+.pc-status { margin: 2px 0 12px; padding: 8px 11px; border-radius: 6px; background: #eff8f5; color: #3f625f; }
+.pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.pc-grid-three { grid-template-columns: repeat(3, 1fr); }
+.pc-card { min-height: 62px; padding: 10px 12px; border: 1px solid #e1e9e7; border-radius: 7px; }
+.pc-card strong { display: block; margin-top: 4px; color: #273a40; font-size: 10pt; }
+.pc-card span { display: block; margin-top: 2px; color: #627579; font-size: 8.5pt; }
+.pc-section { margin-top: 17px; }
+.pc-section h2 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #dce7e5; color: #207f76; font-size: 11pt; }
+.pc-plan { display: flex; justify-content: space-between; gap: 16px; padding: 12px; border: 1px solid #dce9e6; border-left: 3px solid #26968a; border-radius: 6px; background: #f8fcfb; }
+.pc-plan strong, .pc-price strong { display: block; margin-top: 3px; font-size: 12pt; }
+.pc-plan p { margin: 5px 0 0; color: #637478; }
+.pc-price { min-width: 115px; text-align: right; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 8px; border: 1px solid #e2e9e7; text-align: left; vertical-align: top; }
+thead th { background: #f1f7f5; color: #385853; font-weight: 700; }
+td strong { color: #207f76; }
+.pc-money td:last-child, .pc-money th:last-child { width: 34%; text-align: right; }
+.pc-money .pc-total th { border-top: 2px solid #9fcac2; background: #f1f8f6; color: #176f67; font-size: 11pt; }
+.pc-empty, .pc-notes { color: #687a7d; }
+.pc-notes { margin-top: 9px; padding: 9px 11px; border-radius: 5px; background: #f6f8f7; }
+.pc-balance { display: flex; justify-content: space-between; margin-top: 12px; padding: 11px 13px; border-radius: 7px; background: #edf7f4; color: #375c57; }
+.pc-balance strong { color: #167f75; font-size: 12pt; }
+.pc-appointment-date { display: flex; align-items: center; gap: 12px; margin: 8px 0 16px; padding: 14px; border: 1px solid #d6e8e4; border-radius: 8px; background: #f2faf7; }
+.pc-appointment-date small { margin-right: auto; }
+.pc-appointment-date strong { color: #147b72; font-size: 16pt; }
+.pc-appointment-date span { color: #4c6867; font-size: 12pt; }
+.pc-reminder { margin-top: 16px; padding: 12px; border-left: 3px solid #d6a34d; border-radius: 4px; background: #fff9ed; color: #6d5a39; }
+.pc-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; text-align: center; font-weight: 700; }
+.pc-signatures small { color: #7b898b; font-weight: 400; }
+.pc-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 8px; border-top: 1px solid #e0e8e6; color: #748386; font-size: 7.5pt; }
+@media print { .pc-document { max-width: none; } .pc-section, .pc-card, .pc-plan, table { break-inside: avoid; } }
