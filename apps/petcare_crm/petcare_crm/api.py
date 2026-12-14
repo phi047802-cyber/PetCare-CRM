@@ -1074,29 +1074,23 @@ def run_care_scan(check_date=None):
 
     """
 
-    T26 & C3: Chạy thủ công toàn bộ quét care recommendation.
+    Chạy thủ công quét chăm sóc (DUE_SOON / AT_RISK / RENEWAL + việc theo dõi).
 
-    Dùng trên Frappe Desk để test trước khi có scheduler.
+    Dùng cùng bộ máy với job hằng ngày nên kết quả trên giao diện trùng với scheduler.
 
     """
 
     _check_rate_limit("care_scan", max_requests=10, window_sec=60)
 
-    from petcare_crm.utils.frappe_recommendation_engine import generate_all_recommendations
+    from petcare_crm.utils.manual_care_scan import run_care_scan_now
 
-    current_d = _parse_date(check_date) if check_date else date.today()
+    current_d = _parse_date(check_date) if check_date else frappe.utils.getdate(frappe.utils.nowdate())
 
-    result = generate_all_recommendations(current_d)
+    result = run_care_scan_now(current_d)
 
-    return {
+    frappe.db.commit()
 
-        "success": True,
-
-        "message": f"Đã tạo {result['created']} recommendations mới.",
-
-        **result
-
-    }
+    return result
 
 
 

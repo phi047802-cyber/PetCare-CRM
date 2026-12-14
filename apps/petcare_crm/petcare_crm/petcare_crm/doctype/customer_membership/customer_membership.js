@@ -91,8 +91,60 @@ frappe.ui.form.on('Customer Membership', {
                 }, __('Xác Nhận Gia Hạn Thẻ'), __('Gia Hạn'));
             }, __('Hành Động'));
         }
+    },
+
+    // Chọn gói -> tự kéo quyền lợi và ngày hết hạn từ Membership Plan (không phải gõ tay từng dòng)
+    membership_plan(frm) {
+        if (!frm.doc.membership_plan) return;
+        frappe.db.get_doc('Membership Plan', frm.doc.membership_plan).then(plan => {
+            const fill = () => {
+                frm.clear_table('benefits');
+                (plan.benefits || []).forEach(pb => {
+                    if (!pb.benefit_type) return;
+                    const total = cint(pb.total_quantity);
+                    frm.add_child('benefits', {
+                        benefit_type: pb.benefit_type,
+                        total_quantity: total,
+                        used_quantity: 0,
+                        remaining_quantity: total,
+                        discount_type: pb.discount_type || 'FREE',
+                        discount_value: flt(pb.discount_value)
+                    });
+                });
+                frm.refresh_field('benefits');
+                petcare_set_end_date_from_plan(frm, plan);
+                frappe.show_alert({
+                    message: __('Đã lấy {0} quyền lợi từ gói {1}', [(plan.benefits || []).length, plan.name]),
+                    indicator: 'green'
+                });
+            };
+            const has_used = (frm.doc.benefits || []).some(b => cint(b.used_quantity) > 0);
+            if (has_used) {
+                frappe.msgprint(__('Thẻ đã dùng quyền lợi nên không tự thay bảng quyền lợi. Muốn đổi gói, hãy dùng Gia Hạn Hội Viên.'));
+                return;
+            }
+            if ((frm.doc.benefits || []).length) {
+                frappe.confirm(__('Thay bảng quyền lợi hiện tại bằng quyền lợi của gói {0}?', [plan.name]), fill);
+            } else {
+                fill();
+            }
+        });
+    },
+
+    start_date(frm) {
+        if (!frm.doc.membership_plan || !frm.doc.start_date) return;
+        frappe.db.get_value('Membership Plan', frm.doc.membership_plan, 'duration_months').then(r => {
+            petcare_set_end_date_from_plan(frm, r.message || {});
+        });
     }
 });
+
+function petcare_set_end_date_from_plan(frm, plan) {
+    const months = cint(plan && plan.duration_months);
+    if (frm.doc.start_date && months > 0) {
+        frm.set_value('end_date', frappe.datetime.add_months(frm.doc.start_date, months));
+    }
+}
 
 frappe.listview_settings['Customer Membership'] = {
     filters: [],

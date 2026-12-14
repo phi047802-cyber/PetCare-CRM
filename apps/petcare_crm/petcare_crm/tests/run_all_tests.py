@@ -149,6 +149,12 @@ TEST_SUITES = [
         "name": "Suite 22: Hồi quy Care Engine — khớp nhóm dịch vụ với tên dịch vụ thật",
         "layer": "Regression & Care Intelligence",
         "description": "Phiếu lưu tên dịch vụ trong danh mục (vd. 'Grooming Toàn Diện') vẫn được bộ quét nhóm 'Grooming' nhận ra; bé Bơ chu kỳ 30 ngày, vắng 27 ngày phải ra DUE_SOON."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_plan_benefits_and_manual_scan_mock.py",
+        "name": "Suite 23: Thẻ hội viên lấy quyền lợi từ gói + nút quét chăm sóc ngay",
+        "layer": "Regression & Demo Readiness",
+        "description": "Chọn gói Bạc tự sinh 2 dòng quyền lợi chưa dùng và ngày hết hạn +3 tháng; nút quét gọi đúng CareEngineAutomation và MembershipRenewalAutomation của job hằng ngày."
     }
 ]
 
