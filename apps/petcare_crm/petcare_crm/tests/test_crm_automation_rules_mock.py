@@ -57,6 +57,29 @@ class TestCrmAutomationRules(unittest.TestCase):
             self.assertIn("created_24h_todo", res["actions"])
             mock_todo.assert_called_once()
 
+    def test_rule_a7_1_defers_to_matching_ui_assignment_rule(self):
+        lead = SimpleNamespace(name="LEAD-010", lead_name="Hồ Mỹ Duyên - 24520198",
+                               lead_source="Walk-in", lead_owner="sv@example.com",
+                               sales_team="Team Quầy", priority="Medium")
+        mock_frappe.get_all = MagicMock(return_value=[
+            {"name": "Nhắc gọi lead mới - 24520198", "assign_condition": '"24520198" in (lead_name or "")'}])
+        mock_frappe.safe_eval = lambda code, g, l: eval(code, {}, dict(l))
+        with patch.object(rules, "_ensure_rule_todo", return_value=True) as mock_todo:
+            res = rules.on_lead_after_insert(lead)
+        mock_todo.assert_not_called()
+        self.assertIn("deferred_to_assignment_rule:Nhắc gọi lead mới - 24520198", res["actions"])
+
+    def test_rule_a7_1_still_runs_when_ui_rule_does_not_match(self):
+        lead = SimpleNamespace(name="LEAD-011", lead_name="Chị Lan", lead_source="Walk-in",
+                               lead_owner="sv@example.com", sales_team="Team Quầy", priority="Medium")
+        mock_frappe.get_all = MagicMock(return_value=[
+            {"name": "Nhắc gọi lead mới - 24520198", "assign_condition": '"24520198" in (lead_name or "")'}])
+        mock_frappe.safe_eval = lambda code, g, l: eval(code, {}, dict(l))
+        with patch.object(rules, "_ensure_rule_todo", return_value=True) as mock_todo:
+            res = rules.on_lead_after_insert(lead)
+        mock_todo.assert_called_once()
+        self.assertIn("created_24h_todo", res["actions"])
+
     def test_rule_a7_1_skipped_during_import(self):
         mock_frappe.flags.in_import = True
         lead = SimpleNamespace(name="LEAD-002", sales_team=None)

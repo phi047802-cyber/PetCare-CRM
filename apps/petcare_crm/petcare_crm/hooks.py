@@ -42,6 +42,20 @@ fixtures = [
                 ],
             ]
         ],
+    },
+    {
+        "doctype": "Print Format",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "PetCare - Phiếu đăng ký hội viên",
+                    "PetCare - Phiếu dịch vụ & thanh toán",
+                    "PetCare - Phiếu hẹn chăm sóc",
+                ],
+            ]
+        ],
     }
 ]
 
@@ -62,7 +76,6 @@ scheduler_events = {
 
 # List View customization
 doctype_list_js = {
-    "Care Recommendation": "petcare_crm/doctype/care_recommendation/care_recommendation.js",
     "Customer Membership": "petcare_crm/doctype/customer_membership/customer_membership.js",
 }
 

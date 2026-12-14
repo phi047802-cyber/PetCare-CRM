@@ -1,0 +1,34 @@
+{% set customer = frappe.get_doc("Contact", doc.customer) if doc.customer else none %}
+{% set pet = frappe.get_doc("Pet", doc.pet) if doc.pet else none %}
+{% set service = frappe.get_doc("PetCare Service", doc.service) if doc.service else none %}
+<div class="pc-document">
+  <header class="pc-header">
+    <img class="pc-logo" src="/assets/petcare_crm/images/petcare-logo.svg" alt="PetCare">
+    <div class="pc-brand-note">CHĂM SÓC CÁ NHÂN HÓA<br><span>PHIẾU HẸN</span></div>
+  </header>
+  <div class="pc-title-row">
+    <div><p class="pc-eyebrow">LỊCH HẸN PETCARE</p><h1>Phiếu hẹn chăm sóc</h1></div>
+    <div class="pc-code"><small>MÃ LỊCH HẸN</small><strong>{{ doc.name }}</strong></div>
+  </div>
+  <div class="pc-appointment-date"><small>THỜI GIAN HẸN</small><strong>{{ doc.get_formatted('appointment_date') if doc.appointment_date else 'Chưa xác định' }}</strong><span>{{ doc.get_formatted('appointment_time') if doc.appointment_time else '' }}</span></div>
+  <section class="pc-grid">
+    <div class="pc-card"><small>KHÁCH HÀNG</small><strong>{{ customer.full_name or customer.first_name if customer else doc.customer or '—' }}</strong>
+      {% if customer and (customer.phone or customer.mobile_no) %}<span>{{ customer.phone or customer.mobile_no }}</span>{% endif %}
+    </div>
+    <div class="pc-card"><small>THÚ CƯNG</small><strong>{{ pet.pet_name if pet else doc.pet or '—' }}</strong>
+      {% if pet %}<span>{{ pet.species or '' }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</span>{% endif %}
+    </div>
+  </section>
+  <section class="pc-section">
+    <h2>Nội dung lịch hẹn</h2>
+    <table><tbody>
+      <tr><th>Dịch vụ</th><td>{{ service.service_name if service else doc.service_type or '—' }}</td></tr>
+      <tr><th>Nhân viên phụ trách</th><td>{{ frappe.db.get_value('User', doc.assigned_staff, 'full_name') or doc.assigned_staff if doc.assigned_staff else 'Chưa phân công' }}</td></tr>
+      <tr><th>Chi nhánh</th><td>{{ doc.branch or '—' }}</td></tr>
+      <tr><th>Trạng thái</th><td><strong>{{ doc.status or '—' }}</strong></td></tr>
+    </tbody></table>
+    {% if doc.notes %}<div class="pc-notes"><strong>Lưu ý chăm sóc:</strong> {{ doc.notes }}</div>{% endif %}
+  </section>
+  <div class="pc-reminder"><strong>Trước khi đến:</strong> Vui lòng đến sớm 5–10 phút. Nếu cần đổi lịch, liên hệ PetCare và cung cấp mã lịch hẹn ở đầu phiếu.</div>
+  <footer class="pc-footer"><span>PetCare · Đồng hành chăm sóc thú cưng</span><span>Vui lòng giữ phiếu để đối chiếu khi tiếp nhận</span></footer>
+</div>

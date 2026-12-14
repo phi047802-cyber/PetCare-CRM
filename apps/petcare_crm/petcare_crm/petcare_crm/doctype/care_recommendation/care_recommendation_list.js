@@ -18,6 +18,37 @@ frappe.listview_settings['Care Recommendation'] = {
     },
 
     onload: function(listview) {
+        if (frappe.session.user === 'Administrator' ||
+            frappe.user.has_role(['System Manager', 'PetCare Manager'])) {
+            let scanning = false;
+            listview.page.add_inner_button(__('Chạy phân tích chăm sóc'), async function() {
+                if (scanning) return;
+                scanning = true;
+                try {
+                    const response = await frappe.call({
+                        method: 'petcare_crm.api.run_care_intelligence_scan',
+                        freeze: true,
+                        freeze_message: __('Đang phân tích lịch sử chăm sóc...')
+                    });
+                    if (response.message) {
+                        frappe.msgprint({
+                            title: __('Kết quả phân tích'),
+                            indicator: response.message.success ? 'green' : 'orange',
+                            message: frappe.utils.escape_html(response.message.message)
+                        });
+                    }
+                } catch (error) {
+                    frappe.msgprint({
+                        title: __('Không thể chạy phân tích'),
+                        indicator: 'red',
+                        message: __('Vui lòng kiểm tra kết nối và quyền quản lý rồi thử lại.')
+                    });
+                } finally {
+                    scanning = false;
+                    listview.refresh();
+                }
+            });
+        }
         listview.page.add_inner_button(__('Sắp Đến Hạn'), function() {
             listview.filter_area.add([
                 ['Care Recommendation', 'recommendation_type', '=', 'DUE_SOON']

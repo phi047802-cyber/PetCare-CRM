@@ -40,6 +40,10 @@ def _ensure_petcare_desktop_icon():
     """Create or update the Frappe 16 Desktop Icon so PetCare CRM appears on /desk."""
     if not _is_real_frappe() or not frappe.db.exists("DocType", "Desktop Icon"):
         return
+    # Frappe v15 cũng có DocType "Desktop Icon" nhưng chưa có cột icon_type/link_type của v16:
+    # truy vấn theo icon_type làm `bench migrate` dừng ở after_migrate (lỗi 1054 Unknown column).
+    if not frappe.db.has_column("Desktop Icon", "icon_type"):
+        return
 
     target_props = {
         "label": "PetCare CRM",

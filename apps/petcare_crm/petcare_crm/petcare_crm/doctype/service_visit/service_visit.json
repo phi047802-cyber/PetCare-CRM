@@ -178,7 +178,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-26 13:51:00.000000",
+ "modified": "2026-12-14 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "PetCare CRM",
  "name": "Service Visit",
@@ -195,7 +195,8 @@
    "export": 1,
    "print": 1,
    "email": 1,
-   "share": 1
+   "share": 1,
+   "submit": 1
   },
   {
    "role": "PetCare Manager",
@@ -208,7 +209,8 @@
    "export": 1,
    "print": 1,
    "email": 1,
-   "share": 1
+   "share": 1,
+   "submit": 1
   },
   {
    "role": "PetCare Front Desk",
@@ -221,19 +223,21 @@
    "export": 0,
    "print": 1,
    "email": 1,
-   "share": 0
+   "share": 0,
+   "submit": 1
   },
   {
    "role": "PetCare Sales",
    "read": 1,
-   "write": 0,
+   "write": 1,
    "create": 1,
    "delete": 0,
    "report": 1,
    "export": 0,
    "print": 1,
    "email": 1,
-   "share": 0
+   "share": 0,
+   "submit": 1
   },
   {
    "role": "PetCare Technician",

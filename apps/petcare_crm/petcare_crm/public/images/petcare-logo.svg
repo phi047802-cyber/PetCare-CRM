@@ -1,15 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="56" viewBox="0 0 212 56" role="img" aria-labelledby="title desc">
+  <title id="title">PetCare</title>
+  <desc id="desc">Biểu tượng dấu chân thú cưng màu xanh ngọc và tên PetCare</desc>
   <defs>
-    <linearGradient id="pc-bg" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0D9488"/>
-      <stop offset="100%" stop-color="#0F766E"/>
+    <linearGradient id="tile" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55B5A8"/>
+      <stop offset="1" stop-color="#187F78"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#pc-bg)"/>
-  <circle cx="21" cy="24" r="4.2" fill="#FFFFFF"/>
-  <circle cx="32" cy="18.5" r="4.2" fill="#FFFFFF"/>
-  <circle cx="43" cy="24" r="4.2" fill="#FFFFFF"/>
-  <circle cx="17.5" cy="34.5" r="3.6" fill="#FFFFFF" fill-opacity="0.95"/>
-  <path d="M32 27.5C25.2 27.5 20.5 33.1 20.5 39.2C20.5 44.3 24.4 47.5 28.8 47.5C30.4 47.5 31.3 46.9 32 46.9C32.7 46.9 33.6 47.5 35.2 47.5C39.6 47.5 43.5 44.3 43.5 39.2C43.5 33.1 38.8 27.5 32 27.5Z" fill="#FFFFFF"/>
-  <path d="M32 33.5V41.5M28 37.5H36" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="2" y="2" width="52" height="52" rx="17" fill="url(#tile)"/>
+  <g fill="#fff">
+    <ellipse cx="17.2" cy="19.1" rx="4.1" ry="5.2" transform="rotate(-27 17.2 19.1)"/>
+    <ellipse cx="27.9" cy="15.9" rx="4.1" ry="5.2" transform="rotate(-8 27.9 15.9)"/>
+    <ellipse cx="38.4" cy="20.1" rx="4.1" ry="5.2" transform="rotate(22 38.4 20.1)"/>
+    <path d="M27.8 25.1c-3.2 0-5.1 2.6-7.2 5.2-2.2 2.8-3.8 5.3-2.7 8 1.1 2.7 4 2.8 6.9 2.1 1.2-.3 2.1-.5 3-.5s1.8.2 3 .5c2.9.7 5.8.6 6.9-2.1 1.1-2.7-.5-5.2-2.7-8-2.1-2.6-4-5.2-7.2-5.2Z"/>
+  </g>
+  <text x="68" y="37" fill="#20343A" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="-1.1">Pet<tspan fill="#168A80">Care</tspan></text>
 </svg>

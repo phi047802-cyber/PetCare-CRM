@@ -152,6 +152,41 @@ def _dispatch_won_webhook(doc: Any) -> Dict[str, Any]:
         return {"dispatched": False, "error": str(exc), "payload": payload}
 
 
+def _matching_ui_assignment_rule(doctype: str, doc: Any) -> Optional[str]:
+    """
+    Tên Assignment Rule (cấu hình trên giao diện, không code) đang bật và khớp điều kiện với doc.
+
+    Frappe chỉ áp Assignment Rule khi bản ghi CHƯA được giao việc. Rule A7-1 chạy ở after_insert,
+    TRƯỚC Assignment Rule (on_update), nên nếu A7-1 tạo ToDo trước thì Assignment Rule bị bỏ qua.
+    Khi có Assignment Rule khớp, A7-1 nhường cho rule đó: rule cấu hình trên giao diện được ưu tiên.
+    Điều kiện được đánh giá như Frappe làm: biểu thức Python với các trường của bản ghi là biến
+    (vd. "24520198" in (lead_name or "")).
+    """
+    if not frappe or not hasattr(frappe, "get_all"):
+        return None
+    try:
+        rules = frappe.get_all(
+            "Assignment Rule",
+            filters={"document_type": doctype, "disabled": 0},
+            fields=["name", "assign_condition"],
+        )
+        if not isinstance(rules, list):
+            return None
+        values = doc.as_dict() if hasattr(doc, "as_dict") else dict(vars(doc))
+        for rule in rules:
+            condition = (rule.get("assign_condition") or "").strip()
+            if not condition:
+                continue
+            try:
+                if frappe.safe_eval(condition, None, values):
+                    return rule.get("name")
+            except Exception:
+                continue
+    except Exception:
+        return None
+    return None
+
+
 def on_lead_after_insert(doc: Any, method: Optional[str] = None) -> Dict[str, Any]:
     """Rule A7-1: Lead mới tạo -> tự phân Sales Team (nếu trống) + giao ToDo gọi trong 24h."""
     if getattr(frappe.flags, "in_import", False) or getattr(frappe.flags, "in_migrate", False):
@@ -164,6 +199,11 @@ def on_lead_after_insert(doc: Any, method: Optional[str] = None) -> Dict[str, An
             frappe.db.set_value("PetCare Lead", doc.name, "sales_team", assigned_team, update_modified=False)
             doc.sales_team = assigned_team
             actions.append(f"assigned_team:{assigned_team}")
+
+    ui_rule = _matching_ui_assignment_rule("PetCare Lead", doc)
+    if ui_rule:
+        actions.append(f"deferred_to_assignment_rule:{ui_rule}")
+        return {"rule": "A7-1", "actions": actions}
 
     due = date.today() + timedelta(days=1)
     owner = getattr(doc, "lead_owner", None) or "Administrator"

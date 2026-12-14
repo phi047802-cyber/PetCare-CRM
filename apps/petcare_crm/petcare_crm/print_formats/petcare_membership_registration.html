@@ -1,0 +1,46 @@
+{% set customer = frappe.get_doc("Contact", doc.customer) if doc.customer else none %}
+{% set pet = frappe.get_doc("Pet", doc.pet) if doc.pet else none %}
+{% set plan = frappe.get_doc("Membership Plan", doc.membership_plan) if doc.membership_plan else none %}
+<div class="pc-document">
+  <header class="pc-header">
+    <img class="pc-logo" src="/assets/petcare_crm/images/petcare-logo.svg" alt="PetCare">
+    <div class="pc-brand-note">HỒ SƠ HỘI VIÊN<br><span>PHIẾU ĐĂNG KÝ</span></div>
+  </header>
+  <div class="pc-title-row">
+    <div><p class="pc-eyebrow">THÔNG TIN HỘI VIÊN</p><h1>Phiếu đăng ký hội viên</h1></div>
+    <div class="pc-code"><small>MÃ HỒ SƠ</small><strong>{{ doc.name }}</strong></div>
+  </div>
+  <div class="pc-status">Trạng thái: <strong>{{ doc.status or 'Chưa cập nhật' }}</strong></div>
+  <section class="pc-grid">
+    <div class="pc-card"><small>KHÁCH HÀNG</small><strong>{{ customer.full_name or customer.first_name if customer else doc.customer or '—' }}</strong>
+      {% if customer and customer.phone %}<span>{{ customer.phone }}</span>{% elif customer and customer.mobile_no %}<span>{{ customer.mobile_no }}</span>{% endif %}
+    </div>
+    <div class="pc-card"><small>THÚ CƯNG</small><strong>{{ pet.pet_name if pet else doc.pet or '—' }}</strong>
+      {% if pet %}<span>{{ pet.species or '' }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</span>{% endif %}
+    </div>
+  </section>
+  <section class="pc-section">
+    <h2>Gói hội viên</h2>
+    <div class="pc-plan">
+      <div><small>GÓI</small><strong>{{ plan.plan_name if plan else doc.membership_plan or '—' }}</strong>
+        {% if plan and plan.description %}<p>{{ plan.description }}</p>{% endif %}
+      </div>
+      <div class="pc-price"><small>GIÁ GÓI</small><strong>{% if plan %}{{ plan.get_formatted('price') }}{% else %}—{% endif %}</strong></div>
+    </div>
+    <div class="pc-grid pc-grid-three">
+      <div class="pc-card"><small>NGÀY BẮT ĐẦU</small><strong>{{ doc.get_formatted('start_date') if doc.start_date else '—' }}</strong></div>
+      <div class="pc-card"><small>NGÀY KẾT THÚC</small><strong>{{ doc.get_formatted('end_date') if doc.end_date else '—' }}</strong></div>
+      <div class="pc-card"><small>CHI NHÁNH</small><strong>{{ doc.branch or '—' }}</strong></div>
+    </div>
+  </section>
+  <section class="pc-section">
+    <h2>Quyền lợi đăng ký</h2>
+    {% if doc.benefits %}
+    <table><thead><tr><th>Quyền lợi</th><th>Tổng lượt</th><th>Đã dùng</th><th>Còn lại</th></tr></thead><tbody>
+      {% for benefit in doc.benefits %}<tr><td>{{ benefit.benefit_type or '—' }}</td><td>{{ benefit.total_quantity or 0 }}</td><td>{{ benefit.used_quantity or 0 }}</td><td><strong>{{ benefit.remaining_quantity or 0 }}</strong></td></tr>{% endfor %}
+    </tbody></table>
+    {% else %}<p class="pc-empty">Gói hội viên chưa có quyền lợi chi tiết.</p>{% endif %}
+  </section>
+  <div class="pc-balance"><span>Số dư tài khoản hội viên</span><strong>{{ doc.get_formatted('balance') }}</strong></div>
+  <footer class="pc-footer"><span>PetCare · Đồng hành chăm sóc thú cưng</span><span>Phiếu thông tin CRM · Không thay thế chứng từ kế toán</span></footer>
+</div>
