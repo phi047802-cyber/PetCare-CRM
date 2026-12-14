@@ -155,6 +155,12 @@ TEST_SUITES = [
         "name": "Suite 23: Thẻ hội viên lấy quyền lợi từ gói + nút quét chăm sóc ngay",
         "layer": "Regression & Demo Readiness",
         "description": "Chọn gói Bạc tự sinh 2 dòng quyền lợi chưa dùng và ngày hết hạn +3 tháng; nút quét gọi đúng CareEngineAutomation và MembershipRenewalAutomation của job hằng ngày."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_recommendation_fulfillment_mock.py",
+        "name": "Suite 24: Đề xuất chăm sóc tự đóng khi khách đã quay lại",
+        "layer": "Regression & Care Intelligence",
+        "description": "Bơ grooming 14/12 thì đề xuất 'sắp đến chu kỳ Grooming' chuyển CONVERTED kèm ghi chú [Tự đóng] và đóng ToDo; dịch vụ khác nhóm, phiếu cũ hơn đề xuất và đề xuất RENEWAL không bị đóng."
     }
 ]
 

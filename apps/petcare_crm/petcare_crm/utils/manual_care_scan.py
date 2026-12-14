@@ -17,13 +17,15 @@ def summarize_care_scan(care: Dict[str, Any], renewal: Dict[str, Any]) -> Dict[s
     due = int(care.get("due_soon_created") or 0)
     risk = int(care.get("at_risk_created") or 0)
     updated = int(care.get("recs_updated") or 0)
+    closed = int(care.get("recs_closed") or 0)
     renew = int(renewal.get("recs_created") or 0)
     tasks = int(care.get("tasks_created") or 0) + int(renewal.get("tasks_created") or 0)
     errors = list(care.get("errors") or []) + list(renewal.get("errors") or [])
     message = (
         f"Đã quét {int(care.get('pets_scanned') or 0)} thú cưng: "
         f"{due} Sắp đến hạn, {risk} Nguy cơ rời bỏ, {renew} Cần gia hạn mới; "
-        f"{updated} đề xuất cập nhật; {tasks} việc theo dõi mới."
+        f"{updated} đề xuất cập nhật; {closed} đề xuất tự đóng vì khách đã quay lại; "
+        f"{tasks} việc theo dõi mới."
     )
     if errors:
         message += f" Có {len(errors)} lỗi, xem Error Log."
@@ -36,6 +38,7 @@ def summarize_care_scan(care: Dict[str, Any], renewal: Dict[str, Any]) -> Dict[s
         "at_risk_created": risk,
         "renewal_created": renew,
         "recs_updated": updated,
+        "recs_closed": closed,
         "tasks_created": tasks,
         "errors": errors,
         "care_engine": care,

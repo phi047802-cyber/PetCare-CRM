@@ -61,6 +61,22 @@ class ServiceVisit(Document):
         """Giữ tương thích với code gọi trực tiếp on_submit (kiểm thử giả lập)."""
         self.before_submit()
 
+    def on_change(self):
+        """Phiếu hoàn tất thì đóng đề xuất chăm sóc cùng nhóm dịch vụ đang mở (khách đã quay lại).
+
+        on_change chạy sau cả lưu (phiếu tạo từ cổng tiếp nhận, docstatus=0) lẫn nộp (Submit).
+        Lỗi ở bước này chỉ ghi log, không chặn việc lưu phiếu.
+        """
+        if getattr(self, "status", None) != "Completed" or getattr(self, "docstatus", 0) == 2:
+            return
+        if not getattr(self, "pet", None):
+            return
+        try:
+            from petcare_crm.utils.recommendation_fulfillment import close_fulfilled_for_visit
+            close_fulfilled_for_visit(self.pet, self.service_type, self.visit_date, self.name)
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), "Tự đóng đề xuất chăm sóc")
+
     def before_cancel(self):
         """Đặt trạng thái Cancelled trước khi ghi DB, để phiếu hủy không còn bị tính doanh thu."""
         self.status = "Cancelled"

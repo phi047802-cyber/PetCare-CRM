@@ -482,6 +482,14 @@ class CareEngineAutomation:
 
         from petcare_crm.utils.frappe_recommendation_engine import generate_and_save_recommendation
 
+        # Đóng trước các đề xuất đã hết hiệu lực vì khách đã quay lại dùng dịch vụ
+        recs_closed = 0
+        try:
+            from petcare_crm.utils.recommendation_fulfillment import sweep_fulfilled_recommendations
+            recs_closed = len(sweep_fulfilled_recommendations())
+        except Exception as e:
+            _log_error("CareEngineAutomation Sweep Error", str(e))
+
         all_pets = frappe.db.get_list("Pet", fields=["name", "customer"], ignore_permissions=True, limit_page_length=0)
         due_soon_created = 0
         at_risk_created = 0
@@ -563,6 +571,7 @@ class CareEngineAutomation:
             "at_risk_count": at_risk_created,
             "recs_created": due_soon_created + at_risk_created,
             "recs_updated": recs_updated,
+            "recs_closed": recs_closed,
             "tasks_created": tasks_created,
             "tasks_existing": tasks_existing,
             "errors": errors,
