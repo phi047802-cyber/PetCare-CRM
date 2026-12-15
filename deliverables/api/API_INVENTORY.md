@@ -5,7 +5,7 @@
 > **Nền tảng**: Frappe Framework v15, Python, MariaDB
 > **Giao thức**: REST API & Whitelisted RPC  
 > **Mã tài liệu**: `DOC-API-INVENTORY-2026`  
-> **Tổng số API Whitelisted thực tế**: **60 endpoints** (52 yêu cầu xác thực + 8 Public Guest được bảo vệ)
+> **Tổng số API Whitelisted thực tế**: **65 endpoints** (57 yêu cầu xác thực + 8 Public Guest được bảo vệ)
 > **Kiểm chứng**: Tên API, chữ ký tham số và trạng thái Guest được trích trực tiếp từ `petcare_crm/api.py` bằng AST.
 
 ---
@@ -13,7 +13,7 @@
 ## 1. NGUYÊN TẮC QUẢN TRỊ AN TOÀN & BẢO VỆ TOKEN
 1. **Không bao giờ đưa Credential thật vào tài liệu**: Mọi cú pháp cURL, Postman Collection và Environment mẫu đều dùng placeholder dạng biến môi trường: `{{base_url}}`, `{{api_key}}`, `{{api_secret}}`.
 2. **Phân biệt rạch ròi REST Method & Quyền truy cập**:
-   * **Authenticated Endpoints (51 APIs)**: Bắt buộc phiên đăng nhập Session Cookie hoặc Token Header `Authorization: token {{api_key}}:{{api_secret}}`, sau đó kiểm tra backend RBAC.
+   * **Authenticated Endpoints (57 APIs)**: Bắt buộc phiên đăng nhập Session Cookie hoặc Token Header `Authorization: token {{api_key}}:{{api_secret}}`, sau đó kiểm tra backend RBAC.
    * **Public Guest Endpoints (8 APIs)**: Được phép truy cập không cần đăng nhập; cơ chế bảo vệ tùy luồng gồm **Rate Limiting/Honeypot** cho form công khai, **session hoặc token có kiểm tra ownership** cho Owner Portal, và **HMAC-SHA256** cho webhook.
 3. **Phân loại Trạng thái Kiểm chứng**:
    * `[VERIFIED LOCAL]`: Đã được kiểm tra bằng bộ test local và hợp đồng mã nguồn.
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. MA TRẬN 57 ENDPOINTS WHITELISTED CHI TIẾT
+## 2. MA TRẬN 65 ENDPOINTS WHITELISTED CHI TIẾT
 
 | STT | Tên API | URL Method Frappe | HTTP Method | Quyền / Roles | Tham số đầu vào (Inputs) | Cấu trúc phản hồi (Output Schema) | Tác động dữ liệu (Side Effects) | Mã lỗi thường gặp | Bộ Test kiểm chứng | Trạng thái bảo mật |
 | :---: | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -89,6 +89,7 @@
 | **62** | `register_opportunity_membership` | `/api/method/petcare_crm.api.register_opportunity_membership` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | opportunity_name (req), plan_name (req) | `{success: true, membership_name: 'MEM-...'}` | Đăng ký từ cơ hội Closed Won; sao chép quyền lợi và ghi liên kết trong timeline hai bản ghi | `ValidationError / PermissionError` | `test_membership_care_journey_live.py` | Kiểm tra quyền sửa cơ hội và quyền tạo hội viên |
 | **63** | `record_service_visit_payment` | `/api/method/petcare_crm.api.record_service_visit_payment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | visit_id (req), payment_method (opt, Cash/Card, default=Cash), amount (opt, default=số còn phải trả) | `{success, visit_id, payment_status, paid_amount, remaining, already_paid}` | Ghi nhận thu tiền tại quầy (tiền mặt / quẹt thẻ) cho phiếu đã hoàn tất; chuyển khoản dùng VietQR + payment_webhook | `ValidationError / PermissionError` | `test_payment_noshow_visitdate_mock.py` | Authorization contract verified by AST |
 | **64** | `run_no_show_check` | `/api/method/petcare_crm.api.run_no_show_check` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | (không có) | `{success, checked, marked_no_show, tasks_created, appointments, message}` | Chạy ngay quy tắc vắng hẹn (quá 2 tiếng sau giờ hẹn → No-Show + ToDo gọi lại), cùng hàm với job hằng giờ | `PermissionError` | `test_payment_noshow_visitdate_mock.py` | Authorization contract verified by AST |
+| **65** | `get_walk_in_preflight` | `/api/method/petcare_crm.api.get_walk_in_preflight` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | customer (req), pet (req), service (req) | `{open_visits, benefit_status, membership, service_type}` | Chỉ đọc CSDL: kiểm tra phiếu mở trong ngày (cảnh báo trùng) và trạng thái quyền lợi hội viên trước khi tiếp nhận walk-in | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | RBAC read check & ownership guard |
 
 ---
 
@@ -98,10 +99,10 @@
 ┌──────────────────────────────────────────────┬──────────┐
 │ Loại truy cập                                │ Số lượng │
 ├──────────────────────────────────────────────┼──────────┤
-│ Frappe Session/Token + backend RBAC          │       56 │
+│ Frappe Session/Token + backend RBAC          │       57 │
 │ Public Guest có cơ chế bảo vệ riêng          │        8 │
 ├──────────────────────────────────────────────┼──────────┤
-│ TỔNG CỘNG                                    │       64 │
+│ TỔNG CỘNG                                    │       65 │
 └──────────────────────────────────────────────┴──────────┘
 ```
 

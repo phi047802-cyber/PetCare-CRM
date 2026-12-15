@@ -34,6 +34,19 @@ frappe.ui.form.on("Service Visit", {
                     subject: __("Phản ánh sau dịch vụ {0} ngày {1}", [frm.doc.service || "", frm.doc.visit_date || ""])
                 });
             }, __("Hành Động"));
+            if (frm.doc.docstatus === 0 && frm.doc.payment_status === 'Unpaid') {
+                frm.add_custom_button(__('Áp dụng voucher bồi thường'), function() {
+                    frappe.prompt([
+                        {fieldname: 'voucher_code', fieldtype: 'Data', label: __('Mã voucher'), reqd: 1}
+                    ], async function(values) {
+                        await frappe.call({
+                            method: 'petcare_crm.utils.compensation_service.redeem_case_voucher',
+                            args: {voucher_code: values.voucher_code.trim(), service_visit: frm.doc.name}
+                        });
+                        await frm.reload_doc();
+                    }, __('Áp dụng voucher'));
+                }, __('Hành Động'));
+            }
         }
 
         // Hủy phiếu ghi nhận nhầm và hoàn lượt quyền lợi đã cấn trừ (chỉ quản lý)

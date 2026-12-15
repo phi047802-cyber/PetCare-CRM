@@ -1219,6 +1219,19 @@ def get_portal_overview():
         ignore_permissions=True,
 
     )
+    staff_emails = set(frappe.get_all(
+        "User", filters={"user_type": "System User"}, pluck="email", limit_page_length=0
+    ))
+    pet_customers = {pet["customer"] for pet in pets_raw if pet.get("customer")}
+    contacts = [
+        contact for contact in contacts
+        if not (
+            contact.get("email_id") in staff_emails
+            and contact["name"] not in pet_customers
+            and not (contact.get("phone") or contact.get("mobile_no"))
+        )
+    ]
+    total_contacts = len(contacts)
 
     contact_map = {c["name"]: c for c in contacts}
 
@@ -4980,6 +4993,79 @@ def get_appointments(
         ignore_permissions=True,
     )
     return {"success": True, "total": len(appts), "appointments": appts}
+
+
+@frappe.whitelist(methods=["POST"])
+def get_walk_in_preflight(customer: str, pet: str, service: str) -> Dict[str, Any]:
+    """Explain duplicate visits and unavailable benefits before a walk-in is created."""
+    check_role_permission("PetCare Appointment", "read", raise_exception=True)
+    check_role_permission("Customer Membership", "read", raise_exception=True)
+    if frappe.db.get_value("Pet", pet, "customer") != customer:
+        frappe.throw(_("Thú cưng không thuộc khách hàng đã chọn."))
+
+    from petcare_crm.utils.service_operations import ServiceCatalogService
+
+    item = ServiceCatalogService.get_service(service)
+    if not item or not item.get("is_active"):
+        frappe.throw(_("Dịch vụ không tồn tại hoặc đã ngừng hoạt động."))
+
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    service_type = _appointment_service_type(item.get("service_name"), item.get("category"))
+    open_visits = frappe.get_all(
+        "PetCare Appointment",
+        filters={
+            "customer": customer, "pet": pet, "service": service,
+            "appointment_date": str(today), "status": ["in", ["Scheduled", "Checked-In", "Completed"]],
+        },
+        fields=["name", "status", "linked_service_visit"],
+        order_by="creation desc", limit_page_length=5,
+    )
+
+    cards = frappe.get_all(
+        "Customer Membership",
+        filters={"customer": customer},
+        fields=["name", "pet", "status", "start_date", "end_date"],
+        order_by="end_date desc", limit_page_length=0,
+    )
+    cards = [card for card in cards if not card.pet or card.pet == pet]
+    card_names = [card.name for card in cards]
+    benefits = frappe.get_all(
+        "Membership Benefit",
+        filters={"parent": ["in", card_names]},
+        fields=["parent", "benefit_type", "total_quantity", "used_quantity"],
+        limit_page_length=0,
+    ) if card_names else []
+    matching = {}
+    for benefit in benefits:
+        label = str(benefit.benefit_type or "").lower()
+        if label and (label in service_type.lower() or service_type.lower() in label):
+            matching.setdefault(benefit.parent, []).append(benefit)
+
+    benefit_status = "NO_MATCHING_BENEFIT"
+    selected_card = None
+    for card in cards:
+        rows = matching.get(card.name, [])
+        if not rows:
+            continue
+        if card.status != "Active" or (card.end_date and frappe.utils.getdate(card.end_date) < today):
+            if benefit_status == "NO_MATCHING_BENEFIT":
+                benefit_status = "EXPIRED" if (
+                    card.status == "Expired" or (card.end_date and frappe.utils.getdate(card.end_date) < today)
+                ) else "INACTIVE"
+            continue
+        if card.start_date and frappe.utils.getdate(card.start_date) > today:
+            continue
+        if any(int(row.total_quantity or 0) > int(row.used_quantity or 0) for row in rows):
+            benefit_status, selected_card = "AVAILABLE", card.name
+            break
+        benefit_status = "EXHAUSTED"
+
+    return {
+        "open_visits": open_visits,
+        "benefit_status": benefit_status,
+        "membership": selected_card,
+        "service_type": service_type,
+    }
 
 
 @frappe.whitelist(methods=["POST"])

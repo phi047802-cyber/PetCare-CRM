@@ -3,7 +3,7 @@
 Môi trường này dành cho thử nghiệm local, tách riêng khỏi các container khác. Dữ liệu của site được lưu trong Docker volumes `petcare-frappe-local_sites` và `petcare-frappe-local_db-data`.
 
 1. Mở Docker Desktop và chờ Docker chạy.
-2. Tạo file cấu hình local từ mẫu. Đặt mật khẩu riêng, không commit `.env`:
+2. Tạo file cấu hình local từ mẫu. Thay tất cả mật khẩu mẫu, không commit `.env` (bao gồm hai mật khẩu WordPress nếu chạy demo WordPress):
 
    ```powershell
    Copy-Item docker-local/.env.example docker-local/.env

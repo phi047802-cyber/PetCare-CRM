@@ -67,6 +67,8 @@ services:
   websocket:
     <<: *app
     command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    environment:
+      PETCARE_SOCKETIO_AUTH_ORIGIN: http://frontend:8080
     depends_on:
       create-site:
         condition: service_completed_successfully
