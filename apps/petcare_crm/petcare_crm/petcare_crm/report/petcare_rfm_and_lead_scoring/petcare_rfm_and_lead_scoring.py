@@ -24,11 +24,12 @@ def execute(filters=None):
             {"label": _("Hành Động Gợi Ý"), "fieldname": "recommended_action", "fieldtype": "Data", "width": 260},
         ]
         tier_counts = Counter(r["tier"] for r in rows)
-        labels = ["Hot (>=70)", "Warm (45-69)", "Cold (<45)"]
+        tier_keys = ["Hot (>=70)", "Warm (45-69)", "Cold (<45)"]
+        labels = ["Hot (70+)", "Warm (45-69)", "Cold (dưới 45)"]
         chart = {
             "data": {
                 "labels": labels,
-                "datasets": [{"name": _("Số lượng Lead"), "values": [tier_counts.get(l, 0) for l in labels]}],
+                "datasets": [{"name": _("Số lượng Lead"), "values": [tier_counts.get(k, 0) for k in tier_keys]}],
             },
             "type": "bar",
             "height": 250,

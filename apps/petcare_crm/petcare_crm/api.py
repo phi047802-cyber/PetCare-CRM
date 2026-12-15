@@ -3476,7 +3476,7 @@ def submit_website_lead(
         lead_id = LeadManagementService.create_lead(
             lead_name=str(lead_name).strip(),
             phone=str(phone).strip(),
-            lead_source="Website Landing Page",
+            lead_source="Website WordPress",
             email=str(email).strip() if email else None,
             initial_pet_info=combined_pet_info,
             priority="Medium",

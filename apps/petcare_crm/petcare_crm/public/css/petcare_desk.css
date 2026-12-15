@@ -265,6 +265,11 @@ body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldty
   min-width: 132px;
 }
 
+body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Select"],
+body[data-route^="query-report/PetCare"] .page-form .frappe-control[data-fieldtype="Select"] select {
+  min-width: 215px;
+}
+
 body[data-route^="query-report/PetCare"] .report-summary {
   animation: pcDeskFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

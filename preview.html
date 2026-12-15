@@ -132,7 +132,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <div class="relative hidden sm:block" id="global-search-container">
           <i data-lucide="search" class="w-3.5 h-3.5 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" stroke-width="1.75"></i>
-          <input id="global-search-input" type="text" placeholder="Tìm tên khách, SĐT, thú cưng..."
+          <input id="global-search-input" type="text" placeholder="Tìm khách, SĐT, pet..."
             autocomplete="off"
             onfocus="showSearchDropdown(this.value)"
             oninput="showSearchDropdown(this.value)"
@@ -2052,7 +2052,7 @@
                     <span class="text-xs text-[#57534E]">· ${p.species}</span>
                   </div>
                   <div class="mono text-[11px] text-[#57534E] mt-0.5">${p.weight || 'Chưa có cân nặng'} · ${p.ewmaCycleDays ? `Chu kỳ ${p.ewmaCycleDays} ngày (đã qua ${p.daysSinceLast} ngày)` : 'Chưa đủ dữ liệu dự đoán'}</div>
-                  ${frappeReadMode ? `<div class="text-xs text-[#57534E] mt-1">${p.membershipPlan ? `Gói: ${p.membershipPlan} · Hạn: ${p.membershipExpiry || '—'} · Số dư thẻ: ${fmtVND(p.membershipBalance)}` : 'Chưa có thẻ hội viên hiệu lực'}</div>` : ''}
+                  ${frappeReadMode ? `<div class="text-xs text-[#57534E] mt-1">${p.membershipPlan ? `${p.membershipName ? `<span class="font-mono font-medium text-[#0F766E]">${p.membershipName}</span> · ` : ''}Gói: ${p.membershipPlan} · Hạn: ${p.membershipExpiry || '—'} · Số dư thẻ: ${fmtVND(p.membershipBalance)}` : 'Chưa có thẻ hội viên hiệu lực'}</div>` : ''}
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">

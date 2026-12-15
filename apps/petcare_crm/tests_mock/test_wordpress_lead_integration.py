@@ -168,7 +168,7 @@ class TestWordPressLeadIntegration(unittest.TestCase):
         created = self.created_docs[-1]
         self.assertEqual(created.lead_name, "Lê Thị Hồng")
         self.assertEqual(created.phone, "0988776655")
-        self.assertEqual(created.lead_source, "Website Landing Page")
+        self.assertEqual(created.lead_source, "Website WordPress")
         self.assertIn("Khám Sức Khỏe", created.initial_pet_info)
         self.assertIn("Bé Mèo Nga", created.initial_pet_info)
 

@@ -197,7 +197,7 @@
             <div class="petcare-s-group">
                 <label for="s_service" class="petcare-s-label">Dịch Vụ Quan Tâm</label>
                 <select id="s_service" class="petcare-s-select">
-                    <option value="Tắm Spa & Cắt Tỉa Lông Toàn Diện">Tắm Spa & Cắt Tỉa Lông Toàn Diện</option>
+                    <option value="Tắm Spa & Cắt Tỉa Lông">Tắm Spa & Cắt Tỉa Lông</option>
                     <option value="Khám Sức Khỏe & Thú Y Lâm Sàng">Khám Sức Khỏe & Thú Y Lâm Sàng</option>
                     <option value="Tiêm Phòng Vắc-xin & Tẩy Giun">Tiêm Phòng Vắc-xin & Tẩy Giun</option>
                     <option value="Khách Sạn & Trông Giữ Thú Cưng">Khách Sạn & Trông Giữ Thú Cưng</option>
@@ -248,6 +248,7 @@
     function showAlert(type, msg) {
         alertBox.className = 'petcare-s-alert petcare-s-alert-' + type;
         alertBox.textContent = msg;
+        alertBox.style.display = 'block';
         alertBox.focus();
     }
 
@@ -307,7 +308,16 @@
                 btn.textContent = 'Đã Gửi Thành Công';
                 setTimeout(() => { btn.disabled = false; btn.textContent = origText; }, 4000);
             } else {
-                const msg = data.message ? (typeof data.message === 'string' ? data.message : (data.message.message || 'Lỗi xử lý dữ liệu.')) : 'Có lỗi xảy ra.';
+                let msg = 'Có lỗi xảy ra.';
+                if (data._server_messages) {
+                    try {
+                        const arr = JSON.parse(data._server_messages);
+                        const first = JSON.parse(arr[0]);
+                        msg = first.message || msg;
+                    } catch (_) {}
+                } else if (data.message) {
+                    msg = typeof data.message === 'string' ? data.message : (data.message.message || 'Lỗi xử lý dữ liệu.');
+                }
                 showAlert('error', '⚠️ ' + msg);
                 btn.disabled = false;
                 btn.textContent = origText;
