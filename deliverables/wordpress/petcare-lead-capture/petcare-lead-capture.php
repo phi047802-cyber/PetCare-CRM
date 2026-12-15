@@ -89,6 +89,13 @@ class PetCare_Lead_Capture {
         ], $atts, 'petcare_lead_form');
 
         ob_start();
+        // Block themes can render the shortcode after script localization has been printed.
+        // Keep the public REST nonce beside the form so the browser always receives it.
+        $form_config = wp_json_encode([
+            'rest_url' => esc_url_raw(rest_url('petcare/v1/lead')),
+            'nonce' => wp_create_nonce('wp_rest'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        echo '<script>window.PetCareConfig = ' . $form_config . ';</script>';
         ?>
         <div class="petcare-lead-container" id="petcare-lead-wrapper">
             <div class="petcare-lead-header">
@@ -310,7 +317,7 @@ class PetCare_Lead_Capture {
             'headers'     => $headers,
             'body'        => wp_json_encode($frappe_payload),
             'timeout'     => 15,
-            'sslverify'   => false, // Hỗ trợ dev local self-signed SSL
+            'sslverify'   => true,
         ]);
 
         // 8. Xử lý lỗi kết nối hạ tầng

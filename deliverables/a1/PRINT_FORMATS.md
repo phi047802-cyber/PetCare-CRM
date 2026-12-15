@@ -28,3 +28,5 @@ Phiếu dịch vụ được ghi rõ là phiếu CRM, không thay thế chứng 
 2. Hoặc mở chứng từ Customer Membership, Service Visit hay PetCare Appointment; chọn Print và chọn mẫu PetCare tương ứng.
 
 Các mẫu đã được nạp trên site local và kiểm tra hiển thị với một bản ghi demo của mỗi DocType.
+
+Ngày 14/12/2026, đã dựng lại image, chạy `bench --site petcare.localhost migrate`, xác nhận ba mẫu có tên tiếng Việt đúng dấu và dọn ba bản trùng bị lỗi dấu từ lần nhập trước. `frappe.get_print` tạo HTML thành công với bản ghi `MEM-2026-00010`, `SV-2026-00025` và `APT-2026-00009`.

@@ -37,3 +37,9 @@ Nhóm cần xác nhận mỗi tài khoản đang bật đại diện cho chức 
 - [Workspace PetCare khi đăng nhập bằng tài khoản lễ tân demo](evidence/frontdesk-demo-workspace.png)
 - Mật khẩu demo chỉ được gửi trực tiếp cho người dùng, không lưu trong Git hoặc tài liệu báo cáo.
 - Tài khoản System User cũ có quyền rộng và Website User hiện tại được giữ nguyên cho đến khi xác định chủ tài khoản/mục đích.
+
+## Cập nhật kiểm chứng trên site local (14/12/2026)
+
+- Đã đặt ảnh đại diện cho tài khoản lễ tân demo bằng biểu tượng PetCare tại `/assets/petcare_crm/images/petcare-mark.svg`; URL ảnh trả về HTTP 200.
+- Tài khoản demo vẫn dùng `en` và múi giờ `Asia/Ho_Chi_Minh`; chưa đổi ngôn ngữ của tài khoản thật khi chưa chốt nhu cầu của nhóm.
+- Tài khoản có nhiều quyền quản trị vẫn giữ nguyên để tránh ảnh hưởng người đang sử dụng. Khi trình bày phân quyền, dùng tài khoản lễ tân demo và kiểm tra quyền theo vai trò cụ thể.

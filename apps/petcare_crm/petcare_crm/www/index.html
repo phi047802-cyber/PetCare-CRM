@@ -1423,7 +1423,10 @@
     let syncReady = false;
     let frappeReadMode = false;
     async function apiCall(method, args = {}, isGet = false) {
-      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'record_service_visit_payment', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity', 'run_care_intelligence_scan'].includes(method)) {
+      if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
+        throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
+      }
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'get_walk_in_preflight', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'record_service_visit_payment', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity', 'run_care_intelligence_scan'].includes(method)) {
         throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
       }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
@@ -2219,7 +2222,23 @@
         document.getElementById('pos-sum-orig').innerText = fmtVND(svc.price);
         document.getElementById('pos-sum-discount').innerText = 'Chưa tính';
         document.getElementById('pos-sum-final').innerText = 'Chưa tính';
-        document.getElementById('pos-membership-status').textContent = 'Tiếp nhận tạo phiếu đang thực hiện. Chọn lịch hẹn ở danh sách bên cạnh để hoàn tất và tính quyền lợi; chưa ghi nhận thanh toán.';
+        const statusBox = document.getElementById('pos-membership-status');
+        statusBox.textContent = 'Đang kiểm tra phiếu và quyền lợi hội viên…';
+        if (!custId || !petId) return;
+        try {
+          const preflight = await apiCall('get_walk_in_preflight', {customer: custId, pet: petId, service: svc.id});
+          if (requestId !== posSummaryRequest) return;
+          const lines = [];
+          if (preflight.open_visits?.length) lines.push(`⚠ Đã có phiếu cùng khách, thú cưng và dịch vụ hôm nay: ${preflight.open_visits.map(v => escapeJourney(v.name)).join(', ')}. Kiểm tra trước khi tạo thêm.`);
+          if (preflight.benefit_status === 'EXPIRED') lines.push('Thẻ phù hợp đã hết hạn; lượt này sẽ tính giá thường.');
+          else if (preflight.benefit_status === 'EXHAUSTED') lines.push('Thẻ phù hợp đã hết lượt; lượt này sẽ tính giá thường.');
+          else if (preflight.benefit_status === 'INACTIVE') lines.push('Thẻ phù hợp không còn hoạt động; lượt này sẽ tính giá thường.');
+          else if (preflight.benefit_status === 'AVAILABLE') lines.push(`Có quyền lợi khả dụng trên thẻ ${escapeJourney(preflight.membership)}; quyền lợi được tính khi hoàn tất dịch vụ.`);
+          else lines.push('Không có quyền lợi phù hợp; lượt này sẽ tính giá thường.');
+          statusBox.innerHTML = lines.map(line => `<div>${line}</div>`).join('');
+        } catch (err) {
+          if (requestId === posSummaryRequest) statusBox.textContent = err.message || 'Không kiểm tra được quyền lợi. Vui lòng tải lại trang.';
+        }
         return;
       }
 
@@ -2265,6 +2284,8 @@
       const visit_date = document.getElementById('pos-date').value;
       if (frappeReadMode) {
         if (!customer || !pet || !appState.selectedServiceId) { showToast('Vui lòng chọn khách hàng, thú cưng và dịch vụ.'); return; }
+        const preflight = await apiCall('get_walk_in_preflight', {customer, pet, service: appState.selectedServiceId});
+        if (preflight.open_visits?.length && !confirm(`Đã có phiếu ${preflight.open_visits.map(v => v.name).join(', ')} cho cùng khách, thú cưng và dịch vụ hôm nay. Bạn vẫn muốn tạo phiếu mới?`)) return;
         const button = document.getElementById('pos-checkout-button');
         const storageKey = 'petcare-walk-in-request';
         const fingerprint = JSON.stringify([customer, pet, appState.selectedServiceId]);

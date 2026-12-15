@@ -20,7 +20,23 @@
   "description",
   "section_break_res",
   "resolution",
-  "resolved_date"
+  "resolved_date",
+  "compensation_section",
+  "compensation_membership",
+  "compensation_benefit_type",
+  "compensation_benefit_quantity",
+  "compensation_column_break",
+  "compensation_wallet_amount",
+  "compensation_voucher_amount",
+  "compensation_voucher_expires_on",
+  "compensation_audit_section",
+  "compensation_status",
+  "compensation_applied_by",
+  "compensation_applied_at",
+  "compensation_wallet_transaction",
+  "compensation_voucher_code",
+  "compensation_voucher_status",
+  "compensation_voucher_visit"
  ],
  "fields": [
   {
@@ -116,6 +132,103 @@
    "fieldname": "resolved_date",
    "fieldtype": "Datetime",
    "label": "Resolved Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_section",
+   "fieldtype": "Section Break",
+   "label": "Bồi thường sau dịch vụ"
+  },
+  {
+   "fieldname": "compensation_membership",
+   "fieldtype": "Link",
+   "label": "Thẻ nhận bồi thường",
+   "options": "Customer Membership"
+  },
+  {
+   "fieldname": "compensation_benefit_type",
+   "fieldtype": "Data",
+   "label": "Loại quyền lợi hoàn lượt"
+  },
+  {
+   "fieldname": "compensation_benefit_quantity",
+   "fieldtype": "Int",
+   "label": "Số lượt hoàn"
+  },
+  {
+   "fieldname": "compensation_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "compensation_wallet_amount",
+   "fieldtype": "Currency",
+   "label": "Số tiền hoàn vào ví",
+   "options": "VND"
+  },
+  {
+   "fieldname": "compensation_voucher_amount",
+   "fieldtype": "Currency",
+   "label": "Giá trị voucher",
+   "options": "VND"
+  },
+  {
+   "fieldname": "compensation_voucher_expires_on",
+   "fieldtype": "Date",
+   "label": "Hạn dùng voucher"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.compensation_status=='Applied'",
+   "fieldname": "compensation_audit_section",
+   "fieldtype": "Section Break",
+   "label": "Dấu vết bồi thường"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "compensation_status",
+   "fieldtype": "Select",
+   "label": "Trạng thái bồi thường",
+   "options": "Draft\nApplied",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_applied_by",
+   "fieldtype": "Link",
+   "label": "Người duyệt bồi thường",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_applied_at",
+   "fieldtype": "Datetime",
+   "label": "Thời điểm áp dụng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_wallet_transaction",
+   "fieldtype": "Link",
+   "label": "Giao dịch hoàn ví",
+   "options": "Membership Transaction",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_voucher_code",
+   "fieldtype": "Data",
+   "label": "Mã voucher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_voucher_status",
+   "fieldtype": "Select",
+   "label": "Trạng thái voucher",
+   "options": "Issued\nUsed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compensation_voucher_visit",
+   "fieldtype": "Link",
+   "label": "Phiếu sử dụng voucher",
+   "options": "Service Visit",
    "read_only": 1
   }
  ],

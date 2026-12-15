@@ -5,6 +5,8 @@
 > **Mục tiêu**: Cung cấp bằng chứng kiểm thử từng bước (Step-by-Step Verification) từ thao tác người dùng trên website đến khi bản ghi xuất hiện trên giao diện quản trị Frappe Desk.  
 > **Mã tài liệu**: `VERIF-WP-LEAD-2026`  
 
+**Kết quả local 15/12/2026:** Đã thao tác form trong trình duyệt trên `http://127.0.0.1:8090/?page_id=12`; WordPress trả mã `LEAD-2026-00011`. Kiểm tra trên Frappe thấy bản ghi này ở trạng thái `New`, nguồn `Website WordPress`. [Ảnh form sau khi gửi](evidence/wp-lead-form-success-2026-12-15.png). Các ảnh DevTools và màn hình Lead trên Desk trong bảng dưới vẫn cần chụp riêng khi quay báo cáo.
+
 ---
 
 ## 1. QUY TRÌNH KIỂM THỬ ĐẦU-CUỐI (END-TO-END VERIFICATION FLOW)
