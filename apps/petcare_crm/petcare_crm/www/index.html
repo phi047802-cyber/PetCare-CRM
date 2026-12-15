@@ -1423,10 +1423,7 @@
     let syncReady = false;
     let frappeReadMode = false;
     async function apiCall(method, args = {}, isGet = false) {
-      if (!isGet && frappeReadMode && method === 'send_omnichannel_notification' && !args.template_id) {
-        throw new Error('Nội dung tự soạn chưa được kết nối với Frappe; hãy dùng chức năng nhắc lịch theo mẫu.');
-      }
-      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity', 'run_care_intelligence_scan'].includes(method)) {
+      if (!isGet && frappeReadMode && !['register_membership', 'renew_membership', 'top_up_membership', 'assign_care_followup', 'update_recommendation_status', 'send_omnichannel_notification', 'send_test_email', 'suggest_best_benefit', 'add_customer_interaction', 'create_appointment', 'check_in_walk_in', 'check_in_appointment', 'complete_appointment_service', 'record_service_visit_payment', 'cancel_appointment', 'create_customer_and_pet', 'create_opportunity', 'run_care_intelligence_scan'].includes(method)) {
         throw new Error('Thao tác này chưa được kết nối an toàn với Frappe.');
       }
       if (!isGet && !syncReady && method !== 'suggest_best_benefit') {
@@ -2121,7 +2118,11 @@
             <td class="py-3.5 px-3 mono text-right text-[#57534E] whitespace-nowrap">${fmtVND(v.orig)}</td>
             <td class="py-3.5 px-3 mono text-right text-[#0D9488] font-medium whitespace-nowrap">-${fmtVND(v.discount)}</td>
             <td class="py-3.5 px-4 mono text-right font-bold text-[#1C1917] whitespace-nowrap">${fmtVND(v.final)}</td>
-            <td class="py-3.5 px-4 text-[#57534E]">${frappeReadMode ? `${escapeJourney(({Unpaid:'Chưa thanh toán', Paid:'Đã thanh toán', 'Partially Paid':'Thanh toán một phần', Refunded:'Đã hoàn tiền'})[v.paymentStatus] || v.paymentStatus)}<br>Đã trả: ${fmtVND(v.paidAmount)}${v.paymentStatus !== 'Refunded' ? `<br>Còn phải trả: ${fmtVND(Math.max(0, v.final - v.paidAmount))}` : ''}` : 'Không có dữ liệu'}</td>
+            <td class="py-3.5 px-4 text-[#57534E]">${frappeReadMode ? `${escapeJourney(({Unpaid:'Chưa thanh toán', Paid:'Đã thanh toán', 'Partially Paid':'Thanh toán một phần', Refunded:'Đã hoàn tiền'})[v.paymentStatus] || v.paymentStatus)}<br>Đã trả: ${fmtVND(v.paidAmount)}${v.paymentStatus !== 'Refunded' ? `<br>Còn phải trả: ${fmtVND(Math.max(0, v.final - v.paidAmount))}` : ''}${(v.paymentStatus === 'Unpaid' || v.paymentStatus === 'Partially Paid') && v.final - v.paidAmount > 0 ? `
+              <div class="flex gap-1 mt-1.5">
+                <button type="button" onclick="recordVisitPayment('${v.id}', 'Cash', ${Math.max(0, v.final - v.paidAmount)})" class="btn-ghost h-7 px-2 text-[11px] whitespace-nowrap">Thu tiền mặt</button>
+                <button type="button" onclick="recordVisitPayment('${v.id}', 'Card', ${Math.max(0, v.final - v.paidAmount)})" class="btn-ghost h-7 px-2 text-[11px] whitespace-nowrap">Quẹt thẻ</button>
+              </div>` : ''}` : 'Không có dữ liệu'}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <button type="button" onclick="openReceiptModal('${v.id}')" class="btn-ghost h-7 px-2.5 text-[11px] inline-flex items-center gap-1 whitespace-nowrap">
                 <i data-lucide="printer" class="w-3 h-3 text-[#0D9488]"></i>
@@ -2311,7 +2312,22 @@
       const res = await apiCall('complete_appointment_service', {appointment_name: aptId});
       if (!res?.success) throw new Error('Không thể hoàn tất dịch vụ.');
       await syncFromServer();
-      showToast(res.already_completed ? 'Lịch hẹn này đã được hoàn tất trước đó.' : `Đã hoàn tất phiếu ${res.service_visit}. Chưa ghi nhận thanh toán.`);
+      const finalPrice = Number(res.receipt?.final_price ?? -1);
+      showToast(res.already_completed
+        ? 'Lịch hẹn này đã được hoàn tất trước đó.'
+        : finalPrice === 0
+          ? `Đã hoàn tất phiếu ${res.service_visit}: dùng quyền lợi, khách trả 0 đ, đã tự ghi nhận thanh toán.`
+          : `Đã hoàn tất phiếu ${res.service_visit}. Khách cần trả ${finalPrice > 0 ? fmtVND(finalPrice) : 'theo phiếu'}: thu tiền ở hồ sơ khách hàng.`);
+    }
+
+    async function recordVisitPayment(visitId, method, amount) {
+      const label = method === 'Card' ? 'quẹt thẻ' : 'tiền mặt';
+      if (!confirm(`Xác nhận đã thu ${fmtVND(amount)} (${label}) cho phiếu ${visitId}?`)) return;
+      const res = await apiCall('record_service_visit_payment', { visit_id: visitId, payment_method: method });
+      if (!res?.success) throw new Error('Không thể ghi nhận thanh toán.');
+      await syncFromServer();
+      renderCustomerView();
+      showToast(res.already_paid ? `Phiếu ${visitId} đã được thanh toán trước đó.` : `Đã thu ${fmtVND(amount)} (${label}) cho phiếu ${visitId}.`);
     }
 
     async function cancelAppointment(aptId) {

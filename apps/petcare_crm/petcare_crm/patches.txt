@@ -1,3 +1,4 @@
 # Demo data is intentionally loaded manually with bench execute.
 # It must never run automatically during production migrations.
 petcare_crm.patches.v1_0.fix_service_visit_status
+petcare_crm.patches.v1_0.backfill_visit_payment_consistency

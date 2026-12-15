@@ -48,6 +48,17 @@ class ServiceVisit(Document):
         if not getattr(self, "branch", None):
             self.branch = "CN-TRUNGTAM"
 
+        # 6. Trạng thái thanh toán nhất quán với số tiền: phiếu 0đ đã hoàn tất thì coi như đã thanh toán
+        from petcare_crm.utils.visit_payment import normalize_payment
+        updates = normalize_payment(
+            getattr(self, "status", None), self.final_price,
+            getattr(self, "payment_status", None), getattr(self, "paid_amount", None),
+        )
+        for field, value in updates.items():
+            setattr(self, field, value)
+        if updates.get("payment_status") == "Paid" and not getattr(self, "paid_at", None):
+            self.paid_at = frappe.utils.now_datetime()
+
     def before_submit(self):
         """Đặt trạng thái Completed TRƯỚC khi Frappe ghi DB.
 

@@ -99,6 +99,12 @@ def hourly_workflow_check() -> Dict[str, Any]:
 
     lead_res = LeadFollowupAutomation.process_uncontacted_leads(today)
     case_res = ServiceRecoveryAutomation.process_open_cases(today)
+    try:
+        from petcare_crm.utils.appointment_no_show import mark_overdue_no_shows
+        no_show_res = mark_overdue_no_shows()
+    except Exception as e:
+        frappe.log_error(str(e), "PetCare No-Show Check")
+        no_show_res = {"marked_no_show": 0, "tasks_created": 0}
 
     total_tasks = lead_res.get("tasks_created", 0) + case_res.get("tasks_created", 0)
     frappe.db.commit()
@@ -107,5 +113,7 @@ def hourly_workflow_check() -> Dict[str, Any]:
         "success": True,
         "lead_tasks_created": lead_res.get("tasks_created", 0),
         "case_tasks_created": case_res.get("tasks_created", 0),
+        "no_show_marked": no_show_res.get("marked_no_show", 0),
+        "no_show_tasks_created": no_show_res.get("tasks_created", 0),
         "total_tasks_created": total_tasks,
     }

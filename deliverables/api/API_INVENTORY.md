@@ -87,6 +87,8 @@
 | **60** | `void_service_visit` | `/api/method/petcare_crm.api.void_service_visit` | `POST` | Authenticated — Frappe Session/Token + backend RBAC (PetCare Manager) | visit_name (req), reason (req) | `{success, visit_id, status, reverted_ledgers}` | Hủy phiếu ghi nhầm, hoàn lượt quyền lợi qua Benefit Redemption Ledger | `ValidationError / PermissionError` | `test_runtime_readiness_contract.py` | Authorization contract verified by AST |
 | **61** | `add_opportunity_log_note` | `/api/method/petcare_crm.api.add_opportunity_log_note` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | opportunity_name (req), message (req) | `{success, opportunity, comment_name, content}` | Ghi Log Note chúc mừng Telegram từ n8n Webhook lên PetCare Opportunity | `ValidationError / PermissionError` | `test_crm_automation_rules_mock.py` | Authorization contract verified by AST |
 | **62** | `register_opportunity_membership` | `/api/method/petcare_crm.api.register_opportunity_membership` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | opportunity_name (req), plan_name (req) | `{success: true, membership_name: 'MEM-...'}` | Đăng ký từ cơ hội Closed Won; sao chép quyền lợi và ghi liên kết trong timeline hai bản ghi | `ValidationError / PermissionError` | `test_membership_care_journey_live.py` | Kiểm tra quyền sửa cơ hội và quyền tạo hội viên |
+| **63** | `record_service_visit_payment` | `/api/method/petcare_crm.api.record_service_visit_payment` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | visit_id (req), payment_method (opt, Cash/Card, default=Cash), amount (opt, default=số còn phải trả) | `{success, visit_id, payment_status, paid_amount, remaining, already_paid}` | Ghi nhận thu tiền tại quầy (tiền mặt / quẹt thẻ) cho phiếu đã hoàn tất; chuyển khoản dùng VietQR + payment_webhook | `ValidationError / PermissionError` | `test_payment_noshow_visitdate_mock.py` | Authorization contract verified by AST |
+| **64** | `run_no_show_check` | `/api/method/petcare_crm.api.run_no_show_check` | `POST` | Authenticated — Frappe Session/Token + backend RBAC | (không có) | `{success, checked, marked_no_show, tasks_created, appointments, message}` | Chạy ngay quy tắc vắng hẹn (quá 2 tiếng sau giờ hẹn → No-Show + ToDo gọi lại), cùng hàm với job hằng giờ | `PermissionError` | `test_payment_noshow_visitdate_mock.py` | Authorization contract verified by AST |
 
 ---
 
@@ -96,10 +98,10 @@
 ┌──────────────────────────────────────────────┬──────────┐
 │ Loại truy cập                                │ Số lượng │
 ├──────────────────────────────────────────────┼──────────┤
-│ Frappe Session/Token + backend RBAC          │       53 │
+│ Frappe Session/Token + backend RBAC          │       56 │
 │ Public Guest có cơ chế bảo vệ riêng          │        8 │
 ├──────────────────────────────────────────────┼──────────┤
-│ TỔNG CỘNG                                    │       61 │
+│ TỔNG CỘNG                                    │       64 │
 └──────────────────────────────────────────────┴──────────┘
 ```
 
