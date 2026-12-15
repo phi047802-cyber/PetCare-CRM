@@ -315,7 +315,7 @@
   {
    "type": "Card Break",
    "label": "Kết nối WooCommerce",
-   "link_count": 1,
+   "link_count": 6,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -327,6 +327,61 @@
    "label": "Đơn hàng WooCommerce",
    "link_count": 0,
    "link_to": "WooCommerce Order Sync",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Đội ngũ bán hàng (Sales Team)",
+   "link_count": 0,
+   "link_to": "PetCare Sales Team",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tài khoản & Nhân sự (Users)",
+   "link_count": 0,
+   "link_to": "User",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Phân quyền vai trò (RBAC)",
+   "link_count": 0,
+   "link_to": "permission-manager",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Webhook (n8n / Telegram)",
+   "link_count": 0,
+   "link_to": "Webhook",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Phân bổ Lead tự động",
+   "link_count": 0,
+   "link_to": "Assignment Rule",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
