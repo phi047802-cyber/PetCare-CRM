@@ -40,7 +40,7 @@ def execute(filters=None):
             {"value": tier_counts.get("Warm (45-69)", 0), "indicator": "Orange", "label": _("Lead Warm (45-69)"), "datatype": "Int"},
             {"value": tier_counts.get("Cold (<45)", 0), "indicator": "Grey", "label": _("Lead Cold (<45)"), "datatype": "Int"},
         ]
-        msg = _("Chấm điểm ưu tiên Lead tự động dựa trên Nguồn, Độ đầy đủ thông tin, Trạng thái và Tương tác.")
+        msg = None
         return columns, rows, msg, chart, report_summary
 
     rows = compute_rfm_segments()
@@ -71,5 +71,5 @@ def execute(filters=None):
         {"value": seg_counts.get("Loyal Customers", 0), "indicator": "Purple", "label": _("Loyal Customers"), "datatype": "Int"},
         {"value": seg_counts.get("At-Risk (Cần giữ chân)", 0), "indicator": "Red", "label": _("At-Risk RFM"), "datatype": "Int"},
     ]
-    msg = _("Phân khúc RFM tính trực tiếp từ lịch sử Service Visit hoàn tất (Recency, Frequency, Monetary).")
+    msg = None
     return columns, rows, msg, chart, report_summary

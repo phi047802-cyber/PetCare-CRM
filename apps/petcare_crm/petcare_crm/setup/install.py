@@ -265,7 +265,7 @@ def _ensure_petcare_workspace_sidebar():
         {"label": "Giá Trị Vòng Đời (CLV)", "type": "Link", "link_type": "Report", "link_to": "PetCare Customer Lifetime Value", "icon": "trending-up"},
         {"label": "Pivot Sales Team × Tháng", "type": "Link", "link_type": "Report", "link_to": "PetCare Sales Team Pivot", "icon": "grid"},
         {"label": "Kiểm Tra Pipeline Sạch", "type": "Link", "link_type": "Report", "link_to": "PetCare Pipeline Hygiene", "icon": "check-circle"},
-        {"label": "RFM & Lead Scoring (B10)", "type": "Link", "link_type": "Report", "link_to": "PetCare RFM And Lead Scoring", "icon": "award"},
+        {"label": "RFM & Lead Scoring", "type": "Link", "link_type": "Report", "link_to": "PetCare RFM And Lead Scoring", "icon": "award"},
     ]
 
     if frappe.db.exists("Workspace Sidebar", "PetCare CRM"):

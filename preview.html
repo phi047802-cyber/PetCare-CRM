@@ -1,5 +1,9 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/assets/petcare_crm/images/petcare-mark.svg">
   <meta name="petcare-mode" content="standalone-preview">
   <meta name="petcare-can-run-care-scan" content="{{ '1' if can_run_care_scan else '0' }}">
   <title>PetCare</title>
@@ -718,7 +722,7 @@
         <div>
           <label class="block font-medium text-[#57534E] mb-1">Nội dung xem trước</label>
           <textarea id="mail-body" readonly rows="4" class="input-clean w-full p-3 bg-[#FAF8F5]"></textarea>
-          <p class="mt-1 text-[11px] text-[#78716C]">Nội dung được tạo từ mẫu; gửi qua ZNS/SMS cần cấu hình nhà cung cấp. Email hiện chạy chế độ ghi nhật ký an toàn.</p>
+          <p class="mt-1 text-[11px] text-[#78716C]">Hệ thống tự động lưu nhật ký gửi vào Outbox.</p>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t hairline">
           <button type="button" onclick="closeModal('modal-email')" class="btn-ghost h-8 px-3 text-xs">Hủy</button>
@@ -2772,8 +2776,8 @@
       const templateId = document.getElementById('mail-template').value;
       const values = {
         customer_name: customer.name || 'Quý khách', pet_name: pet?.name || 'thú cưng',
-        service_type: 'dịch vụ chăm sóc', appointment_date: 'vui lòng liên hệ để đặt lịch',
-        hotline: customer.phone || 'PetCare Clinic', membership_plan: membership?.membershipPlan || 'gói hội viên',
+        service_type: 'Spa & Grooming định kỳ', appointment_date: 'vui lòng liên hệ để đặt lịch',
+        hotline: '1900-6868', membership_plan: membership?.membershipPlan || 'gói hội viên',
         expiry_date: pet?.membershipExpiry || 'xem trên thẻ hội viên', amount: '—', reference_id: '—'
       };
       const specs = {
@@ -2803,8 +2807,8 @@
       const pet = appState.pets.find(p => p.ownerId === customer.id);
       const template_data = {
         customer_name: customer.name || 'Quý khách', pet_name: pet?.name || 'thú cưng',
-        service_type: 'dịch vụ chăm sóc', appointment_date: 'vui lòng liên hệ để đặt lịch',
-        hotline: customer.phone || 'PetCare Clinic', membership_plan: pet?.membershipPlan || 'gói hội viên',
+        service_type: 'Spa & Grooming định kỳ', appointment_date: 'vui lòng liên hệ để đặt lịch',
+        hotline: '1900-6868', membership_plan: pet?.membershipPlan || 'gói hội viên',
         expiry_date: pet?.membershipExpiry || 'xem trên thẻ hội viên', amount: '—', reference_id: '—'
       };
       const res = await apiCall('send_omnichannel_notification', { channel, recipient, template_id, template_data, subject, body });

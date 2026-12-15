@@ -148,5 +148,5 @@ def execute(filters=None):
             "datatype": col_fieldtype,
         },
     ]
-    message = _("Bảng Pivot 2 chiều Sales Team × Tháng ({0}). Biểu đồ đường thể hiện xu hướng biến động theo tháng.").format(metric)
+    message = _("Sales Team × Tháng ({0})").format(metric)
     return columns, data, message, chart, report_summary

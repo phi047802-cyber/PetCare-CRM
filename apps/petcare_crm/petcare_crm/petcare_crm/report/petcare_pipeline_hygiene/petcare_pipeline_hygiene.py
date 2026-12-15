@@ -12,7 +12,7 @@ def execute(filters=None):
         {"label": _("Đối Tượng"), "fieldname": "doctype", "fieldtype": "Data", "width": 170},
         {"label": _("Mã Bản Ghi"), "fieldname": "record", "fieldtype": "Data", "width": 170},
         {"label": _("Tiêu Đề / Giai Đoạn"), "fieldname": "title", "fieldtype": "Data", "width": 220},
-        {"label": _("Vấn Đề Cần Xử Lý (A9)"), "fieldname": "issue", "fieldtype": "Data", "width": 360},
+        {"label": _("Vấn Đề Cần Xử Lý"), "fieldname": "issue", "fieldtype": "Data", "width": 360},
     ]
     data = [
         {
@@ -28,28 +28,28 @@ def execute(filters=None):
         {
             "value": res["a9a_next_activity_pct"],
             "indicator": "Green" if res["a9a_passed"] else "Red",
-            "label": _("A9a · Có Activity Kế Tiếp (%)"),
+            "label": _("Có Activity Kế Tiếp (%)"),
             "datatype": "Percent",
         },
         {
             "value": res["a9b_overdue_gt_7d_count"],
             "indicator": "Green" if res["a9b_passed"] else "Red",
-            "label": _("A9b · Quá Hạn > 7 Ngày"),
+            "label": _("Quá Hạn > 7 Ngày"),
             "datatype": "Int",
         },
         {
             "value": res["a9c_missing_fields_count"],
             "indicator": "Green" if res["a9c_passed"] else "Red",
-            "label": _("A9c · Thiếu Trường Dự Báo"),
+            "label": _("Thiếu Trường Dự Báo"),
             "datatype": "Int",
         },
         {
             "value": res["a9d_closed_issues_count"],
             "indicator": "Green" if res["a9d_passed"] else "Red",
-            "label": _("A9d · Lỗi Cơ Hội Đã Đóng"),
+            "label": _("Lỗi Cơ Hội Đã Đóng"),
             "datatype": "Int",
         },
     ]
 
-    status_txt = _("ĐẠT CHUẨN PIPELINE SẠCH (A9)") if res["overall_passed"] else _("CẦN RÀ SOÁT CÁC MỤC DƯỚI ĐÂY")
+    status_txt = _("Pipeline đạt chuẩn chất lượng") if res["overall_passed"] else _("Cần rà soát các mục bên dưới")
     return columns, data, status_txt, None, report_summary

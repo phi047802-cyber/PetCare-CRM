@@ -269,5 +269,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "track_changes": 1,
- "is_submittable": 1
+ "is_submittable": 1,
+ "default_print_format": "PetCare - Phiếu dịch vụ & thanh toán"
 }
