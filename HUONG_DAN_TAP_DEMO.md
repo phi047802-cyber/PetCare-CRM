@@ -1,95 +1,79 @@
-# Kịch Bản Tập Demo — PetCare CRM
+# Kịch Bản Demo Trực Quan Trên UI & Hỏi Đáp Kỹ Thuật — PetCare CRM
 
-> **Thời lượng mục tiêu:** 12–15 phút (khớp đúng thứ tự B11 trong `De_Bai_Nhom.pdf`)  
-> **Môi trường:** `http://localhost:8080` · Tài khoản quản trị: `Administrator`
-
----
-
-## 0. Chuẩn bị 1 phút trước khi quay
-
-1. Mở sẵn **3 tab trình duyệt** (đã đăng nhập `Administrator`):
-   - **Tab 1 — Web Portal & POS:** `http://localhost:8080/`
-   - **Tab 2 — Frappe Desk Workspace:** `http://localhost:8080/desk/petcare-crm`
-   - **Tab 3 — Form WordPress Lead Demo:** `http://localhost:8080/wordpress-lead-demo`
-2. Bật chế độ không lộ thanh bookmark cá nhân; **tuyệt đối không để lộ API Key, Bot Token, Chat ID hoặc Webhook URL thật** trên màn hình.
-3. Mở sẵn **Postman** (với Environment dùng biến `{{api_key}}` dạng secret) nếu quay phần gọi API trực tiếp.
+> **Nguyên tắc demo:** Mở sẵn đúng 3 Tab lúc đầu, sau đó **100% thao tác bằng click vào nút/mục nhìn thấy trên màn hình** (không gõ URL). Luôn **show kết quả nhìn thấy trên giao diện trước**; chỉ bật VS Code / Postman khi Thầy hỏi minh chứng phía sau.
 
 ---
 
-## 1. Lộ trình demo 7 phần (14 phút)
+## 0. Lưu ý thực tế về n8n & Telegram
 
-### Phần 1 · Giới thiệu Case & Tổng quan hệ thống (B1, A1) — `1 phút 30 giây`
-- **Mở:** Tab 2 (`http://localhost:8080/desk/petcare-crm`).
-- **Thao tác:**
-  1. Chỉ nhanh 4 thẻ KPI đầu trang, 2 biểu đồ (`Xu Hướng Lượt Dịch Vụ`, `Phễu Cơ Hội Bán Hàng`) và các nhóm nghiệp vụ.
-  2. Mở nhanh `User` (`13` tài khoản, phân vai trò `PetCare Manager / Sales / Front Desk / Analyst`) và `PetCare Sales Team` (`Team Tư Vấn Online`, `Team Tại Quầy & Spa` có trưởng nhóm, thành viên & chỉ tiêu).
-- **Ý chính cần nói:** Bài toán của PetCare (quản lý khách, thú cưng, gói hội viên, quên lịch chăm sóc định kỳ) và cách hệ thống giải quyết bằng Frappe CRM + Web Portal POS.
+- File [n8n_petcare_closed_won.json](file:///c:/Users/pc/Documents/Doan_CRM/n8n/n8n_petcare_closed_won.json) (do Hồng Thấm push) **không chứa Bot Token hay Chat ID thật** (`YOUR_TELEGRAM_CHAT_ID`, `YOUR_FRAPPE_API_KEY:YOUR_FRAPPE_API_SECRET`) để đảm bảo bảo mật Git. Máy hiện tại cũng chưa bật n8n server.
+- **Để demo Telegram ting-ting thật lúc quay/báo cáo:**
+  1. Nhờ **Hồng Thấm** bật n8n trên máy bạn ấy (đã gắn sẵn Bot Token + nhóm Telegram) hoặc dán Production URL của bạn ấy vào mục **`Webhook (n8n)`** trên Frappe Desk; **hoặc**
+  2. Import [n8n_petcare_closed_won.json](file:///c:/Users/pc/Documents/Doan_CRM/n8n/n8n_petcare_closed_won.json) lên n8n Cloud/Docker rồi điền Bot Token + Chat ID nhóm + API Key của máy bạn.
 
 ---
 
-### Phần 2 · Quy trình CRM điển hình từ đầu đến cuối (B2, A2, A9) — `2 phút 30 giây`
-- **Mở:** Tab 2 → `PetCare Lead` → `PetCare Opportunity` → `Kiểm tra chất lượng Pipeline`.
-- **Thao tác:**
-  1. Mở danh sách `PetCare Lead` (`30` bản ghi), chỉ rõ nguồn Lead và trạng thái.
-  2. Mở `PetCare Opportunity` (`26` bản ghi), mở mẫu `OPP-2026-00033` (Proposal) để thấy: doanh thu dự kiến, xác suất, doanh thu có trọng số, ngày dự kiến chốt, Sales Team và ToDo kế tiếp.
-  3. Mở nhanh 1 cơ hội `Closed Lost` (`OPP-2026-00035`) để chỉ lý do thất bại (nhánh thứ 2 của gateway).
-  4. Mở báo cáo **`Kiểm tra chất lượng Pipeline`** (`PetCare Pipeline Hygiene`) → chỉ kết quả đạt chuẩn **100%** (`0` quá hạn >7 ngày, `0` thiếu trường dự báo, `0` lỗi cơ hội đã đóng).
+## 1. Chuẩn bị trước khi bấm quay (3 Tab)
+
+- **Tab 1 — Form Website WordPress:** `http://localhost:8080/wordpress-lead-demo`
+- **Tab 2 — Cổng Lễ Tân & POS (Portal):** `http://localhost:8080/` *(có nút **`Frappe Desk`** trên góc phải)*
+- **Tab 3 — Trang Quản Trị (`Workspace PetCare CRM`):** `http://localhost:8080/desk/petcare-crm` *(mọi mục đều bấm trực tiếp từ 6 cột trong **`Danh mục nghiệp vụ`**)*
+- **Thu nhỏ sẵn dưới taskbar (chỉ mở khi Thầy hỏi):** Postman + VS Code mở sẵn `api.py`, `compensation_service.py`, `crm_automation_rules.py`, `care_pattern_service.py`, `n8n_petcare_closed_won.json`.
 
 ---
 
-### Phần 3 · API, Automation & Webhook n8n/Telegram (B5, A7, B9) — `2 phút`
-- **Mở:** Postman + Tab 2 (`/desk/webhook`, `/desk/assignment-rule`).
-- **Thao tác:**
-  1. **Postman:** Chạy lần lượt 3 request (`search_read` cơ hội Won → `create` + `write` tạo/sửa Lead → 1 request cố ý sai field hoặc thiếu token để giải thích mã lỗi).
-  2. **Desk Automation:**
-     - Mở `/desk/assignment-rule` → chỉ rule **`Phân bổ Lead tự động PetCare`** (Round Robin cho Lead mới).
-     - Mở `/desk/webhook` → mở **`PetCare-Closed-Won-n8n-Telegram`** (`PetCare Opportunity` → `on_update`, điều kiện `doc.stage == 'Closed Won'`, payload JSON bắn sang n8n để nhắn Telegram và ghi comment xác nhận lên cơ hội).
+## 2. Lộ trình Demo 7 phần (UI trước → Minh chứng sau)
 
----
+### Phần 1 · Quy trình BPMN, Nhân sự, Phân quyền & Sales Team (`1p30`)
+1. **Trên UI:**
+   - Mở ảnh BPMN, đọc to **tên quy trình**, chỉ 3 lane, Start → Gateway → End.
+   - Chuyển sang **Tab 3 (Workspace)**, lướt nhanh 4 thẻ KPI & 2 biểu đồ.
+   - Bấm **`Tài khoản (Users)`** (cột `Kết nối WooCommerce`) → chỉ 4 thành viên UIT (`Nguyễn Cao Phi`, `Lê Thị Thảo Nhi`, `Huỳnh Thị Hồng Thấm`, `Nguyễn Nam Bình`) → mở **`Nguyễn Cao Phi`** chỉ Role `PetCare Manager`, ngôn ngữ `Tiếng Việt`, múi giờ `Asia/Ho_Chi_Minh`.
+   - Quay về Workspace → bấm **`Phân quyền (RBAC)`** → chọn `PetCare Front Desk` để thấy không có quyền `Delete`.
+   - Quay về Workspace → bấm **`Sales Team`** → mở `Team Tư Vấn Online` và `Team Tại Quầy & Spa`.
+2. **Khi Thầy hỏi minh chứng:** So sánh `PetCare Manager` (All, có `Delete` + duyệt Case) vs `PetCare Sales / Front Desk` ngay trên màn hình RBAC.
 
-### Phần 4 · Tích hợp WordPress & WooCommerce (B6, A8) — `2 phút`
-- **Mở:** Tab 3 (`http://localhost:8080/wordpress-lead-demo`) + Tab 2 (`/desk/petcare-lead`, `/desk/woocommerce-order-sync`).
-- **Thao tác:**
-  1. Trên Tab 3, điền thử 1 khách hàng hư cấu (email dạng `ten@petcare.example.com`, SĐT `09xxxxxxxx`), bấm **Gửi Thông Tin Đặt Lịch Ngay** → nhận mã `LEAD-2026-...`.
-  2. Quay lại Tab 2 → `PetCare Lead` → F5 để thấy Lead vừa tạo xuất hiện ngay với nguồn **`Website WordPress`**.
-  3. Mở `/desk/woocommerce-order-sync` → mở đơn **`WC-2026-1001`** (`950.000 đ`) và **`WC-2026-1002`** (`620.000 đ`), chỉ rõ khớp email khách hàng và mã SKU dịch vụ.
+### Phần 2 · Khách đặt lịch WordPress → Lead & WooCommerce (`2p`)
+1. **Trên UI:**
+   - Mở **Tab 1 (Form WordPress)** → điền tên/SĐT/email hư cấu → bấm **`Gửi Thông Tin Đặt Lịch Ngay`** → thấy khung xanh hiện mã **`[LEAD-2026-...]`**.
+   - Chuyển sang **Tab 3 (Workspace)** → bấm **`Khách tiềm năng`** → thấy Lead mới nằm trên cùng, nguồn **`Website WordPress`**.
+   - Quay về Workspace → bấm **`Đơn hàng WooCommerce`** → mở **`WC-2026-1001`** (950.000 đ) chỉ thông tin khách & `Raw Payload` 2 SKU.
+2. **Khi Thầy hỏi *"API/URL nào chuyển về? WooCommerce đẩy sang thế nào?"*:** Mới bật VS Code mở `api.py` (`submit_website_lead`, `woocommerce_order_webhook`) và `petcare-lead-capture.php`.
 
----
+### Phần 3 · Pipeline sạch, Phân bổ Lead & Webhook n8n (`2p30`)
+1. **Trên UI:**
+   - Workspace → **`Cơ hội bán hàng`** → mở `OPP-2026-00033` (`Proposal`, Weighted Amount 894.000đ, ToDo kế tiếp) và `OPP-2026-00035` (`Closed Lost`, có Lý do thất bại).
+   - Workspace → **`Kiểm tra chất lượng Pipeline`** → chỉ 4 thẻ xanh `100% / 0 / 0 / 0`.
+   - Workspace → **`Phân bổ Lead`** → mở `Phân bổ Lead tự động PetCare` (Round Robin 3 thành viên UIT).
+   - Workspace → **`Webhook (n8n)`** → mở `PetCare-Closed-Won-n8n-Telegram` (`doc.stage == 'Closed Won'`).
+2. **Khi Thầy Stress-Test hoặc hỏi *"Tại sao dùng n8n? Cái gì ghi log Timeline?"*:**
+   - Tạo nhanh 1 cơ hội ở `Prospecting` để chứng minh Webhook không chạy nhầm.
+   - Bật VS Code mở `n8n_petcare_closed_won.json` chỉ 3 node: `Webhook` → `Telegram` → `HTTP Request` (`add_comment`).
 
-### Phần 5 · Chức năng tùy biến: POS, Hội viên, Care & Bồi thường (B7, A3, A6) — `3 phút`
-- **Mở:** Tab 1 (`http://localhost:8080/`) + Tab 2 (`/desk/petcare-case/CASE-2026-00008`).
-- **Thao tác trên Web Portal (Tab 1):**
-  1. **Tab Hồ sơ & Hội viên:** Chọn khách **`Nguyễn Văn An`** → xem thú cưng **`Bơ (Corgi)`**, thẻ **`MEM-2026-00865`**, quyền lợi còn lại, số dư ví và lịch sử dịch vụ.
-  2. **Tab Tiếp nhận & POS:** Chọn `Nguyễn Văn An` → `Bơ` → dịch vụ `Spa & Tắm Thảo Dược` → chỉ dòng kiểm tra quyền lợi tự động (`preflight`) báo thẻ có lượt khả dụng và cảnh báo nếu trùng phiếu trong ngày.
-  3. **Tab Care Telemetry:** Chỉ các cảnh báo chu kỳ (`AT RISK`, `DUE SOON`, `Renewal`) được tính theo thuật toán EWMA.
-  4. **Tab Điều hành & Outbox:** Chỉ **2 bản ghi Outbox** (`EMAIL` + `ZALO_ZNS`), mở nhanh modal **Gửi Email & Thông báo** để thấy mẫu tin tự động điền sẵn hotline `1900-6868`.
-- **Thao tác trên Desk (Tab 2):**
-  5. Mở `/desk/petcare-case/CASE-2026-00008` → chỉ phần **Bồi thường sau dịch vụ** (hoàn `1` lượt `Grooming`, cộng ví `50.000 đ`, voucher `100.000 đ`) và nút **`Duyệt & áp dụng bồi thường`** dành riêng cho Quản lý. *(Nếu muốn bấm duyệt thật khi quay, nhớ tạo thêm 1 Case bản sao để giữ bản sạch cho lần tập sau).*
+### Phần 4 · Postman & Xác thực API (`1p30`)
+1. **Trên UI:**
+   - Workspace → **`Tài khoản (Users)`** → mở `Administrator` → kéo xuống mục **`API Access`** chỉ chỗ lấy Key/Secret (không bấm Generate lại).
+   - Mở **Postman** chạy 3 request: lấy danh sách cơ hội → tạo Lead (F5 trên CRM thấy ngay) → sửa sai token/field để đọc mã lỗi chặn.
+2. **Khi Thầy hỏi *"API cài ở đâu?"*:** Mở `api.py` chỉ `@frappe.whitelist()` và `require_any_role()`.
 
----
+### Phần 5 · Portal 360, POS Preflight, Outbox & Bồi thường (`3p`)
+1. **Trên UI:**
+   - Mở **Tab 2 (Web Portal)**, tab **`Hồ sơ & Hội viên`** → chọn **`Nguyễn Văn An`** → chỉ bé **`Bơ`**, mã thẻ **`MEM-2026-00865`**, bấm **`Sổ QR`** xem Pet Passport rồi **`Đóng`**.
+   - Bấm tab **`Tiếp nhận & POS`** → chọn **`Nguyễn Văn An`** → **`Bơ`** → bấm **`Spa & Tắm Thảo Dược`** → chỉ dòng kiểm tra tự động báo thẻ khả dụng.
+   - Bấm tab **`Điều hành & Outbox`** → chỉ 2 dòng Outbox (`EMAIL` + `ZALO_ZNS`), mở **`Soạn & Gửi Email / Test Mail`** thấy hotline `1900-6868`.
+   - Sang **Tab 3 (Workspace)** → bấm **`Phản hồi & Khiếu nại`** → mở **`CASE-2026-00008`** → chỉ phần Bồi thường (`1` lượt Grooming, ví `50.000đ`, voucher `100.000đ`) và nút **`Duyệt & áp dụng bồi thường`**.
+2. **Khi Thầy hỏi *"Chính sách bồi thường? Voucher tạo tay hay auto?"*:** Mở `compensation_service.py` chỉ `apply_case_compensation` và `redeem_case_voucher` (chặn dùng trên phiếu gốc).
 
-### Phần 6 · Báo cáo, Dashboard & Mẫu in PDF (B3, B4, B8, A5) — `2 phút`
-- **Mở:** Tab 2 (`http://localhost:8080/desk/petcare-crm`).
-- **Thao tác:**
-  1. Mở **`Báo cáo KPI`** (`PetCare KPI Overview`) → đổi bộ lọc `Sales Team` sang `Team Tư Vấn Online` để chứng minh số liệu và biểu đồ cập nhật động.
-  2. Mở **`Pivot Sales Team × Tháng`** (`PetCare Sales Team Pivot`) → chỉ bảng chéo 2 chiều và biểu đồ xu hướng theo tháng.
-  3. Mở **`Giá trị Vòng đời (CLV)`** (`PetCare Customer Lifetime Value`) → chỉ tổng CLV và phân nhóm khách hàng.
-  4. **Mẫu in PDF:**
-     - Mở `/desk/print/Customer%20Membership/MEM-2026-00865` → xem **`Sao Ke The Hoi Vien`** (logo, bảng quyền lợi, dòng tổng).
-     - Mở `/desk/print/Service%20Visit/SV-2026-01445` → tự động ra mẫu **`PetCare - Phiếu dịch vụ & thanh toán`**.
+### Phần 6 · Báo cáo KPI, Pivot 2 chiều, CLV & Mẫu in PDF (`2p`)
+1. **Trên UI:**
+   - Workspace → **`Báo cáo KPI`** → đổi lọc `Sales Team` sang `Team Tư Vấn Online` thấy số liệu tự tính lại.
+   - Workspace → **`Pivot Sales Team × Tháng`** và **`Giá trị Vòng đời (CLV)`**.
+   - Workspace → **`Thẻ hội viên`** → mở `MEM-2026-00865` → bấm biểu tượng **Máy in (Print)** (`Sao Ke The Hoi Vien`).
+   - Workspace → **`Lượt dịch vụ`** → mở `SV-2026-01445` → bấm biểu tượng **Máy in (Print)** (tự ra `PetCare - Phiếu dịch vụ & thanh toán`).
+2. **Khi Thầy Stress-Test Live:** Tạo thêm 1 phiếu dịch vụ/cơ hội rồi bấm **Refresh** Dashboard & KPI Overview để số nhảy `+1` ngay; dùng menu **`...` → `Add Column`** trên báo cáo khi thầy yêu cầu thêm cột.
 
----
-
-### Phần 7 · Đề xuất khác biệt (B10) — `1 phút`
-- **Mở:** Tab 2 → **`Phân khúc RFM & Chấm điểm Lead`** + Tab 1 (`Sổ QR`).
-- **Thao tác:**
-  1. Trên báo cáo `PetCare RFM And Lead Scoring`: xem chế độ **Phân khúc khách hàng (RFM)** (`Champions / Loyal / At-Risk`) → chuyển bộ lọc sang **Chấm điểm Lead (Lead Scoring)** (`Hot / Warm / Cold`, điểm 0–100 kèm giải thích lý do).
-  2. Quay lại Tab 1 → bấm nút **`Sổ QR`** trên hồ sơ bé `Bơ` → hiện **Sổ Y Tế Thú Cưng Điện Tử (Pet Passport)** kèm mã QR và nút in.
-
----
-
-## 2. Mẹo để demo mượt & không bị lỗi lúc quay
-
-- **Bấm trực tiếp từ Workspace:** Cả `Radar Giữ chân & Rủi ro` và `Phân khúc RFM & Chấm điểm Lead` đều đã sửa link, mở trực tiếp trên Workspace không cần tìm ở Sidebar.
-- **Không bấm nút gửi thật ở Webhook demo:** 2 Webhook trên Desk đang trỏ domain nội bộ `https://n8n.petcare-demo.local/...` để minh họa cấu hình an toàn. Khi cần quay cảnh Telegram nhận tin thật, chỉ cần thay URL bằng Production URL của n8n.
-- **Nếu cần Reset dữ liệu sau khi tập:** Giữ nguyên dữ liệu gốc bằng cách không xóa `Nguyễn Văn An`, `MEM-2026-00865`, `SV-2026-01445`, `OPP-2026-00033`.
+### Phần 7 · RFM, Lead Scoring & Care AI EWMA (`1p30`)
+1. **Trên UI:**
+   - Workspace → **`Phân khúc RFM & Chấm điểm Lead`** → xem bảng RFM rồi đổi ô lọc đầu tiên sang **`Chấm điểm Lead (Lead Scoring)`** để thấy biểu đồ 3 cột (`Hot (70+)`, `Warm (45-69)`, `Cold (dưới 45)`) và bảng điểm 0–100.
+   - Workspace → **`Radar Giữ chân & Rủi ro`**, và trên **Tab 2 (Portal)** mở tab **`Care Telemetry`** chỉ cảnh báo `AT RISK` / `DUE SOON`.
+2. **Khi Thầy hỏi *"Ngưỡng At-Risk / Lead Hot setup ở đâu?"*:** Mở `care_pattern_service.py` (IQR + EWMA) và `rfm_and_lead_scoring.py`.

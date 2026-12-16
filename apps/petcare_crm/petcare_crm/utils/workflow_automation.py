@@ -645,7 +645,7 @@ class ServiceRecoveryAutomation:
                         reference_name=case["name"],
                         description=todo_desc,
                         allocated_to=assigned_user,
-                        priority="Urgent" if case.get("priority") in ("Urgent", "High") else "High",
+                        priority="High",
                         due_date=current_date,
                     )
 

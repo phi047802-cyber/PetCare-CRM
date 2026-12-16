@@ -297,7 +297,7 @@ class TestWorkflowAutomationMock(unittest.TestCase):
         self.assertEqual(len(created_todos), 1)
         todo = created_todos[0]
         self.assertEqual(todo.allocated_to, "support_lead@petcare.com")
-        self.assertEqual(todo.priority, "Urgent")  # High priority case escalated to Urgent
+        self.assertEqual(todo.priority, "High")  # Frappe ToDo only permits High/Medium/Low
         self.assertIn("Service Recovery SLA Escalation", todo.description)
 
     def test_07_service_recovery_idempotency_prevents_duplicate_tasks(self):
