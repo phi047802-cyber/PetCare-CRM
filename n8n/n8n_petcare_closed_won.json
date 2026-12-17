@@ -20,7 +20,7 @@
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {{ $json.body.name }}\n• Khách hàng: {{ $json.body.customer }}\n• Doanh thu: {{ $json.body.expected_amount }} VNĐ\n• Phụ trách: {{ $json.body.owner }}",
+        "text": "=🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {{ $json.body.opportunity }}\n• Khách hàng: {{ $json.body.customer_name }}\n• Doanh thu: {{ $json.body.expected_amount }} VNĐ\n• Phụ trách: {{ $json.body.sales_person }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -42,17 +42,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://crm-frappe-1:8000/api/method/frappe.desk.form.utils.add_comment",
+        "url": "http://host.docker.internal:8088/api/method/petcare_crm.api.add_opportunity_log_note",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
               "value": "token YOUR_FRAPPE_API_KEY:YOUR_FRAPPE_API_SECRET"
-            },
-            {
-              "name": "Host",
-              "value": "crm.localhost"
             }
           ]
         },
@@ -61,24 +57,12 @@
         "bodyParameters": {
           "parameters": [
             {
-              "name": "reference_doctype",
-              "value": "PetCare Opportunity"
+              "name": "opportunity_name",
+              "value": "={{ $('Webhook').item.json.body.opportunity }}"
             },
             {
-              "name": "reference_name",
-              "value": "={{ $('Webhook').item.json.body.name }}"
-            },
-            {
-              "name": "content",
-              "value": "=Đã gửi chúc mừng Telegram: Cơ hội {{ $('Webhook').item.json.body.name }} ({{ $('Webhook').item.json.body.customer }} - {{ $('Webhook').item.json.body.expected_amount }} VNĐ)"
-            },
-            {
-              "name": "comment_email",
-              "value": "Administrator"
-            },
-            {
-              "name": "comment_by",
-              "value": "Administrator"
+              "name": "message",
+              "value": "=Đã gửi chúc mừng Telegram: Cơ hội {{ $('Webhook').item.json.body.opportunity }} ({{ $('Webhook').item.json.body.customer_name }} - {{ $('Webhook').item.json.body.expected_amount }} VNĐ)"
             }
           ]
         },
