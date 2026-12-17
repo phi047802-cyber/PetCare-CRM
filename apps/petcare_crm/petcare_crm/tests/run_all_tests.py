@@ -167,6 +167,12 @@ TEST_SUITES = [
         "name": "Suite 25: Thanh toán tại quầy, tự chuyển No-Show, ngày phục vụ thực tế",
         "layer": "Regression & Demo Readiness",
         "description": "Phiếu 0đ hoàn tất tự Đã thanh toán; thu tiền mặt/thẻ cộng dồn đúng; lịch quá 2 tiếng chưa check-in thành No-Show kèm ToDo gọi lại; ngày phục vụ lấy ngày khách đến."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_demo_prep_mock.py",
+        "name": "Suite 26: Script chuẩn bị máy demo",
+        "layer": "Regression & Demo Readiness",
+        "description": "Chỉ đánh dấu phiếu seed của Administrator trước ngày chạy; giữ 1 phiếu nợ để demo; không đụng dữ liệu cá nhân của sinh viên; chạy lại không đánh dấu hai lần."
     }
 ]
 
