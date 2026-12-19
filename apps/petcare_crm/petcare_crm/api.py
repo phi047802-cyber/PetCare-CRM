@@ -5285,9 +5285,15 @@ def woocommerce_order_webhook(
             payload_data, ensure_ascii=False, separators=(",", ":")
         ).encode("utf-8")
 
-    secret = str(
-        getattr(frappe, "conf", {}).get("woocommerce_webhook_secret", "") or ""
-    )
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    if not IntegrationConfigService.is_woocommerce_sync_enabled():
+        frappe.throw(
+            _("Đồng bộ đơn WooCommerce đang tạm tắt trong Cài đặt Tích hợp."),
+            getattr(frappe, "PermissionError", frappe.ValidationError),
+        )
+
+    secret = IntegrationConfigService.get_woocommerce_webhook_secret()
     if len(secret) < 32:
         frappe.throw(
             _("WooCommerce webhook secret chưa được cấu hình an toàn (tối thiểu 32 ký tự)."),
@@ -5461,3 +5467,707 @@ def add_opportunity_log_note(opportunity_name: str, message: str) -> Dict[str, A
         "comment_name": getattr(comment, "name", None),
         "content": note_text,
     }
+
+
+# ─────────────────────────────────────────────────────────────────────
+# UI-FIRST INTEGRATION SETTINGS & API EXPLORER HUB
+# ─────────────────────────────────────────────────────────────────────
+
+@frappe.whitelist()
+def ping_integration() -> Dict[str, Any]:
+    """Kiểm tra kết nối API Key/Secret từ WordPress/External App vào PetCare CRM."""
+    require_any_role(ROLE_CRM_MANAGER, ROLE_SALES, ROLE_FRONT_DESK)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    wc_secret = IntegrationConfigService.get_woocommerce_webhook_secret()
+    services = frappe.get_all(
+        "PetCare Service",
+        filters={"is_active": 1},
+        fields=["name", "service_code", "service_name", "category", "standard_price"],
+        order_by="service_name asc",
+        limit_page_length=0,
+    ) or []
+    return {
+        "status": "success",
+        "connected": True,
+        "user": frappe.session.user,
+        "woocommerce_sync_enabled": IntegrationConfigService.is_woocommerce_sync_enabled(),
+        "has_woocommerce_secret": len(wc_secret) >= 32,
+        "has_n8n_won_webhook": bool(IntegrationConfigService.get_n8n_won_webhook_url()),
+        "has_n8n_lead_webhook": bool(IntegrationConfigService.get_n8n_lead_webhook_url()),
+        "service_count": len(services),
+        "services": services,
+    }
+
+
+@frappe.whitelist()
+def get_integration_overview() -> Dict[str, Any]:
+    """Tổng quan trạng thái tích hợp (ẩn toàn bộ secret) hiển thị trên API & Integration Hub."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    doc = IntegrationConfigService.get_settings_doc()
+    wc_secret = IntegrationConfigService.get_woocommerce_webhook_secret()
+    vq_secret = IntegrationConfigService.get_vietqr_webhook_secret()
+    won_url = IntegrationConfigService.get_n8n_won_webhook_url()
+    lead_url = IntegrationConfigService.get_n8n_lead_webhook_url()
+
+    users = frappe.get_all(
+        "User",
+        filters={"enabled": 1, "user_type": "System User"},
+        fields=["name", "full_name", "email", "api_key"],
+        order_by="name asc",
+        limit_page_length=50,
+    ) or []
+    user_rows = [
+        {
+            "name": u.get("name"),
+            "full_name": u.get("full_name") or u.get("name"),
+            "email": u.get("email") or u.get("name"),
+            "has_api_key": bool(u.get("api_key")),
+        }
+        for u in users
+    ]
+
+    wp_leads = frappe.db.count("PetCare Lead", {"lead_source": "Website WordPress"})
+    wc_orders = frappe.db.count("WooCommerce Order Sync")
+
+    return {
+        "status": "success",
+        "settings": {
+            "woocommerce_sync_enabled": IntegrationConfigService.is_woocommerce_sync_enabled(),
+            "has_woocommerce_secret": len(wc_secret) >= 32,
+            "woocommerce_sales_owner": IntegrationConfigService.get_woocommerce_sales_owner(),
+            "wordpress_site_url": (getattr(doc, "wordpress_site_url", None) or "http://localhost:8090") if doc else "http://localhost:8090",
+            "n8n_dashboard_url": (getattr(doc, "n8n_dashboard_url", None) or "http://localhost:5678") if doc else "http://localhost:5678",
+            "has_n8n_won_webhook": bool(won_url),
+            "n8n_won_webhook_url": won_url,
+            "has_n8n_lead_webhook": bool(lead_url),
+            "n8n_lead_webhook_url": lead_url,
+            "telegram_chat_id": IntegrationConfigService.get_telegram_chat_id(),
+            "has_telegram_bot_token": bool(IntegrationConfigService.get_telegram_bot_token()),
+            "enable_direct_telegram_fallback": IntegrationConfigService.is_direct_telegram_fallback_enabled(),
+            "has_vietqr_secret": len(vq_secret) >= 32,
+            "last_tested_at": str(getattr(doc, "last_tested_at", "") or "") if doc else "",
+            "last_test_status": (getattr(doc, "last_test_status", "") or "") if doc else "",
+        },
+        "stats": {
+            "wordpress_leads": int(wp_leads or 0),
+            "woocommerce_orders": int(wc_orders or 0),
+        },
+        "users": user_rows,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_integration_secret(target: str = "woocommerce_webhook_secret") -> Dict[str, Any]:
+    """Sinh mới Webhook Secret ngẫu nhiên (32+ ký tự) và lưu ngay trên UI."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import ALLOWED_SECRET_FIELDS, IntegrationConfigService
+
+    clean_target = _sanitize_string(target, max_len=64)
+    if clean_target not in ALLOWED_SECRET_FIELDS:
+        frappe.throw(_("Trường secret không hợp lệ."))
+
+    secret = IntegrationConfigService.generate_secret(clean_target)
+    return {
+        "status": "success",
+        "target": clean_target,
+        "secret": secret,
+        "message": _("Đã tạo secret mới. Hãy sao chép và lưu vào hệ thống đối tác ngay."),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def test_n8n_webhook_connection(
+    event_type: str = "won",
+    webhook_url: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Gửi payload kiểm thử từ giao diện CRM sang n8n Webhook."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    clean_url = _sanitize_string(webhook_url, max_len=500) if webhook_url else None
+    return IntegrationConfigService.test_n8n_webhook(event_type=event_type, override_url=clean_url)
+
+
+@frappe.whitelist(methods=["POST"])
+def test_telegram_direct(chat_id: Optional[str] = None) -> Dict[str, Any]:
+    """Gửi tin nhắn kiểm thử trực tiếp tới Telegram Bot từ giao diện CRM."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    clean_chat = _sanitize_string(chat_id, max_len=100) if chat_id else None
+    return IntegrationConfigService.test_telegram_direct(chat_id=clean_chat)
+
+
+def _detect_crm_internal_url_for_n8n() -> str:
+    import socket
+
+    for host in ("petcare-frontend-1", "frontend"):
+        try:
+            socket.gethostbyname(host)
+            return f"http://{host}:8080"
+        except Exception:
+            continue
+    return "http://frontend:8080"
+
+
+@frappe.whitelist(methods=["POST"])
+def export_ready_n8n_workflows(generate_api_key: int = 1, force_regenerate: int = 0) -> Dict[str, Any]:
+    """Xuất 2 file JSON workflow n8n đã điền sẵn Chat ID, URL CRM nội bộ và API Token (giữ nguyên key đang dùng nếu có)."""
+    require_any_role(ROLE_CRM_MANAGER)
+    import copy
+    import json
+    import os
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    chat_id = IntegrationConfigService.get_telegram_chat_id() or "YOUR_TELEGRAM_CHAT_ID"
+    crm_internal_url = _detect_crm_internal_url_for_n8n()
+
+    auth_header = "token YOUR_FRAPPE_API_KEY:YOUR_FRAPPE_API_SECRET"
+    reused_existing_key = False
+    if int(generate_api_key or 0) == 1:
+        current_user = getattr(getattr(frappe, "session", None), "user", None) or "Administrator"
+        try:
+            existing_key = frappe.db.get_value("User", current_user, "api_key")
+            existing_secret = None
+            if existing_key and not int(force_regenerate or 0):
+                try:
+                    from frappe.utils.password import get_decrypted_password
+
+                    existing_secret = get_decrypted_password("User", current_user, "api_secret", raise_exception=False)
+                except Exception:
+                    existing_secret = None
+            if existing_key and existing_secret and not int(force_regenerate or 0):
+                auth_header = f"token {existing_key}:{existing_secret}"
+                reused_existing_key = True
+            else:
+                user_doc = frappe.get_doc("User", current_user)
+                if not getattr(user_doc, "api_key", None):
+                    user_doc.api_key = frappe.generate_hash(length=15)
+                new_secret = frappe.generate_hash(length=15)
+                user_doc.api_secret = new_secret
+                user_doc.save(ignore_permissions=True)
+                frappe.db.commit()
+                auth_header = f"token {user_doc.api_key}:{new_secret}"
+        except Exception:
+            pass
+
+    pkg_dir = os.path.join(os.path.dirname(__file__), "n8n_templates")
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    n8n_dir = pkg_dir if os.path.isdir(pkg_dir) else os.path.join(repo_root, "n8n")
+    from petcare_crm.utils.n8n_templates import get_embedded_n8n_templates
+
+    files_out = []
+    for src_name, out_name, embedded_wf in get_embedded_n8n_templates():
+        src_path = os.path.join(n8n_dir, src_name)
+        if not os.path.exists(src_path):
+            src_path = os.path.join(repo_root, "n8n", src_name)
+        if os.path.exists(src_path):
+            with open(src_path, "r", encoding="utf-8") as fh:
+                wf = copy.deepcopy(json.load(fh))
+        else:
+            wf = embedded_wf
+        for node in wf.get("nodes", []):
+            params = node.get("parameters", {})
+            if node.get("type") == "n8n-nodes-base.telegram":
+                params["chatId"] = f"={{{{ $json.body.telegram_chat_id || '{chat_id}' }}}}"
+            elif node.get("type") == "n8n-nodes-base.httpRequest":
+                params["url"] = f"{crm_internal_url}/api/method/petcare_crm.api.add_opportunity_log_note"
+                hdrs = (params.get("headerParameters") or {}).get("parameters") or []
+                for h in hdrs:
+                    if str(h.get("name", "")).lower() == "authorization":
+                        h["value"] = auth_header
+        files_out.append({"filename": out_name, "content": wf})
+
+    return {
+        "status": "success",
+        "chat_id": chat_id,
+        "crm_internal_url": crm_internal_url,
+        "reused_existing_key": reused_existing_key,
+        "files": files_out,
+    }
+
+
+@frappe.whitelist()
+def inspect_doctype_schema(doctype_name: str = "PetCare Lead") -> Dict[str, Any]:
+    """Trả về cấu trúc trường dữ liệu của DocType (tương đương Technical Models & Fields)."""
+    require_any_role(ROLE_CRM_MANAGER, ROLE_SALES, ROLE_FRONT_DESK, ROLE_ANALYST, ROLE_TECHNICIAN)
+    allowed_doctypes = {
+        "PetCare Lead",
+        "PetCare Opportunity",
+        "Contact",
+        "Pet",
+        "PetCare Service",
+        "Service Visit",
+        "PetCare Appointment",
+        "Customer Membership",
+        "Membership Plan",
+        "PetCare Case",
+        "Care Recommendation",
+        "WooCommerce Order Sync",
+        "WooCommerce Order Item",
+        "PetCare Sales Team",
+        "PetCare Integration Settings",
+    }
+    clean_dt = _sanitize_string(doctype_name, max_len=100)
+    if clean_dt not in allowed_doctypes:
+        frappe.throw(_("DocType '{0}' không nằm trong danh sách tra cứu API.").format(clean_dt))
+
+    fields = []
+    try:
+        meta = frappe.get_meta(clean_dt)
+        for df in getattr(meta, "fields", []) or []:
+            ft = getattr(df, "fieldtype", "")
+            if ft in ("Section Break", "Column Break", "Tab Break"):
+                continue
+            fields.append({
+                "fieldname": getattr(df, "fieldname", ""),
+                "label": getattr(df, "label", ""),
+                "fieldtype": ft,
+                "reqd": int(getattr(df, "reqd", 0) or 0),
+                "read_only": int(getattr(df, "read_only", 0) or 0),
+                "options": getattr(df, "options", "") or "",
+            })
+    except Exception:
+        fields = []
+
+    return {
+        "status": "success",
+        "doctype": clean_dt,
+        "rest_endpoint": f"/api/resource/{clean_dt}",
+        "fields": fields,
+    }
+
+
+@frappe.whitelist()
+def get_api_explorer_catalog() -> Dict[str, Any]:
+    """Danh mục API chính kèm JSON mẫu để thử trực tiếp trên giao diện API Hub."""
+    require_any_role(ROLE_CRM_MANAGER, ROLE_SALES, ROLE_FRONT_DESK, ROLE_ANALYST, ROLE_TECHNICIAN)
+    endpoints = [
+        {
+            "name": "ping_integration",
+            "title": "Kiểm tra kết nối tích hợp (WordPress / External)",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.ping_integration",
+            "auth": "Token (Authorization: token <api_key>:<api_secret>)",
+            "sample_body": {},
+        },
+        {
+            "name": "get_service_catalog",
+            "title": "Lấy danh mục dịch vụ & giá (đồng bộ sang WooCommerce)",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.get_service_catalog",
+            "auth": "Token / Session",
+            "sample_body": {},
+        },
+        {
+            "name": "create_lead",
+            "title": "Tạo Lead mới (WordPress Form / Postman)",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.create_lead",
+            "auth": "Token (PetCare Sales / Manager)",
+            "sample_body": {
+                "lead_name": "Khách Hàng Test API",
+                "phone": "0912345678",
+                "email": "test.api@example.com",
+                "lead_source": "Website WordPress",
+                "priority": "Medium",
+                "initial_pet_info": "Dịch vụ quan tâm: Tắm Spa & Cắt Tỉa Lông",
+            },
+        },
+        {
+            "name": "get_pipeline_summary",
+            "title": "Thống kê phễu cơ hội bán hàng (Sales Pipeline)",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.get_pipeline_summary",
+            "auth": "Token / Session",
+            "sample_body": {},
+        },
+        {
+            "name": "get_kpi_dashboard_metrics",
+            "title": "Lấy 8 chỉ số KPI quản trị",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.get_kpi_dashboard_metrics",
+            "auth": "Token (Manager / Analyst)",
+            "sample_body": {},
+        },
+        {
+            "name": "woocommerce_order_webhook",
+            "title": "Webhook nhận đơn hàng WooCommerce (HMAC-SHA256)",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.woocommerce_order_webhook",
+            "auth": "Header X-WC-Webhook-Signature (HMAC-SHA256)",
+            "sample_body": {
+                "id": 9901,
+                "number": "9901",
+                "status": "processing",
+                "currency": "VND",
+                "total": "650000",
+                "billing": {
+                    "first_name": "Minh",
+                    "last_name": "Trần",
+                    "email": "minh.tran@example.com",
+                    "phone": "0988777666",
+                },
+                "line_items": [
+                    {"product_id": 101, "sku": "SRV-GROOM-FULL", "name": "Grooming Toàn Diện", "quantity": 1, "total": "450000"},
+                    {"product_id": 102, "sku": "SRV-SPA-HERB", "name": "Spa & Tắm Thảo Dược", "quantity": 1, "total": "200000"},
+                ],
+            },
+        },
+        {
+            "name": "add_opportunity_log_note",
+            "title": "Ghi Log Note Chatter sau khi n8n gửi Telegram",
+            "method": "POST",
+            "url": "/api/method/petcare_crm.api.add_opportunity_log_note",
+            "auth": "Token (Manager / Sales)",
+            "sample_body": {
+                "opportunity_name": "OPP-2026-00001",
+                "message": "Đã gửi chúc mừng Telegram từ n8n",
+            },
+        },
+    ]
+    return {"status": "success", "endpoints": endpoints}
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_user_api_keys(user_id: str) -> Dict[str, Any]:
+    """Sinh API Key & API Secret mới cho System User trực tiếp từ UI Integration Hub."""
+    require_any_role()
+    clean_user = _sanitize_string(user_id, max_len=140)
+    if not clean_user or not frappe.db.exists("User", clean_user):
+        frappe.throw(_("Không tìm thấy tài khoản '{0}'.").format(clean_user or ""))
+
+    api_secret = None
+    try:
+        from frappe.core.doctype.user.user import generate_keys
+
+        res = generate_keys(user=clean_user)
+        if isinstance(res, dict):
+            api_secret = res.get("api_secret")
+    except Exception:
+        user_doc = frappe.get_doc("User", clean_user)
+        if not getattr(user_doc, "api_key", None):
+            user_doc.api_key = frappe.generate_hash(length=15)
+        api_secret = frappe.generate_hash(length=15)
+        user_doc.api_secret = api_secret
+        user_doc.save(ignore_permissions=True)
+        frappe.db.commit()
+
+    api_key = frappe.db.get_value("User", clean_user, "api_key")
+    return {
+        "status": "success",
+        "user": clean_user,
+        "api_key": api_key,
+        "api_secret": api_secret,
+        "message": _("Đã sinh API Key/Secret mới. Hãy sao chép Secret ngay vì chỉ hiển thị một lần."),
+    }
+
+
+@frappe.whitelist()
+def get_automation_rules_status() -> Dict[str, Any]:
+    """Liệt kê toàn bộ Automation Rules (A7 / B9) kèm ngưỡng cấu hình, trạng thái bật/tắt và số lượt đã kích hoạt để chỉnh trên UI."""
+    require_any_role(ROLE_CRM_MANAGER, ROLE_SALES, ROLE_FRONT_DESK, ROLE_ANALYST)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    params = IntegrationConfigService.get_automation_rule_params()
+    biz_params = IntegrationConfigService.get_business_rule_params()
+    won_wh_url = IntegrationConfigService.get_n8n_won_webhook_url()
+    lead_wh_url = IntegrationConfigService.get_n8n_lead_webhook_url()
+
+    has_native_won_wh = False
+    has_native_lead_wh = False
+    try:
+        has_native_won_wh = bool(frappe.db.exists("Webhook", {"webhook_doctype": "PetCare Opportunity", "enabled": 1}))
+        has_native_lead_wh = bool(frappe.db.exists("Webhook", {"webhook_doctype": "PetCare Lead", "enabled": 1}))
+    except Exception:
+        pass
+
+    todo_counts = {}
+    for code in ("A7-1", "A7-2", "A7-3", "A7-4", "A7-5", "A7-7"):
+        try:
+            todo_counts[code] = int(
+                frappe.db.count("ToDo", {"description": ["like", f"%[Rule {code}%"]}) or 0
+            )
+        except Exception:
+            todo_counts[code] = 0
+
+    rules = [
+        {
+            "code": "A7-1",
+            "name": "Phân bổ Lead mới & Webhook n8n Lead WordPress",
+            "trigger": "On Create (PetCare Lead after_insert)",
+            "condition": "sales_team trống; ưu tiên Assignment Rule trên UI nếu khớp",
+            "actions": f"Tự gán Sales Team theo nguồn + tạo ToDo gọi trong {params['lead_followup_days'] * 24}h + gửi Webhook n8n",
+            "enabled": bool(params["enable_rule_a7_1_lead"]),
+            "flag_field": "enable_rule_a7_1_lead",
+            "param_field": "lead_followup_days",
+            "param_label": "Số ngày hạn gọi Lead mới",
+            "param_value": params["lead_followup_days"],
+            "runtime_detail": f"Hạn: {params['lead_followup_days']} ngày | Webhook Lead: {'Bật' if (lead_wh_url or has_native_lead_wh) else 'Chưa cấu hình'}",
+            "hits": todo_counts["A7-1"],
+        },
+        {
+            "code": "A7-2",
+            "name": "Nhắc Follow-up Cơ hội đã gửi Báo giá",
+            "trigger": "Stage is set to Proposal (PetCare Opportunity on_update)",
+            "condition": "stage == 'Proposal' và mới chuyển giai đoạn",
+            "actions": f"Tạo ToDo nhắc nhân viên phụ trách sau {params['proposal_followup_days']} ngày",
+            "enabled": bool(params["enable_rule_a7_2_proposal"]),
+            "flag_field": "enable_rule_a7_2_proposal",
+            "param_field": "proposal_followup_days",
+            "param_label": "Số ngày nhắc sau Báo giá",
+            "param_value": params["proposal_followup_days"],
+            "runtime_detail": f"Ngưỡng ngày: {params['proposal_followup_days']} ngày",
+            "hits": todo_counts["A7-2"],
+        },
+        {
+            "code": "A7-3",
+            "name": "Chốt đơn Closed Won + Gửi Telegram qua n8n",
+            "trigger": "Stage is set to Closed Won (PetCare Opportunity on_update)",
+            "condition": "stage == 'Closed Won' và mới chuyển giai đoạn",
+            "actions": "Đóng ToDo cũ + tạo ToDo CSKH + gửi Email cảm ơn + bắn Webhook n8n -> Telegram -> Log Note Chatter",
+            "enabled": bool(params["enable_rule_a7_3_won"]),
+            "flag_field": "enable_rule_a7_3_won",
+            "param_field": None,
+            "param_label": None,
+            "param_value": None,
+            "runtime_detail": f"Webhook Won n8n: {'Bật' if (won_wh_url or has_native_won_wh) else 'Chưa cấu hình'}",
+            "hits": todo_counts["A7-3"],
+        },
+        {
+            "code": "A7-4",
+            "name": "Nuôi dưỡng lại Cơ hội thất bại",
+            "trigger": "On Create & Edit (Stage == Closed Lost)",
+            "condition": f"stage == 'Closed Lost' AND lý do == '{params.get('lost_reengage_reason', 'Price Too High')}'",
+            "actions": f"Gắn Tag 'Re-engage {params['lost_reengage_days']}d' + tạo ToDo nuôi dưỡng lại sau {params['lost_reengage_days']} ngày",
+            "enabled": bool(params["enable_rule_a7_4_lost"]),
+            "flag_field": "enable_rule_a7_4_lost",
+            "param_field": "lost_reengage_days",
+            "param_label": "Số ngày nuôi dưỡng lại",
+            "param_value": params["lost_reengage_days"],
+            "runtime_detail": f"Chu kỳ re-engage: {params['lost_reengage_days']} ngày",
+            "hits": todo_counts["A7-4"],
+        },
+        {
+            "code": "A7-5",
+            "name": "Cảnh báo Cơ hội Giá trị lớn (VIP)",
+            "trigger": "On Create & Edit (PetCare Opportunity)",
+            "condition": f"expected_amount >= {params['vip_amount_threshold']:,.0f} VNĐ và đang mở",
+            "actions": "Gắn Tag 'VIP' + tạo ToDo ưu tiên cao báo Trưởng nhóm Sales Team",
+            "enabled": bool(params["enable_rule_a7_5_vip"]),
+            "flag_field": "enable_rule_a7_5_vip",
+            "param_field": "vip_amount_threshold",
+            "param_label": "Ngưỡng Cơ hội VIP (VNĐ)",
+            "param_value": params["vip_amount_threshold"],
+            "runtime_detail": f"Ngưỡng VIP: {params['vip_amount_threshold']:,.0f} VNĐ",
+            "hits": todo_counts["A7-5"],
+        },
+        {
+            "code": "A7-6",
+            "name": "Đánh dấu khi Khách phản hồi Email vào Chatter",
+            "trigger": "On Incoming Message (Communication after_insert)",
+            "condition": "communication_type == 'Communication' AND sent_or_received == 'Received'",
+            "actions": "Gắn Tag 'Khách đã phản hồi' + tự chuyển Lead sang Contacted",
+            "enabled": bool(params["enable_rule_a7_6_reply"]),
+            "flag_field": "enable_rule_a7_6_reply",
+            "param_field": None,
+            "param_label": None,
+            "param_value": None,
+            "runtime_detail": "Event-driven Communication hook",
+            "hits": 0,
+        },
+        {
+            "code": "A7-7",
+            "name": f"Quét Cơ hội nguội ({params['stale_opportunity_days']} ngày) & Quá hạn đóng",
+            "trigger": "Based on Time / Date Field (Daily Scheduler)",
+            "condition": f"Cơ hội mở không cập nhật >= {params['stale_opportunity_days']} ngày hoặc quá expected_closing_date",
+            "actions": "Gắn Tag 'Nguội' + tạo ToDo nhắc Salesperson",
+            "enabled": bool(params["enable_rule_a7_7_stale"]),
+            "flag_field": "enable_rule_a7_7_stale",
+            "param_field": "stale_opportunity_days",
+            "param_label": "Số ngày coi là Cơ hội nguội",
+            "param_value": params["stale_opportunity_days"],
+            "runtime_detail": f"Ngưỡng nguội: {params['stale_opportunity_days']} ngày | Scheduler daily",
+            "hits": todo_counts["A7-7"],
+        },
+    ]
+
+    business_rules = [
+        {"code": "CARE-DUE", "name": "Ngưỡng Sắp Đến Hạn (Chung)", "group": "Care Engine", "param_field": "care_due_soon_days", "param_type": "Int", "param_label": "Số ngày báo Sắp Đến Hạn", "param_value": biz_params["care_due_soon_days"], "unit": "ngày"},
+        {"code": "CARE-RISK", "name": "Hệ số Nguy Cơ Rời Bỏ (Chung)", "group": "Care Engine", "param_field": "care_at_risk_ratio", "param_type": "Float", "param_label": "Hệ số vượt chu kỳ", "param_value": biz_params["care_at_risk_ratio"], "unit": "x chu kỳ"},
+        {"code": "CARE-GROOM", "name": "Grooming: Sắp Đến Hạn", "group": "Care Engine", "param_field": "grooming_due_soon_days", "param_type": "Int", "param_label": "Ngày báo Grooming", "param_value": biz_params["grooming_due_soon_days"], "unit": "ngày"},
+        {"code": "CARE-SPA", "name": "Spa: Sắp Đến Hạn", "group": "Care Engine", "param_field": "spa_due_soon_days", "param_type": "Int", "param_label": "Ngày báo Spa", "param_value": biz_params["spa_due_soon_days"], "unit": "ngày"},
+        {"code": "CARE-NAIL", "name": "Nail Care: Sắp Đến Hạn", "group": "Care Engine", "param_field": "nail_due_soon_days", "param_type": "Int", "param_label": "Ngày báo Nail Care", "param_value": biz_params["nail_due_soon_days"], "unit": "ngày"},
+        {"code": "CARE-VAX", "name": "Vaccination: Sắp Đến Hạn", "group": "Care Engine", "param_field": "vaccination_due_soon_days", "param_type": "Int", "param_label": "Ngày báo Tiêm phòng", "param_value": biz_params["vaccination_due_soon_days"], "unit": "ngày"},
+        {"code": "SLA-LEAD", "name": "Cảnh báo Lead chưa liên hệ", "group": "SLA & Lịch hẹn", "param_field": "lead_uncontacted_warning_hours", "param_type": "Int", "param_label": "Số giờ cảnh báo Lead", "param_value": biz_params["lead_uncontacted_warning_hours"], "unit": "giờ"},
+        {"code": "SLA-MEM", "name": "Cảnh báo Thẻ Hội viên sắp hết hạn", "group": "SLA & Lịch hẹn", "param_field": "membership_expiration_warning_days", "param_type": "Int", "param_label": "Số ngày nhắc gia hạn", "param_value": biz_params["membership_expiration_warning_days"], "unit": "ngày"},
+        {"code": "SLA-CASE", "name": "SLA xử lý Khiếu nại/Case", "group": "SLA & Lịch hẹn", "param_field": "case_sla_warning_hours", "param_type": "Int", "param_label": "Hạn SLA Case (giờ)", "param_value": biz_params["case_sla_warning_hours"], "unit": "giờ"},
+        {"code": "APPT-NOSHOW", "name": "Tự chuyển No-Show sau giờ hẹn", "group": "SLA & Lịch hẹn", "param_field": "no_show_grace_hours", "param_type": "Int", "param_label": "Số giờ quá hẹn", "param_value": biz_params["no_show_grace_hours"], "unit": "giờ"},
+        {"code": "SCORE-HOT", "name": "Lead Scoring: Ngưỡng Hot", "group": "Chấm điểm & RFM", "param_field": "lead_hot_score_threshold", "param_type": "Int", "param_label": "Điểm tối thiểu Hot", "param_value": biz_params["lead_hot_score_threshold"], "unit": "điểm"},
+        {"code": "SCORE-WARM", "name": "Lead Scoring: Ngưỡng Warm", "group": "Chấm điểm & RFM", "param_field": "lead_warm_score_threshold", "param_type": "Int", "param_label": "Điểm tối thiểu Warm", "param_value": biz_params["lead_warm_score_threshold"], "unit": "điểm"},
+        {"code": "RFM-CHAMP", "name": "RFM Champions: Chi tiêu tối thiểu", "group": "Chấm điểm & RFM", "param_field": "rfm_champion_min_monetary", "param_type": "Currency", "param_label": "Mức chi tiêu Champions (VNĐ)", "param_value": biz_params["rfm_champion_min_monetary"], "unit": "VNĐ"},
+        {"code": "RFM-RISK", "name": "RFM At-Risk: Ngày vắng mặt", "group": "Chấm điểm & RFM", "param_field": "rfm_at_risk_days", "param_type": "Int", "param_label": "Số ngày vắng mặt", "param_value": biz_params["rfm_at_risk_days"], "unit": "ngày"},
+    ]
+
+    return {
+        "status": "success",
+        "params": params,
+        "business_params": biz_params,
+        "wc_stage_mapping": IntegrationConfigService.get_woocommerce_stage_mapping(),
+        "output_templates": IntegrationConfigService.get_output_templates(),
+        "custom_rules": IntegrationConfigService.get_custom_business_rules(),
+        "rules": rules,
+        "business_rules": business_rules,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def create_quick_lead_assignment_rule(
+    rule_name: str,
+    lead_source: str,
+    assign_user: str,
+) -> Dict[str, Any]:
+    """Tạo Assignment Rule phân bổ Lead theo nguồn bằng dropdown trên UI (không cần viết biểu thức Python)."""
+    require_any_role(ROLE_CRM_MANAGER)
+    clean_name = _sanitize_string(rule_name, max_len=120)
+    clean_source = _sanitize_string(lead_source, max_len=80)
+    clean_user = _sanitize_string(assign_user, max_len=140)
+    if not clean_name or not clean_source or not clean_user:
+        frappe.throw(_("Vui lòng nhập đầy đủ Tên Rule, Nguồn Lead và Nhân viên nhận."))
+    if not frappe.db.exists("User", clean_user):
+        frappe.throw(_("Không tìm thấy tài khoản nhân viên '{0}'.").format(clean_user))
+
+    expr = f'lead_source == "{clean_source.replace(chr(34), "")}"'
+    if frappe.db.exists("Assignment Rule", clean_name):
+        doc = frappe.get_doc("Assignment Rule", clean_name)
+    else:
+        doc = frappe.new_doc("Assignment Rule")
+        doc.name = clean_name
+    doc.document_type = "PetCare Lead"
+    doc.disabled = 0
+    doc.rule = "Round Robin"
+    doc.assign_condition = expr
+    doc.description = f"Phân bổ tự động Lead từ nguồn '{clean_source}' cho {clean_user}"
+    doc.set("assignment_days", [
+        {"day": d} for d in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    ])
+    doc.set("users", [{"user": clean_user}])
+    if doc.is_new():
+        doc.insert(ignore_permissions=True)
+    else:
+        doc.save(ignore_permissions=True)
+    frappe.db.commit()
+    return {
+        "status": "success",
+        "rule": doc.name,
+        "condition": expr,
+        "message": _("Đã tạo Assignment Rule '{0}' (không cần viết code).").format(doc.name),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def save_automation_rule_settings(updates: Any) -> Dict[str, Any]:
+    """Lưu trực tiếp cấu hình bật/tắt và ngưỡng Automation Rules từ giao diện API Hub."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    if isinstance(updates, str):
+        try:
+            updates = json.loads(updates)
+        except json.JSONDecodeError:
+            frappe.throw(_("Dữ liệu cập nhật rule không phải JSON hợp lệ."))
+    if not isinstance(updates, dict):
+        frappe.throw(_("Thiếu dữ liệu cập nhật Automation Rule."))
+
+    try:
+        saved = IntegrationConfigService.save_automation_rule_params(updates)
+    except ValueError as exc:
+        frappe.throw(str(exc))
+
+    return {
+        "status": "success",
+        "params": saved,
+        "message": _("Đã cập nhật cấu hình Automation Rule ngay trên hệ thống."),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def save_integration_mappings_and_outputs(
+    wc_stage_mapping: Any = None,
+    output_templates: Any = None,
+) -> Dict[str, Any]:
+    """Lưu cấu hình ánh xạ trạng thái WooCommerce -> Stage và mẫu Output (ToDo/Telegram) từ UI."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    if isinstance(wc_stage_mapping, str):
+        wc_stage_mapping = json.loads(wc_stage_mapping)
+    if isinstance(output_templates, str):
+        output_templates = json.loads(output_templates)
+
+    try:
+        saved_map = (
+            IntegrationConfigService.save_woocommerce_stage_mapping(wc_stage_mapping)
+            if isinstance(wc_stage_mapping, dict)
+            else IntegrationConfigService.get_woocommerce_stage_mapping()
+        )
+        saved_tpls = (
+            IntegrationConfigService.save_output_templates(output_templates)
+            if isinstance(output_templates, dict)
+            else IntegrationConfigService.get_output_templates()
+        )
+    except ValueError as exc:
+        frappe.throw(str(exc))
+
+    return {
+        "status": "success",
+        "wc_stage_mapping": saved_map,
+        "output_templates": saved_tpls,
+        "message": _("Đã lưu cấu hình ánh xạ dữ liệu & mẫu Output trên giao diện."),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def save_custom_business_rule(rule: Any) -> Dict[str, Any]:
+    """Thêm hoặc cập nhật một Quy tắc Nghiệp vụ Tùy biến (Input -> Điều kiện -> Output) từ UI."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    if isinstance(rule, str):
+        rule = json.loads(rule)
+    if not isinstance(rule, dict):
+        frappe.throw(_("Dữ liệu quy tắc không hợp lệ."))
+
+    rules = IntegrationConfigService.get_custom_business_rules()
+    rule_id = _sanitize_string(rule.get("id") or f"CR-{len(rules) + 1}", max_len=40)
+    new_item = {
+        "id": rule_id,
+        "name": _sanitize_string(rule.get("name"), max_len=120) or f"Custom Rule {len(rules) + 1}",
+        "enabled": bool(int(rule.get("enabled", 1)) if str(rule.get("enabled", 1)).isdigit() else rule.get("enabled", True)),
+        "input_doctype": _sanitize_string(rule.get("input_doctype") or "PetCare Lead", max_len=60),
+        "cond_field": _sanitize_string(rule.get("cond_field") or "lead_source", max_len=60),
+        "cond_op": _sanitize_string(rule.get("cond_op") or "==", max_len=20),
+        "cond_value": _sanitize_string(rule.get("cond_value") or "", max_len=120),
+        "output_action": _sanitize_string(rule.get("output_action") or "tag_and_todo", max_len=40),
+        "output_tag": _sanitize_string(rule.get("output_tag") or "", max_len=60),
+        "output_message": _sanitize_string(rule.get("output_message") or "", max_len=300),
+    }
+    updated = [r for r in rules if r.get("id") != rule_id]
+    updated.append(new_item)
+    saved = IntegrationConfigService.save_custom_business_rules(updated)
+    return {"status": "success", "rule": new_item, "custom_rules": saved, "message": _("Đã lưu quy tắc tùy biến '{0}'.").format(new_item["name"])}
+
+
+@frappe.whitelist(methods=["POST"])
+def delete_custom_business_rule(rule_id: str) -> Dict[str, Any]:
+    """Xóa Quy tắc Nghiệp vụ Tùy biến theo ID."""
+    require_any_role(ROLE_CRM_MANAGER)
+    from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+    clean_id = _sanitize_string(rule_id, max_len=40)
+    rules = [r for r in IntegrationConfigService.get_custom_business_rules() if r.get("id") != clean_id]
+    saved = IntegrationConfigService.save_custom_business_rules(rules)
+    return {"status": "success", "custom_rules": saved, "message": _("Đã xóa quy tắc '{0}'.").format(clean_id)}

@@ -19,6 +19,7 @@ frappe.listview_settings['Care Recommendation'] = {
 
     onload: function(listview) {
         if (frappe.session.user === 'Administrator' ||
+            frappe.model.can_create('Care Recommendation') ||
             frappe.user.has_role(['System Manager', 'PetCare Manager'])) {
             let scanning = false;
             listview.page.add_inner_button(__('Chạy phân tích chăm sóc'), async function() {

@@ -173,6 +173,12 @@ TEST_SUITES = [
         "name": "Suite 26: Script chuẩn bị máy demo",
         "layer": "Regression & Demo Readiness",
         "description": "Chỉ đánh dấu phiếu seed của Administrator trước ngày chạy; giữ 1 phiếu nợ để demo; không đụng dữ liệu cá nhân của sinh viên; chạy lại không đánh dấu hai lần."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_ui_integration_hub_mock.py",
+        "name": "Suite 27: UI-First Integration Settings, API Hub & WordPress Connector v2.0",
+        "layer": "UI Integration & Storefront Readiness",
+        "description": "Cấu hình Webhook/Secret trên UI, đối soát SKU WooCommerce Order Item, Lead Webhook n8n, Plugin Checkout Pet fields và Unified Compose."
     }
 ]
 

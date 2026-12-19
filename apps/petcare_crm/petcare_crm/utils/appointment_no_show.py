@@ -61,11 +61,11 @@ def is_overdue(appointment_date, appointment_time, now: datetime, grace_hours: f
 
 
 def mark_overdue_no_shows(now: Optional[datetime] = None, grace_hours: Optional[float] = None) -> Dict[str, Any]:
-    from petcare_crm.utils.config import NO_SHOW_GRACE_HOURS
+    from petcare_crm.utils.config import NO_SHOW_GRACE_HOURS, get_dynamic_rule_params
     from petcare_crm.utils.workflow_automation import TaskManager
 
     if grace_hours is None:
-        grace_hours = NO_SHOW_GRACE_HOURS
+        grace_hours = float(get_dynamic_rule_params().get("no_show_grace_hours", NO_SHOW_GRACE_HOURS) or NO_SHOW_GRACE_HOURS)
     result = {"checked": 0, "marked_no_show": 0, "tasks_created": 0, "appointments": [], "errors": []}
     if not frappe or not hasattr(frappe, "db"):
         return result

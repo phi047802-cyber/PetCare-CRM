@@ -1,5 +1,5 @@
 {
-  "name": "My workflow",
+  "name": "PetCare CRM - Chuc Mung Chot Don Telegram",
   "nodes": [
     {
       "parameters": {
@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "chatId": "={{ $json.body.telegram_chat_id || 'YOUR_TELEGRAM_CHAT_ID' }}",
         "text": "=🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {{ $json.body.opportunity }}\n• Khách hàng: {{ $json.body.customer_name }}\n• Doanh thu: {{ $json.body.expected_amount }} VNĐ\n• Phụ trách: {{ $json.body.sales_person }}",
         "additionalFields": {}
       },
@@ -42,7 +42,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:8088/api/method/petcare_crm.api.add_opportunity_log_note",
+        "url": "http://frontend:8080/api/method/petcare_crm.api.add_opportunity_log_note",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -110,8 +110,7 @@
   },
   "versionId": "253f6c0e-2ff7-48ab-b341-6854c9e8170e",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "82f48e04ff18546f796c64c8f5292e088e7b74a4ae1df810e776b3559c08b05a"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
   "id": "I671J4glSmlvCHoO",

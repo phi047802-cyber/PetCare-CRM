@@ -1,0 +1,538 @@
+{
+ "actions": [],
+ "allow_copy": 0,
+ "creation": "2026-12-18 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_woocommerce",
+  "enable_woocommerce_sync",
+  "woocommerce_webhook_secret",
+  "woocommerce_sales_owner",
+  "column_break_wc",
+  "wordpress_site_url",
+  "wc_webhook_endpoint_info",
+  "wp_lead_endpoint_info",
+  "wc_map_processing_stage",
+  "wc_map_completed_stage",
+  "wc_map_on_hold_stage",
+  "wc_map_pending_stage",
+  "wc_map_cancelled_stage",
+  "tab_n8n",
+  "enable_n8n_won_webhook",
+  "n8n_won_webhook_url",
+  "enable_n8n_lead_webhook",
+  "n8n_lead_webhook_url",
+  "telegram_chat_id",
+  "column_break_n8n",
+  "n8n_dashboard_url",
+  "telegram_bot_token",
+  "enable_direct_telegram_fallback",
+  "last_tested_at",
+  "last_test_status",
+  "tab_payment",
+  "vietqr_webhook_secret",
+  "vietqr_endpoint_info",
+  "tab_automation",
+  "enable_rule_a7_1_lead",
+  "lead_followup_days",
+  "enable_rule_a7_2_proposal",
+  "proposal_followup_days",
+  "enable_rule_a7_3_won",
+  "column_break_auto",
+  "enable_rule_a7_4_lost",
+  "lost_reengage_days",
+  "enable_rule_a7_5_vip",
+  "vip_amount_threshold",
+  "enable_rule_a7_6_reply",
+  "enable_rule_a7_7_stale",
+  "stale_opportunity_days",
+  "online_lead_sources",
+  "lost_reengage_reason",
+  "tab_care_rules",
+  "care_due_soon_days",
+  "care_at_risk_ratio",
+  "care_dedup_window_days",
+  "grooming_due_soon_days",
+  "grooming_at_risk_ratio",
+  "spa_due_soon_days",
+  "spa_at_risk_ratio",
+  "nail_due_soon_days",
+  "nail_at_risk_ratio",
+  "vaccination_due_soon_days",
+  "vaccination_at_risk_ratio",
+  "column_break_care_sla",
+  "lead_uncontacted_warning_hours",
+  "membership_expiration_warning_days",
+  "case_sla_warning_hours",
+  "no_show_grace_hours",
+  "lead_hot_score_threshold",
+  "lead_warm_score_threshold",
+  "rfm_champion_min_monetary",
+  "rfm_at_risk_days",
+  "tab_output_custom",
+  "tpl_a7_1_lead_todo",
+  "tpl_a7_3_won_todo",
+  "tpl_telegram_won",
+  "tpl_telegram_lead",
+  "custom_business_rules_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_woocommerce",
+   "fieldtype": "Tab Break",
+   "label": "WordPress & WooCommerce"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_woocommerce_sync",
+   "fieldtype": "Check",
+   "label": "Bật nhận đơn hàng từ WooCommerce"
+  },
+  {
+   "description": "Khóa bí mật HMAC-SHA256 dùng chung với Plugin PetCare trên WordPress (tối thiểu 32 ký tự, tự động che khi hiển thị).",
+   "fieldname": "woocommerce_webhook_secret",
+   "fieldtype": "Password",
+   "label": "WooCommerce Webhook Secret"
+  },
+  {
+   "default": "Administrator",
+   "fieldname": "woocommerce_sales_owner",
+   "fieldtype": "Link",
+   "label": "Nhân viên phụ trách đơn WooCommerce",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_wc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "http://localhost:8090",
+   "description": "Địa chỉ website WordPress / Cửa hàng WooCommerce thật.",
+   "fieldname": "wordpress_site_url",
+   "fieldtype": "Data",
+   "label": "URL Website WordPress / WooCommerce"
+  },
+  {
+   "default": "/api/method/petcare_crm.api.woocommerce_order_webhook",
+   "fieldname": "wc_webhook_endpoint_info",
+   "fieldtype": "Data",
+   "label": "Endpoint Webhook Đơn WooCommerce",
+   "read_only": 1
+  },
+  {
+   "default": "/api/method/petcare_crm.api.create_lead",
+   "fieldname": "wp_lead_endpoint_info",
+   "fieldtype": "Data",
+   "label": "Endpoint API Nhận Lead WordPress",
+   "read_only": 1
+  },
+  {
+   "default": "Closed Won",
+   "fieldname": "wc_map_processing_stage",
+   "fieldtype": "Select",
+   "label": "Ánh xạ Woo 'Processing' → Stage CRM",
+   "options": "Closed Won\nNegotiation\nProposal\nQualification\nProspecting"
+  },
+  {
+   "default": "Closed Won",
+   "fieldname": "wc_map_completed_stage",
+   "fieldtype": "Select",
+   "label": "Ánh xạ Woo 'Completed' → Stage CRM",
+   "options": "Closed Won\nNegotiation\nProposal\nQualification\nProspecting"
+  },
+  {
+   "default": "Negotiation",
+   "fieldname": "wc_map_on_hold_stage",
+   "fieldtype": "Select",
+   "label": "Ánh xạ Woo 'On-Hold' → Stage CRM",
+   "options": "Negotiation\nProposal\nQualification\nProspecting\nClosed Won"
+  },
+  {
+   "default": "Proposal",
+   "fieldname": "wc_map_pending_stage",
+   "fieldtype": "Select",
+   "label": "Ánh xạ Woo 'Pending' → Stage CRM",
+   "options": "Proposal\nQualification\nProspecting\nNegotiation"
+  },
+  {
+   "default": "Closed Lost",
+   "fieldname": "wc_map_cancelled_stage",
+   "fieldtype": "Select",
+   "label": "Ánh xạ Woo 'Cancelled/Failed' → Stage CRM",
+   "options": "Closed Lost\nProposal\nNegotiation"
+  },
+  {
+   "fieldname": "tab_n8n",
+   "fieldtype": "Tab Break",
+   "label": "Webhook n8n & Telegram"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_n8n_won_webhook",
+   "fieldtype": "Check",
+   "label": "Bật Webhook khi Cơ hội chuyển Closed Won"
+  },
+  {
+   "description": "VD: http://n8n:5678/webhook/petcare-won hoặc http://host.docker.internal:5678/webhook/petcare-won",
+   "fieldname": "n8n_won_webhook_url",
+   "fieldtype": "Data",
+   "label": "URL Webhook Chốt Đơn (n8n)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_n8n_lead_webhook",
+   "fieldtype": "Check",
+   "label": "Bật Webhook khi có Lead mới (WordPress/Web)"
+  },
+  {
+   "description": "VD: http://n8n:5678/webhook/petcare-lead hoặc http://host.docker.internal:5678/webhook/petcare-lead",
+   "fieldname": "n8n_lead_webhook_url",
+   "fieldtype": "Data",
+   "label": "URL Webhook Lead Mới (n8n)"
+  },
+  {
+   "description": "ID nhóm hoặc cá nhân Telegram nhận thông báo (VD: -5105393718). Lấy bằng cách thêm @RawDataBot vào nhóm. Khi điền ở đây, CRM tự gửi kèm sang n8n và điền sẵn vào file Workflow tải về.",
+   "fieldname": "telegram_chat_id",
+   "fieldtype": "Data",
+   "label": "Telegram Chat ID"
+  },
+  {
+   "fieldname": "column_break_n8n",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "http://localhost:5678",
+   "fieldname": "n8n_dashboard_url",
+   "fieldtype": "Data",
+   "label": "URL Giao diện n8n"
+  },
+  {
+   "description": "Token của Bot Telegram lấy từ @BotFather (tùy chọn). Dùng để bấm 'Test Telegram trực tiếp' hoặc gửi dự phòng khi chưa bật n8n.",
+   "fieldname": "telegram_bot_token",
+   "fieldtype": "Password",
+   "label": "Telegram Bot Token (Tùy chọn)"
+  },
+  {
+   "default": "0",
+   "description": "Nếu bật, khi chưa có URL n8n hoặc n8n chưa chạy, CRM tự gửi tin nhắn qua Telegram Bot Token ở trên.",
+   "fieldname": "enable_direct_telegram_fallback",
+   "fieldtype": "Check",
+   "label": "Gửi Telegram trực tiếp nếu n8n chưa bật"
+  },
+  {
+   "fieldname": "last_tested_at",
+   "fieldtype": "Datetime",
+   "label": "Kiểm tra kết nối gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_test_status",
+   "fieldtype": "Small Text",
+   "label": "Kết quả kiểm tra gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_payment",
+   "fieldtype": "Tab Break",
+   "label": "Thanh toán & VietQR Webhook"
+  },
+  {
+   "description": "Khóa bí mật đối soát chuyển khoản VietQR (tối thiểu 32 ký tự).",
+   "fieldname": "vietqr_webhook_secret",
+   "fieldtype": "Password",
+   "label": "VietQR Webhook Secret"
+  },
+  {
+   "default": "/api/method/petcare_crm.api.payment_webhook",
+   "fieldname": "vietqr_endpoint_info",
+   "fieldtype": "Data",
+   "label": "Endpoint đối soát thanh toán",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_automation",
+   "fieldtype": "Tab Break",
+   "label": "Automation Rules (A7/B9)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_1_lead",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-1 (Phân bổ Lead mới & ToDo gọi lại)"
+  },
+  {
+   "default": "1",
+   "fieldname": "lead_followup_days",
+   "fieldtype": "Int",
+   "label": "Hạn gọi Lead mới (Rule A7-1, ngày)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_2_proposal",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-2 (Nhắc Follow-up Báo giá)"
+  },
+  {
+   "default": "3",
+   "fieldname": "proposal_followup_days",
+   "fieldtype": "Int",
+   "label": "Số ngày nhắc Follow-up Báo giá (Rule A7-2)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_3_won",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-3 (Chốt đơn Closed Won + CSKH + Email)"
+  },
+  {
+   "fieldname": "column_break_auto",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_4_lost",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-4 (Nuôi dưỡng lại Lost vì Giá)"
+  },
+  {
+   "default": "30",
+   "fieldname": "lost_reengage_days",
+   "fieldtype": "Int",
+   "label": "Số ngày nuôi dưỡng lại Lost vì Giá (Rule A7-4)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_5_vip",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-5 (Gắn tag VIP & báo Trưởng nhóm)"
+  },
+  {
+   "default": "5000000",
+   "fieldname": "vip_amount_threshold",
+   "fieldtype": "Currency",
+   "label": "Ngưỡng Cơ hội VIP (VNĐ)",
+   "options": "VND"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_6_reply",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-6 (Tag Khách đã phản hồi Email)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_rule_a7_7_stale",
+   "fieldtype": "Check",
+   "label": "Bật Rule A7-7 (Quét Cơ hội nguội & quá hạn đóng)"
+  },
+  {
+   "default": "14",
+   "fieldname": "stale_opportunity_days",
+   "fieldtype": "Int",
+   "label": "Số ngày coi là Cơ hội nguội (Rule A7-7)"
+  },
+  {
+   "default": "Website,Website WordPress,Facebook,Zalo",
+   "description": "Các từ khóa nguồn Lead (phân cách dấu phẩy) sẽ tự động chia vào Team Tư Vấn Online ở Rule A7-1.",
+   "fieldname": "online_lead_sources",
+   "fieldtype": "Data",
+   "label": "Nguồn chia Team Online (Rule A7-1)"
+  },
+  {
+   "default": "Price Too High",
+   "fieldname": "lost_reengage_reason",
+   "fieldtype": "Select",
+   "label": "Lý do Closed Lost kích hoạt Rule A7-4",
+   "options": "Price Too High\nAll Closed Lost"
+  },
+  {
+   "fieldname": "tab_care_rules",
+   "fieldtype": "Tab Break",
+   "label": "Chăm sóc, SLA & Chấm điểm"
+  },
+  {
+   "default": "5",
+   "fieldname": "care_due_soon_days",
+   "fieldtype": "Int",
+   "label": "Ngưỡng Sắp Đến Hạn chung (ngày)"
+  },
+  {
+   "default": "1.5",
+   "fieldname": "care_at_risk_ratio",
+   "fieldtype": "Float",
+   "label": "Hệ số vượt chu kỳ Nguy Cơ Rời Bỏ chung (x)"
+  },
+  {
+   "default": "14",
+   "fieldname": "care_dedup_window_days",
+   "fieldtype": "Int",
+   "label": "Số ngày chống trùng đề xuất chăm sóc"
+  },
+  {
+   "default": "5",
+   "fieldname": "grooming_due_soon_days",
+   "fieldtype": "Int",
+   "label": "Grooming: Ngưỡng Sắp Đến Hạn (ngày)"
+  },
+  {
+   "default": "1.3",
+   "fieldname": "grooming_at_risk_ratio",
+   "fieldtype": "Float",
+   "label": "Grooming: Hệ số Nguy Cơ Rời Bỏ (x)"
+  },
+  {
+   "default": "7",
+   "fieldname": "spa_due_soon_days",
+   "fieldtype": "Int",
+   "label": "Spa: Ngưỡng Sắp Đến Hạn (ngày)"
+  },
+  {
+   "default": "1.6",
+   "fieldname": "spa_at_risk_ratio",
+   "fieldtype": "Float",
+   "label": "Spa: Hệ số Nguy Cơ Rời Bỏ (x)"
+  },
+  {
+   "default": "3",
+   "fieldname": "nail_due_soon_days",
+   "fieldtype": "Int",
+   "label": "Nail Care: Ngưỡng Sắp Đến Hạn (ngày)"
+  },
+  {
+   "default": "1.4",
+   "fieldname": "nail_at_risk_ratio",
+   "fieldtype": "Float",
+   "label": "Nail Care: Hệ số Nguy Cơ Rời Bỏ (x)"
+  },
+  {
+   "default": "14",
+   "fieldname": "vaccination_due_soon_days",
+   "fieldtype": "Int",
+   "label": "Vaccination: Ngưỡng Sắp Đến Hạn (ngày)"
+  },
+  {
+   "default": "1.1",
+   "fieldname": "vaccination_at_risk_ratio",
+   "fieldtype": "Float",
+   "label": "Vaccination: Hệ số Nguy Cơ Rời Bỏ (x)"
+  },
+  {
+   "fieldname": "column_break_care_sla",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "24",
+   "fieldname": "lead_uncontacted_warning_hours",
+   "fieldtype": "Int",
+   "label": "Cảnh báo Lead chưa liên hệ (giờ)"
+  },
+  {
+   "default": "7",
+   "fieldname": "membership_expiration_warning_days",
+   "fieldtype": "Int",
+   "label": "Cảnh báo Thẻ Hội viên sắp hết hạn (ngày)"
+  },
+  {
+   "default": "48",
+   "fieldname": "case_sla_warning_hours",
+   "fieldtype": "Int",
+   "label": "SLA cảnh báo Khiếu nại/Case (giờ)"
+  },
+  {
+   "default": "2",
+   "fieldname": "no_show_grace_hours",
+   "fieldtype": "Int",
+   "label": "Số giờ quá hẹn tự chuyển No-Show"
+  },
+  {
+   "default": "70",
+   "fieldname": "lead_hot_score_threshold",
+   "fieldtype": "Int",
+   "label": "Lead Scoring: Điểm tối thiểu mức Hot"
+  },
+  {
+   "default": "45",
+   "fieldname": "lead_warm_score_threshold",
+   "fieldtype": "Int",
+   "label": "Lead Scoring: Điểm tối thiểu mức Warm"
+  },
+  {
+   "default": "3000000",
+   "fieldname": "rfm_champion_min_monetary",
+   "fieldtype": "Currency",
+   "label": "RFM Champions: Mức chi tiêu tối thiểu (VNĐ)",
+   "options": "VND"
+  },
+  {
+   "default": "60",
+   "fieldname": "rfm_at_risk_days",
+   "fieldtype": "Int",
+   "label": "RFM At-Risk: Số ngày vắng mặt cảnh báo"
+  },
+  {
+   "fieldname": "tab_output_custom",
+   "fieldtype": "Tab Break",
+   "label": "Mẫu Output & Quy tắc Tùy biến"
+  },
+  {
+   "default": "[Rule A7-1] Gọi tư vấn Lead '{lead_name}' (nguồn: {lead_source}) trong {hours}h.",
+   "description": "Biến hỗ trợ: {lead_name}, {lead_source}, {hours}",
+   "fieldname": "tpl_a7_1_lead_todo",
+   "fieldtype": "Data",
+   "label": "Mẫu Output ToDo Rule A7-1"
+  },
+  {
+   "default": "[Rule A7-3] Bàn giao CSKH sau chốt đơn cho '{title}'.",
+   "description": "Biến hỗ trợ: {title}, {opportunity}, {customer_name}",
+   "fieldname": "tpl_a7_3_won_todo",
+   "fieldtype": "Data",
+   "label": "Mẫu Output ToDo Rule A7-3"
+  },
+  {
+   "default": "🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {opportunity}\n• Khách hàng: {customer_name}\n• Doanh thu: {amount} VNĐ\n• Phụ trách: {sales_person}",
+   "description": "Biến hỗ trợ: {opportunity}, {customer_name}, {amount}, {sales_person}",
+   "fieldname": "tpl_telegram_won",
+   "fieldtype": "Small Text",
+   "label": "Mẫu Output Telegram Chốt Đơn"
+  },
+  {
+   "default": "🆕 LEAD MỚI TỪ WEBSITE WORDPRESS!\n• Mã Lead: {lead_id}\n• Khách hàng: {lead_name}\n• SĐT: {phone}\n• Nguồn: {lead_source}\n• Sales Team: {sales_team}\n• Nhu cầu: {pet_info}",
+   "description": "Biến hỗ trợ: {lead_id}, {lead_name}, {phone}, {lead_source}, {sales_team}, {pet_info}",
+   "fieldname": "tpl_telegram_lead",
+   "fieldtype": "Small Text",
+   "label": "Mẫu Output Telegram Lead Mới"
+  },
+  {
+   "default": "[]",
+   "description": "Danh sách Quy tắc Nghiệp vụ Động (Input -> Điều kiện -> Output) được quản lý trực tiếp trên Tab 5 của Trung tâm API & Rules.",
+   "fieldname": "custom_business_rules_json",
+   "fieldtype": "Long Text",
+   "label": "Quy tắc Tùy biến (JSON No-Code)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-18 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PetCare CRM",
+ "name": "PetCare Integration Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PetCare Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

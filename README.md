@@ -1,5 +1,7 @@
 # PetCare CRM — Comprehensive CRM Platform for Pet Care Services
 
+> **⚠️ BẮT BUỘC ĐỌC KHI PULL CODE (`main`):** Để giao diện **Frappe Desk, Portal, WordPress & WooCommerce** khớp 100% giữa các thành viên trong nhóm, vui lòng xem yêu cầu phiên bản và chạy script đồng bộ [`sync_team.ps1`](sync_team.ps1) theo hướng dẫn tại [**HUONG_DAN_DONG_BO_VA_PHIEN_BAN.md**](HUONG_DAN_DONG_BO_VA_PHIEN_BAN.md).
+
 > **Hệ Thống Quản Lý Quan Hệ Khách Hàng Chuyên Biệt Cho Ngành Chăm Sóc Thú Cưng**  
 > **Nền tảng**: Frappe Framework v15 (Desk Native Architecture)  
 > **Phiên bản hoàn thiện**: 2.0 (Prompt 10 Final Handover Release)  

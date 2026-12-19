@@ -76,15 +76,21 @@ def score_lead_record(lead: Dict[str, Any], has_reply_tag: bool = False) -> Dict
         score += 10
         reasons.append("Khách đã phản hồi (+10)")
 
+    from petcare_crm.utils.config import get_dynamic_rule_params
+
+    dyn = get_dynamic_rule_params()
+    hot_min = int(dyn.get("lead_hot_score_threshold", 70) or 70)
+    warm_min = int(dyn.get("lead_warm_score_threshold", 45) or 45)
+
     score = max(0, min(100, int(score)))
-    if score >= 70:
-        tier = "Hot (>=70)"
+    if score >= hot_min:
+        tier = f"Hot (>={hot_min})"
         action = "Gọi chốt lịch hẹn ngay trong 2 giờ & gán tư vấn viên chính"
-    elif score >= 45:
-        tier = "Warm (45-69)"
+    elif score >= warm_min:
+        tier = f"Warm ({warm_min}-{max(warm_min, hot_min - 1)})"
         action = "Gửi bảng giá gói chăm sóc qua Zalo/Email trong 24h"
     else:
-        tier = "Cold (<45)"
+        tier = f"Cold (<{warm_min})"
         action = "Đưa vào luồng nuôi dưỡng định kỳ & nhắc ưu đãi cuối tháng"
 
     return {
@@ -116,14 +122,14 @@ def compute_all_lead_scores() -> List[Dict[str, Any]]:
     return results
 
 
-def _r_score(days_since: int) -> int:
+def _r_score(days_since: int, at_risk_days: int = 60) -> int:
     if days_since <= 14:
         return 5
     if days_since <= 30:
         return 4
-    if days_since <= 60:
+    if days_since <= at_risk_days:
         return 3
-    if days_since <= 90:
+    if days_since <= max(at_risk_days + 30, 90):
         return 2
     return 1
 
@@ -140,12 +146,12 @@ def _f_score(freq: int) -> int:
     return 1
 
 
-def _m_score(monetary: float) -> int:
-    if monetary >= 3_000_000:
+def _m_score(monetary: float, champ_min: float = 3_000_000.0) -> int:
+    if monetary >= champ_min:
         return 5
-    if monetary >= 1_500_000:
+    if monetary >= champ_min * 0.5:
         return 4
-    if monetary >= 800_000:
+    if monetary >= champ_min * 0.25:
         return 3
     if monetary >= 350_000:
         return 2
@@ -188,6 +194,12 @@ def compute_rfm_segments(reference_date: Optional[date] = None) -> List[Dict[str
         as_dict=True,
     )
 
+    from petcare_crm.utils.config import get_dynamic_rule_params
+
+    dyn = get_dynamic_rule_params()
+    at_risk_days = int(dyn.get("rfm_at_risk_days", 60) or 60)
+    champ_min = float(dyn.get("rfm_champion_min_monetary", 3_000_000.0) or 3_000_000.0)
+
     results = []
     for row in rows:
         last_d = _to_date(row.last_visit_date) or reference_date
@@ -195,9 +207,9 @@ def compute_rfm_segments(reference_date: Optional[date] = None) -> List[Dict[str
         freq = int(row.visit_count or 0)
         monetary = float(row.total_spent or 0)
 
-        r = _r_score(recency_days)
+        r = _r_score(recency_days, at_risk_days=at_risk_days)
         f = _f_score(freq)
-        m = _m_score(monetary)
+        m = _m_score(monetary, champ_min=champ_min)
         segment, action = classify_rfm_segment(r, f, m)
 
         results.append({

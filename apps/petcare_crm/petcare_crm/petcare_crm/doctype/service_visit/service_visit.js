@@ -49,8 +49,8 @@ frappe.ui.form.on("Service Visit", {
             }
         }
 
-        // Hủy phiếu ghi nhận nhầm và hoàn lượt quyền lợi đã cấn trừ (chỉ quản lý)
-        const is_manager = frappe.user.has_role("PetCare Manager") || frappe.user.has_role("System Manager");
+        // Hủy phiếu ghi nhận nhầm và hoàn lượt quyền lợi đã cấn trừ (theo quyền Cancel trên Role Permission Manager)
+        const is_manager = frappe.model.can_cancel("Service Visit");
         if (!frm.is_new() && frm.doc.docstatus !== 2 && frm.doc.status === "Completed" && is_manager) {
             frm.add_custom_button(__("Hủy phiếu & hoàn quyền lợi"), function() {
                 frappe.prompt(

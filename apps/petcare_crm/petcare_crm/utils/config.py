@@ -39,13 +39,37 @@ SERVICE_THRESHOLDS: Dict[str, ServiceThreshold] = {
 }
 
 
+def get_dynamic_rule_params() -> Dict[str, object]:
+    """Reads live rule thresholds from PetCare Integration Settings UI when available."""
+    try:
+        from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+        return IntegrationConfigService.get_business_rule_params()
+    except Exception:
+        return {}
+
+
 def get_service_thresholds(service_type: str) -> ServiceThreshold:
-    """Returns thresholds for given service type, or global default fallback."""
+    """Returns thresholds for given service type (UI-configured first, static defaults fallback)."""
     st_lower = str(service_type).lower()
-    return SERVICE_THRESHOLDS.get(
+    base = SERVICE_THRESHOLDS.get(
         st_lower,
         {"due_soon_days": DUE_SOON_THRESHOLD_DAYS, "at_risk_ratio": AT_RISK_RATIO},
     )
+    dyn = get_dynamic_rule_params()
+    if not dyn:
+        return base
+    field_map = {
+        "grooming": ("grooming_due_soon_days", "grooming_at_risk_ratio"),
+        "spa": ("spa_due_soon_days", "spa_at_risk_ratio"),
+        "nail care": ("nail_due_soon_days", "nail_at_risk_ratio"),
+        "vaccination": ("vaccination_due_soon_days", "vaccination_at_risk_ratio"),
+    }
+    due_key, risk_key = field_map.get(st_lower, ("care_due_soon_days", "care_at_risk_ratio"))
+    return {
+        "due_soon_days": int(dyn.get(due_key, base["due_soon_days"]) or base["due_soon_days"]),
+        "at_risk_ratio": float(dyn.get(risk_key, base["at_risk_ratio"]) or base["at_risk_ratio"]),
+    }
 
 
 # Status Constants (Matching Frappe DocType Select Field values)

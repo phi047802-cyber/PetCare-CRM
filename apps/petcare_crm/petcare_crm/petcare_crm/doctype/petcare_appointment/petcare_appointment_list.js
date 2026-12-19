@@ -14,7 +14,7 @@ frappe.listview_settings["PetCare Appointment"] = {
         return [__(label), color, "status,=," + doc.status];
     },
     onload: function (listview) {
-        if (!frappe.user.has_role(["PetCare Manager", "PetCare Front Desk", "System Manager"])) return;
+        if (!frappe.model.can_write("PetCare Appointment") && !frappe.user.has_role(["PetCare Manager", "PetCare Front Desk", "System Manager"])) return;
         listview.page.add_inner_button(__("⏱ Kiểm tra lịch vắng hẹn"), function () {
             frappe.call({
                 method: "petcare_crm.api.run_no_show_check",

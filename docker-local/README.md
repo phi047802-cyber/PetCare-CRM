@@ -10,14 +10,17 @@ Môi trường này dành cho thử nghiệm local, tách riêng khỏi các con
    notepad docker-local/.env
    ```
 
-3. Tại thư mục dự án, build image và khởi động:
+3. Tại thư mục dự án, build image và khởi động **toàn bộ stack hợp nhất (Frappe PetCare CRM + n8n + WordPress & WooCommerce Store)**:
 
    ```powershell
    docker compose -f docker-local/compose.yaml up -d --build
    ```
 
-4. Mở `http://127.0.0.1:8088/login` và đăng nhập `Administrator`. Mật khẩu nằm trong `.env` local tại dòng `PETCARE_ADMIN_PASSWORD`.
-5. Truy cập `http://127.0.0.1:8088/` hoặc Frappe Desk tại `http://127.0.0.1:8088/app`.
+4. Truy cập các giao diện ngay trên trình duyệt:
+   - **PetCare CRM Portal & POS:** `http://localhost:8080/` (`Administrator` / `PETCARE_ADMIN_PASSWORD` trong `.env`)
+   - **Frappe Desk Workspace:** `http://localhost:8080/desk/petcare-crm`
+   - **n8n Automation:** `http://localhost:5678/`
+   - **WordPress & Cửa hàng WooCommerce thật:** `http://localhost:8090/` (WP Admin: `http://localhost:8090/wp-admin`)
 
 Tắt các container nhưng giữ dữ liệu:
 
@@ -68,14 +71,10 @@ Repo chỉ mang **code**; dữ liệu nằm trong database của từng máy. **
 
 Bot Telegram và chat_id là của người quay video; mỗi người có thể tự tạo bot trong 2 phút qua @BotFather.
 
-1. Chạy n8n trong Docker (cổng 5678), import `n8n/n8n_petcare_closed_won.json`, gắn credential Telegram của mình và thay `YOUR_TELEGRAM_CHAT_ID`.
-2. Tạo API key/secret cho Administrator (Desk → User → Administrator → API Access) và thay `YOUR_FRAPPE_API_KEY:YOUR_FRAPPE_API_SECRET` trong node HTTP Request. Không commit key này.
-3. Node HTTP Request gọi `http://host.docker.internal:8088/api/method/petcare_crm.api.add_opportunity_log_note`: từ container n8n quay về cổng 8088 của máy (Docker Desktop trên Mac/Windows), không phụ thuộc tên container hay mạng Docker.
-4. Khai báo cho Frappe biết địa chỉ webhook n8n (dùng URL **Production** của node Webhook và bật workflow ở trạng thái Active):
-
-   ```bash
-   docker compose -f docker-local/compose.yaml exec backend bench --site petcare.localhost set-config n8n_won_webhook_url http://host.docker.internal:5678/webhook/petcare-won
-   ```
+1. **n8n (`http://localhost:5678`):** import `n8n/n8n_petcare_closed_won.json` (Won -> Telegram -> Chatter) và `n8n/n8n_petcare_wordpress_lead.json` (Lead WordPress -> Telegram), gắn credential Telegram của mình và thay `YOUR_TELEGRAM_CHAT_ID`.
+2. **Frappe Desk → `Trung tâm API & Fields` (`petcare-api-hub`) → Tab 2 (API Keys):** bấm **`Sinh API Key/Secret mới`** cho `Administrator` và dán vào node HTTP Request của `n8n` (và vào WP Admin → `PetCare CRM`). Không commit key này.
+3. Trong mạng Docker hợp nhất, node HTTP Request gọi `http://frontend:8080/api/method/petcare_crm.api.add_opportunity_log_note`.
+4. **Cấu hình Webhook ngay trên giao diện (`Cài đặt Tích hợp & Webhook`):** nhập `http://n8n:5678/webhook/petcare-won` và `http://n8n:5678/webhook/petcare-lead`, bấm Lưu và dùng nút **`Test Webhook Won (n8n)`** ngay trên form (không cần gõ `bench set-config`).
 
 5. Kiểm tra: chuyển một cơ hội sang Closed Won → Telegram nhận tin → chatter của cơ hội có dòng "Đã gửi chúc mừng Telegram…".
 

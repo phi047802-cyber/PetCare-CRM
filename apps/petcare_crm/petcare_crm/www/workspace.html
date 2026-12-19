@@ -120,7 +120,7 @@
     <div class="flex-1 max-w-sm hidden sm:block">
       <div class="relative">
         <i data-lucide="search" class="w-3.5 h-3.5 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input id="desk-awesomebar" type="text" placeholder="Tìm DocType, khách hàng, bé cưng..."
+        <input id="desk-awesomebar" type="text" placeholder="Tìm kiếm..."
           onkeydown="if(event.key==='Enter') handleAwesomebarSearch(this.value)"
           class="input-clean w-full h-8 pl-8 pr-14 text-xs bg-[#FAF8F5] border-[#EAE6DF] focus:bg-white">
         <span class="mono text-[10px] text-[#A8A29E] absolute right-2.5 top-1/2 -translate-y-1/2 border border-[#D6D0C4] rounded px-1 bg-white">Enter</span>
@@ -461,7 +461,7 @@
       { title: 'Membership & Loyalty', icon: 'award', items: ['Membership Plan', 'Customer Membership'] },
       { title: 'Care Intelligence & Retention', icon: 'activity', items: ['Care Recommendation'] },
       { title: 'Analytics & Reports', icon: 'bar-chart-2', items: ['PetCare KPI Overview'] },
-      { title: 'Commerce · WooCommerce', icon: 'shopping-bag', items: ['WooCommerce Order'] },
+      { title: 'Commerce · WooCommerce & API', icon: 'shopping-bag', items: ['WooCommerce Order Sync', 'Cài đặt Tích hợp & Webhook', 'Trung tâm API & Fields'] },
       { title: 'Cổng Tiếp Nhận (Portals)', icon: 'store', items: ['Cổng Khách Hàng & POS'] },
       { title: 'Tự Động Hóa & CSKH', icon: 'bell-ring', items: ['Zalo ZNS / Email Queue', 'PetCare Case'] },
       { title: 'Frappe Native Desk', icon: 'shield-check', items: ['Mở Frappe App Chuẩn'] }
@@ -478,7 +478,10 @@
       'Membership Plan': '/app/membership-plan',
       'Customer Membership': '/app/customer-membership',
       'Care Recommendation': '/app/care-recommendation',
-      'PetCare Case': '/app/petcare-case'
+      'PetCare Case': '/app/petcare-case',
+      'WooCommerce Order Sync': '/app/woocommerce-order-sync',
+      'Cài đặt Tích hợp & Webhook': '/app/petcare-integration-settings',
+      'Trung tâm API & Fields': '/app/petcare-api-hub'
     };
 
     let DESK_RECORDS = {};
@@ -516,8 +519,8 @@
       const dot = document.getElementById('desk-sync-dot');
       const label = document.getElementById('desk-sync-label');
       try {
-        const [overview, plans, catalog, apptData, kpiRes, outboxRes] = await Promise.all([
-          apiCall('get_portal_overview', {}, true),
+        const overview = await apiCall('get_portal_overview', {}, true);
+        const [plans, catalog, apptData, kpiRes, outboxRes] = await Promise.all([
           apiCall('get_available_plans', {}, true).catch(() => []),
           apiCall('get_service_catalog', {}, true).catch(() => []),
           apiCall('get_appointments', {}, true).catch(() => ({ appointments: [] })),
@@ -653,8 +656,14 @@
           openDocTypeList(currentDocType);
         }
       } catch (err) {
-        dot.className = 'dot dot-critical';
-        label.innerText = 'Lỗi kết nối: ' + err.message;
+        if (err && (err.status === 401 || err.status === 403 || /401|403/.test(String(err.message || '')))) {
+          document.getElementById('desk-auth-banner')?.classList.remove('hidden');
+          dot.className = 'dot dot-warn';
+          label.innerText = 'Cần đăng nhập Frappe';
+        } else {
+          dot.className = 'dot dot-critical';
+          label.innerText = 'Lỗi kết nối: ' + err.message;
+        }
       }
       lucide.createIcons();
     }
@@ -683,6 +692,9 @@
     function handleDocTypeClick(name) {
       if (name === 'Cổng Khách Hàng & POS') { window.location.href = '/'; return; }
       if (name === 'Mở Frappe App Chuẩn') { window.location.href = '/app/petcare-crm'; return; }
+      if (name === 'Cài đặt Tích hợp & Webhook') { window.location.href = '/app/petcare-integration-settings'; return; }
+      if (name === 'Trung tâm API & Fields') { window.location.href = '/app/petcare-api-hub'; return; }
+      if (name === 'WooCommerce Order Sync') { window.location.href = '/app/woocommerce-order-sync'; return; }
       if (name === 'PetCare KPI Overview') { openKpiModal(); return; }
       openDocTypeList(name);
     }

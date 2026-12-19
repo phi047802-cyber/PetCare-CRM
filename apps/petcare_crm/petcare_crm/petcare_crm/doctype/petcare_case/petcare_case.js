@@ -3,10 +3,16 @@
 
 frappe.ui.form.on('PetCare Case', {
     refresh: function(frm) {
+        const can_approve_comp = (
+            frappe.session.user === 'Administrator' ||
+            frappe.user.has_role('System Manager') ||
+            (frappe.model.can_write('PetCare Case') && frappe.model.can_write('PetCare Integration Settings')) ||
+            frappe.user.has_role('PetCare Manager')
+        );
         if (!frm.is_new() && frm.doc.case_type === 'Complaint' &&
             ['Resolved', 'Closed'].includes(frm.doc.status) &&
             frm.doc.compensation_status !== 'Applied' &&
-            (frappe.session.user === 'Administrator' || frappe.user.has_role('PetCare Manager') || frappe.user.has_role('System Manager'))) {
+            can_approve_comp) {
             frm.add_custom_button(__('Duyệt & áp dụng bồi thường'), async function() {
                 if (frm.is_dirty()) await frm.save();
                 frappe.confirm(__('Áp dụng số lượt, tiền ví và voucher đã nhập cho Case này?'), async function() {

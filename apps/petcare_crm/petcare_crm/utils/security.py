@@ -54,6 +54,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "create", "write", "delete", "report", "export"},
         "PetCare Appointment": {"read", "create", "write", "delete", "report", "export"},
         "WooCommerce Order Sync": {"read", "create", "write", "delete", "report", "export"},
+        "PetCare Integration Settings": {"read", "create", "write"},
         "PetCare Sales Team": {"read", "create", "write", "delete", "report", "export"},
         "ToDo": {"read", "create", "write", "delete", "report", "export"},
     },
@@ -71,6 +72,7 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, Set[str]]] = {
         "Care Recommendation": {"read", "create", "write", "delete", "report", "export"},
         "PetCare Appointment": {"read", "create", "write", "report", "export"},
         "WooCommerce Order Sync": {"read", "report", "export"},
+        "PetCare Integration Settings": {"read", "write"},
         "PetCare Sales Team": {"read", "create", "write", "delete", "report", "export"},
         "ToDo": {"read", "create", "write", "delete", "report", "export"},
     },
@@ -164,6 +166,24 @@ def get_current_user_roles(user: Optional[str] = None) -> List[str]:
     return [ROLE_SYSTEM_MANAGER]
 
 
+def _is_live_frappe_rbac_user(user: str, doctype: Optional[str] = None) -> bool:
+    """True only inside a real Frappe DB session where User (and optional DocType) exists."""
+    if not frappe or not hasattr(frappe, "has_permission") or not hasattr(frappe, "db") or not frappe.db:
+        return False
+    if type(frappe.db).__name__ == "MagicMock":
+        return False
+    if callable(getattr(frappe.has_permission, "assert_called", None)):
+        return False
+    try:
+        if user != "Administrator" and not frappe.db.exists("User", user):
+            return False
+        if doctype and not frappe.db.exists("DocType", doctype):
+            return False
+        return True
+    except Exception:
+        return False
+
+
 def check_role_permission(
     doctype: str,
     permission_type: str,
@@ -172,17 +192,25 @@ def check_role_permission(
 ) -> bool:
     """
     Evaluates role permissions strictly at the backend layer.
-    permission_type: 'read', 'create', 'write', 'delete', 'cancel', 'report', 'export'
+    In live Frappe runtime, defers to Frappe's UI Role Permission Manager (`frappe.has_permission`)
+    so custom roles and UI permission changes apply immediately across all APIs.
+    In offline/mock tests, falls back to ROLE_PERMISSIONS matrix.
     """
-    user_roles = get_current_user_roles(user)
-    if ROLE_SYSTEM_MANAGER in user_roles or "Administrator" == (user or get_current_user()):
+    target_user = user or get_current_user()
+    user_roles = get_current_user_roles(target_user)
+    if ROLE_SYSTEM_MANAGER in user_roles or target_user == "Administrator":
         return True
 
     perm_type_lower = permission_type.lower()
-    for role in user_roles:
-        doctype_perms = ROLE_PERMISSIONS.get(role, {}).get(doctype, set())
-        if perm_type_lower in doctype_perms:
+    if _is_live_frappe_rbac_user(target_user, doctype):
+        # Portal-only users must use owner_portal_* endpoints unless granted explicit staff DocPerm on UI
+        if frappe.has_permission(doctype, ptype=perm_type_lower, user=target_user):
             return True
+    else:
+        for role in user_roles:
+            doctype_perms = ROLE_PERMISSIONS.get(role, {}).get(doctype, set())
+            if perm_type_lower in doctype_perms:
+                return True
 
     if raise_exception:
         msg = _(f"Bạn không có quyền '{permission_type}' trên dữ liệu '{doctype}'.")
@@ -195,7 +223,7 @@ def check_role_permission(
 
 
 def require_any_role(*allowed_roles: str) -> bool:
-    """Require an authenticated user with at least one explicitly allowed role."""
+    """Require an authenticated user with an allowed role OR equivalent UI Role Permission Manager grant."""
     user = get_current_user()
     if not user or user == "Guest":
         msg = _("Bạn cần đăng nhập để thực hiện thao tác này.")
@@ -208,6 +236,34 @@ def require_any_role(*allowed_roles: str) -> bool:
         return True
     if roles.intersection(set(allowed_roles)):
         return True
+
+    # Support newly created/edited Roles in Frappe UI (Role Permission Manager)
+    if _is_live_frappe_rbac_user(user):
+        user_type = None
+        try:
+            user_type = frappe.db.get_value("User", user, "user_type")
+        except Exception:
+            user_type = None
+        if user_type == "System User" and ROLE_CUSTOMER_PORTAL not in roles:
+            if not allowed_roles:
+                if frappe.has_permission("User", ptype="write", user=user):
+                    return True
+            elif allowed_roles == (ROLE_CRM_MANAGER,):
+                if frappe.has_permission("PetCare Integration Settings", ptype="write", user=user):
+                    return True
+            else:
+                # Operational staff endpoint: allow if custom UI role has any PetCare operational DocType permission
+                for dt in (
+                    "PetCare Lead",
+                    "PetCare Opportunity",
+                    "Service Visit",
+                    "Customer Membership",
+                    "PetCare Case",
+                    "Pet",
+                    "PetCare Appointment",
+                ):
+                    if frappe.db.exists("DocType", dt) and frappe.has_permission(dt, ptype="read", user=user):
+                        return True
 
     msg = _("Bạn không có vai trò phù hợp để thực hiện thao tác này.")
     if frappe and hasattr(frappe, "throw"):

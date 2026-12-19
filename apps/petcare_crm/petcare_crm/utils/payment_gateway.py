@@ -87,16 +87,10 @@ class VietQRConfig:
 
     @classmethod
     def get_webhook_secret_key(cls) -> str:
-        """Lay webhook secret tu frappe.conf hoac bien moi truong, tranh hardcode."""
-        secret = None
-        if frappe and hasattr(frappe, "conf") and frappe.conf:
-            conf_secret = frappe.conf.get("vietqr_webhook_secret")
-            if conf_secret:
-                secret = str(conf_secret)
-        if not secret:
-            env_secret = os.getenv("PETCARE_WEBHOOK_SECRET")
-            if env_secret:
-                secret = str(env_secret)
+        """Lay webhook secret tu PetCare Integration Settings, frappe.conf hoac bien moi truong."""
+        from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+        secret = IntegrationConfigService.get_vietqr_webhook_secret()
         secret = str(secret or "").strip()
         if len(secret) < cls.MIN_WEBHOOK_SECRET_LENGTH:
             raise ValidationError(

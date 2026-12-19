@@ -258,6 +258,15 @@ def _ensure_petcare_workspace_sidebar():
         {"label": "Đề Xuất Chăm Sóc", "type": "Link", "link_type": "DocType", "link_to": "Care Recommendation", "icon": "bell"},
         {"label": "Phản Hồi & Khiếu Nại", "type": "Link", "link_type": "DocType", "link_to": "PetCare Case", "icon": "message-square"},
         {"label": "Đơn Hàng WooCommerce", "type": "Link", "link_type": "DocType", "link_to": "WooCommerce Order Sync", "icon": "shopping-bag"},
+        {"label": "Cài Đặt Tích Hợp", "type": "Link", "link_type": "DocType", "link_to": "PetCare Integration Settings", "icon": "settings"},
+        {"label": "Trung Tâm API & Rules", "type": "Link", "link_type": "Page", "link_to": "petcare-api-hub", "icon": "code"},
+        {"label": "Quản Trị & Phân Quyền", "type": "Section Break", "collapsible": 1},
+        {"label": "Đội Ngũ Bán Hàng (Sales Team)", "type": "Link", "link_type": "DocType", "link_to": "PetCare Sales Team", "icon": "users"},
+        {"label": "Phân Bổ Lead (No-Code)", "type": "Link", "link_type": "DocType", "link_to": "Assignment Rule", "icon": "git-branch"},
+        {"label": "Tài Khoản (Users)", "type": "Link", "link_type": "DocType", "link_to": "User", "icon": "user"},
+        {"label": "Vai Trò (Roles)", "type": "Link", "link_type": "DocType", "link_to": "Role", "icon": "shield"},
+        {"label": "Phân Quyền (RBAC)", "type": "Link", "link_type": "URL", "url": "/desk/permission-manager", "icon": "lock"},
+        {"label": "Webhook (Frappe)", "type": "Link", "link_type": "DocType", "link_to": "Webhook", "icon": "share-2"},
         {"label": "Báo Cáo & Phân Tích", "type": "Section Break", "collapsible": 1},
         {"label": "PetCare KPI Overview", "type": "Link", "link_type": "Report", "link_to": "PetCare KPI Overview", "icon": "bar-chart-2"},
         {"label": "Phân Tích Doanh Thu DV", "type": "Link", "link_type": "Report", "link_to": "PetCare Service Revenue Analysis", "icon": "pie-chart"},
@@ -283,6 +292,71 @@ def _ensure_petcare_workspace_sidebar():
         doc.insert(ignore_permissions=True)
     else:
         doc.save(ignore_permissions=True)
+
+
+def _ensure_integration_settings_defaults():
+    """Ensure PetCare Integration Settings Single DocType has default toggles on first install or upgrade."""
+    if not _is_real_frappe() or not frappe.db.exists("DocType", "PetCare Integration Settings"):
+        return
+
+    defaults = {
+        "enable_woocommerce_sync": 1,
+        "woocommerce_sales_owner": "Administrator",
+        "wordpress_site_url": "http://localhost:8090",
+        "enable_n8n_won_webhook": 1,
+        "enable_n8n_lead_webhook": 1,
+        "n8n_dashboard_url": "http://localhost:5678",
+        "enable_rule_a7_1_lead": 1,
+        "lead_followup_days": 1,
+        "enable_rule_a7_2_proposal": 1,
+        "proposal_followup_days": 3,
+        "enable_rule_a7_3_won": 1,
+        "enable_rule_a7_4_lost": 1,
+        "lost_reengage_days": 30,
+        "enable_rule_a7_5_vip": 1,
+        "vip_amount_threshold": 5000000.0,
+        "enable_rule_a7_6_reply": 1,
+        "enable_rule_a7_7_stale": 1,
+        "stale_opportunity_days": 14,
+    }
+    changed = False
+    for fieldname, default_val in defaults.items():
+        existing = frappe.db.sql(
+            "SELECT value FROM `tabSingles` WHERE doctype=%s AND field=%s",
+            ("PetCare Integration Settings", fieldname),
+        )
+        if not existing:
+            frappe.db.set_single_value("PetCare Integration Settings", fieldname, default_val)
+            changed = True
+    if changed:
+        from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+        IntegrationConfigService.clear_cache()
+
+
+def _ensure_student_manager_roles():
+    """Nếu tồn tại tài khoản sinh viên trưởng nhóm (24521323@gm.uit.edu.vn), đảm bảo đủ quyền cấu hình toàn hệ thống mà không cần Administrator."""
+    if not _is_real_frappe() or not frappe.db.exists("User", "24521323@gm.uit.edu.vn"):
+        return
+    try:
+        user_doc = frappe.get_doc("User", "24521323@gm.uit.edu.vn")
+        existing = {r.role for r in (user_doc.roles or [])}
+        required = {
+            "PetCare Manager",
+            "System Manager",
+            "Dashboard Manager",
+            "Report Manager",
+            "Workspace Manager",
+            "Sales Manager",
+            "Sales User",
+        }
+        missing = sorted(r for r in required if r not in existing and frappe.db.exists("Role", r))
+        if missing:
+            for r in missing:
+                user_doc.append("roles", {"role": r})
+            user_doc.save(ignore_permissions=True)
+    except Exception:
+        pass
 
 
 def setup_petcare_crm():
@@ -311,10 +385,12 @@ def setup_petcare_crm():
                 )
                 raise
 
-    # 2. Đồng bộ Desktop Icon, Dashboard Assets & Workspace Sidebar trên Frappe 16 /desk
+    # 2. Đồng bộ Desktop Icon, Dashboard Assets, Sidebar & Integration Defaults
     _ensure_petcare_desktop_icon()
     _ensure_petcare_dashboard_assets()
     _ensure_petcare_workspace_sidebar()
+    _ensure_integration_settings_defaults()
+    _ensure_student_manager_roles()
 
     if hasattr(frappe.db, "commit"):
         try:

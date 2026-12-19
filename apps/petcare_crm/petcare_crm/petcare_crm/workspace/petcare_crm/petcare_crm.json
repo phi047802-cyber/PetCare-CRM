@@ -9,7 +9,7 @@
    "label": "Phễu Cơ Hội Bán Hàng"
   }
  ],
- "content": "[{\"id\":\"pc_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\"><b>PetCare CRM Workspace</b></span>\",\"col\":12}},{\"id\":\"pc_intro\",\"type\":\"paragraph\",\"data\":{\"text\":\"Hệ thống quản trị quan hệ khách hàng, hồ sơ thú cưng, hội viên & chăm sóc thông minh.\",\"col\":12}},{\"id\":\"pc_action_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Mở giao diện PetCare\",\"col\":3}},{\"id\":\"pc_action_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Workspace Quản Trị\",\"col\":3}},{\"id\":\"pc_action_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thêm khách hàng\",\"col\":3}},{\"id\":\"pc_action_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Báo cáo KPI\",\"col\":3}},{\"id\":\"pc_nc_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Tổng quan nhanh (Live KPI)</b></span>\",\"col\":12}},{\"id\":\"pc_nc_0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Thẻ Hội Viên Active\",\"col\":3}},{\"id\":\"pc_nc_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Tổng Lượt Dịch Vụ\",\"col\":3}},{\"id\":\"pc_nc_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cảnh Báo Chăm Sóc Mở\",\"col\":3}},{\"id\":\"pc_nc_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cơ Hội Đang Theo Dõi\",\"col\":3}},{\"id\":\"pc_chart_0\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Xu Hướng Lượt Dịch Vụ\",\"col\":6}},{\"id\":\"pc_chart_1\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Phễu Cơ Hội Bán Hàng\",\"col\":6}},{\"id\":\"pc_metrics_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Chỉ số vận hành</b></span>\",\"col\":12}},{\"id\":\"pc_metric_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thẻ trạng thái Active\",\"col\":2}},{\"id\":\"pc_metric_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sắp đến hạn (mới)\",\"col\":2}},{\"id\":\"pc_metric_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nguy cơ rời bỏ (mới)\",\"col\":2}},{\"id\":\"pc_metric_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Khách tiềm năng mới\",\"col\":2}},{\"id\":\"pc_metric_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Phản hồi đang xử lý\",\"col\":2}},{\"id\":\"pc_metric_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Đơn hàng online\",\"col\":2}},{\"id\":\"pc_modules_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Danh mục nghiệp vụ</b></span>\",\"col\":12}},{\"id\":\"pc_group_0\",\"type\":\"card\",\"data\":{\"card_name\":\"Hội viên & Quyền lợi\",\"col\":4}},{\"id\":\"pc_group_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Chăm sóc & Nhắc lịch\",\"col\":4}},{\"id\":\"pc_group_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Khách hàng & Cơ hội\",\"col\":4}},{\"id\":\"pc_group_3\",\"type\":\"card\",\"data\":{\"card_name\":\"Thú cưng & Dịch vụ\",\"col\":4}},{\"id\":\"pc_group_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Phân tích & Báo cáo\",\"col\":4}},{\"id\":\"pc_group_5\",\"type\":\"card\",\"data\":{\"card_name\":\"Kết nối WooCommerce\",\"col\":4}}]",
+ "content": "[{\"id\":\"pc_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\"><b>PetCare CRM Workspace</b></span>\",\"col\":12}},{\"id\":\"pc_intro\",\"type\":\"paragraph\",\"data\":{\"text\":\"Hệ thống quản trị quan hệ khách hàng, hồ sơ thú cưng, hội viên & chăm sóc thông minh.\",\"col\":12}},{\"id\":\"pc_action_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Mở giao diện PetCare\",\"col\":3}},{\"id\":\"pc_action_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Workspace Quản Trị\",\"col\":3}},{\"id\":\"pc_action_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thêm khách hàng\",\"col\":3}},{\"id\":\"pc_action_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Báo cáo KPI\",\"col\":3}},{\"id\":\"pc_nc_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Tổng quan nhanh (Live KPI)</b></span>\",\"col\":12}},{\"id\":\"pc_nc_0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Thẻ Hội Viên Active\",\"col\":3}},{\"id\":\"pc_nc_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Tổng Lượt Dịch Vụ\",\"col\":3}},{\"id\":\"pc_nc_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cảnh Báo Chăm Sóc Mở\",\"col\":3}},{\"id\":\"pc_nc_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cơ Hội Đang Theo Dõi\",\"col\":3}},{\"id\":\"pc_chart_0\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Xu Hướng Lượt Dịch Vụ\",\"col\":6}},{\"id\":\"pc_chart_1\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Phễu Cơ Hội Bán Hàng\",\"col\":6}},{\"id\":\"pc_metrics_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Chỉ số vận hành</b></span>\",\"col\":12}},{\"id\":\"pc_metric_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Thẻ trạng thái Active\",\"col\":2}},{\"id\":\"pc_metric_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sắp đến hạn (mới)\",\"col\":2}},{\"id\":\"pc_metric_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nguy cơ rời bỏ (mới)\",\"col\":2}},{\"id\":\"pc_metric_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Khách tiềm năng mới\",\"col\":2}},{\"id\":\"pc_metric_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Phản hồi đang xử lý\",\"col\":2}},{\"id\":\"pc_metric_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Đơn hàng online\",\"col\":2}},{\"id\":\"pc_modules_heading\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Danh mục nghiệp vụ</b></span>\",\"col\":12}},{\"id\":\"pc_group_0\",\"type\":\"card\",\"data\":{\"card_name\":\"Hội viên & Quyền lợi\",\"col\":4}},{\"id\":\"pc_group_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Chăm sóc & Nhắc lịch\",\"col\":4}},{\"id\":\"pc_group_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Khách hàng & Cơ hội\",\"col\":4}},{\"id\":\"pc_group_3\",\"type\":\"card\",\"data\":{\"card_name\":\"Thú cưng & Dịch vụ\",\"col\":4}},{\"id\":\"pc_group_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Phân tích & Báo cáo\",\"col\":4}},{\"id\":\"pc_group_5\",\"type\":\"card\",\"data\":{\"card_name\":\"Kết nối & Tích hợp\",\"col\":4}}]",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -314,8 +314,8 @@
   },
   {
    "type": "Card Break",
-   "label": "Kết nối WooCommerce",
-   "link_count": 6,
+   "label": "Kết nối & Tích hợp",
+   "link_count": 9,
    "hidden": 0,
    "is_query_report": 0,
    "onboard": 0
@@ -324,9 +324,42 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Cài đặt Tích hợp & Webhook",
+   "link_count": 0,
+   "link_to": "PetCare Integration Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Trung tâm API & Fields",
+   "link_count": 0,
+   "link_to": "petcare-api-hub",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Đơn hàng WooCommerce",
    "link_count": 0,
    "link_to": "WooCommerce Order Sync",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Nhật ký Webhook",
+   "link_count": 0,
+   "link_to": "Webhook Request Log",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"

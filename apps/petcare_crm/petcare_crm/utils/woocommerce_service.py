@@ -169,13 +169,33 @@ class WooCommerceOrderSyncService:
     @staticmethod
     def map_pipeline_stage(order_status: str) -> Tuple[str, float, Optional[str]]:
         status = str(order_status or "pending").lower()
-        if status in {"processing", "completed"}:
-            return "Closed Won", 100.0, None
-        if status in {"cancelled", "failed", "refunded", "trash"}:
-            return "Closed Lost", 0.0, "Other"
-        if status == "on-hold":
-            return "Negotiation", 70.0, None
-        return "Proposal", 50.0, None
+        try:
+            from petcare_crm.utils.integration_settings import IntegrationConfigService
+
+            ui_map = IntegrationConfigService.get_woocommerce_stage_mapping()
+        except Exception:
+            ui_map = {}
+
+        prob_by_stage = {
+            "Closed Won": (100.0, None),
+            "Closed Lost": (0.0, "Other"),
+            "Negotiation": (70.0, None),
+            "Proposal": (50.0, None),
+            "Qualification": (30.0, None),
+            "Prospecting": (15.0, None),
+        }
+        if status in ("cancelled", "failed", "refunded", "trash"):
+            stage = ui_map.get("cancelled", "Closed Lost")
+        elif status in ui_map:
+            stage = ui_map[status]
+        elif status in {"processing", "completed"}:
+            stage = "Closed Won"
+        elif status == "on-hold":
+            stage = "Negotiation"
+        else:
+            stage = "Proposal"
+        prob, lost_reason = prob_by_stage.get(stage, (50.0, None))
+        return stage, prob, lost_reason
 
     @staticmethod
     def _get_conf(key: str, default: Any = None) -> Any:
@@ -253,9 +273,66 @@ class WooCommerceOrderSyncService:
         return pet.name
 
     @classmethod
+    def _match_service_by_sku(cls, sku: str, item_name: str = "") -> Optional[str]:
+        """Match WooCommerce line item SKU (Internal Reference) to PetCare Service.service_code."""
+        if not frappe or not hasattr(frappe, "db") or not frappe.db:
+            return None
+        clean_sku = str(sku or "").strip()
+        if clean_sku:
+            try:
+                exact = frappe.db.get_value("PetCare Service", {"service_code": clean_sku}, "name")
+                if exact:
+                    return exact
+                matches = frappe.get_all(
+                    "PetCare Service",
+                    fields=["name", "service_code", "service_name"],
+                    limit_page_length=0,
+                )
+                for row in matches or []:
+                    if str(row.get("service_code") or "").strip().lower() == clean_sku.lower():
+                        return row.get("name")
+            except Exception:
+                pass
+        clean_name = str(item_name or "").strip().lower()
+        if clean_name:
+            try:
+                matches = frappe.get_all(
+                    "PetCare Service",
+                    fields=["name", "service_name"],
+                    limit_page_length=0,
+                )
+                for row in matches or []:
+                    sname = str(row.get("service_name") or "").strip().lower()
+                    if sname and (sname == clean_name or sname in clean_name or clean_name in sname):
+                        return row.get("name")
+            except Exception:
+                pass
+        return None
+
+    @classmethod
+    def _build_order_item_rows(cls, line_items: Iterable[Dict[str, Any]]) -> list[Dict[str, Any]]:
+        rows = []
+        for item in line_items or []:
+            sku = str(item.get("sku") or "").strip()
+            name = str(item.get("name") or "Sản phẩm/Dịch vụ").strip()
+            rows.append(
+                {
+                    "sku": sku,
+                    "item_name": name[:140],
+                    "quantity": max(1, int(item.get("quantity") or 1)),
+                    "line_total": float(item.get("total") or 0.0),
+                    "matched_service": cls._match_service_by_sku(sku, name),
+                    "product_id": str(item.get("product_id") or ""),
+                }
+            )
+        return rows
+
+    @classmethod
     def _create_opportunity(
         cls, order: Dict[str, Any], contact_name: str, pet_name: Optional[str]
     ) -> str:
+        from petcare_crm.utils.integration_settings import IntegrationConfigService
+
         stage, probability, lost_reason = cls.map_pipeline_stage(order["order_status"])
         item_names = ", ".join(item["name"] for item in order["line_items"][:3])
         title_suffix = f" - {item_names}" if item_names else ""
@@ -270,9 +347,7 @@ class WooCommerceOrderSyncService:
                 "stage": stage,
                 "expected_amount": order["order_total"],
                 "probability": probability,
-                "sales_person": cls._get_conf(
-                    "woocommerce_sales_owner", "Administrator"
-                ),
+                "sales_person": IntegrationConfigService.get_woocommerce_sales_owner(),
                 "lost_reason": lost_reason,
                 "lost_notes": (
                     f"Đơn WooCommerce chuyển sang trạng thái {order['order_status']}"
@@ -338,6 +413,8 @@ class WooCommerceOrderSyncService:
             sync_doc.topic = topic
             sync_doc.last_delivery_id = delivery_id
             sync_doc.raw_payload = json.dumps(payload, ensure_ascii=False)
+            if hasattr(sync_doc, "set"):
+                sync_doc.set("items", cls._build_order_item_rows(order.get("line_items")))
             sync_doc.sync_status = "Updated"
             sync_doc.processed_at = now_datetime()
             sync_doc.save(ignore_permissions=True)
@@ -355,6 +432,7 @@ class WooCommerceOrderSyncService:
         pet_name = cls._find_or_create_pet(order, contact_name)
         opportunity_name = cls._create_opportunity(order, contact_name, pet_name)
 
+        item_rows = cls._build_order_item_rows(order.get("line_items"))
         sync_doc = frappe.get_doc(
             {
                 "doctype": "WooCommerce Order Sync",
@@ -373,6 +451,7 @@ class WooCommerceOrderSyncService:
                 "linked_customer": contact_name,
                 "linked_pet": pet_name,
                 "linked_opportunity": opportunity_name,
+                "items": item_rows,
                 "raw_payload": json.dumps(payload, ensure_ascii=False),
                 "sync_status": "Created",
                 "received_at": now_datetime(),

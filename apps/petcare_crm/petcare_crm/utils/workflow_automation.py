@@ -211,8 +211,15 @@ class LeadFollowupAutomation:
     def process_uncontacted_leads(
         cls,
         current_date: Optional[date] = None,
-        threshold_hours: int = LEAD_UNCONTACTED_THRESHOLD_HOURS,
+        threshold_hours: Optional[int] = None,
     ) -> Dict[str, Any]:
+        if threshold_hours is None:
+            from petcare_crm.utils.config import get_dynamic_rule_params
+
+            threshold_hours = int(
+                get_dynamic_rule_params().get("lead_uncontacted_warning_hours", LEAD_UNCONTACTED_THRESHOLD_HOURS)
+                or LEAD_UNCONTACTED_THRESHOLD_HOURS
+            )
         if current_date is None:
             current_date = date.today()
         if not frappe or not hasattr(frappe, "db"):
@@ -322,8 +329,15 @@ class MembershipRenewalAutomation:
     def process_expiring_memberships(
         cls,
         current_date: Optional[date] = None,
-        warning_days: int = MEMBERSHIP_EXPIRATION_WARNING_DAYS,
+        warning_days: Optional[int] = None,
     ) -> Dict[str, Any]:
+        if warning_days is None:
+            from petcare_crm.utils.config import get_dynamic_rule_params
+
+            warning_days = int(
+                get_dynamic_rule_params().get("membership_expiration_warning_days", MEMBERSHIP_EXPIRATION_WARNING_DAYS)
+                or MEMBERSHIP_EXPIRATION_WARNING_DAYS
+            )
         if current_date is None:
             current_date = date.today()
         if not frappe or not hasattr(frappe, "db"):
@@ -590,8 +604,15 @@ class ServiceRecoveryAutomation:
     def process_open_cases(
         cls,
         current_date: Optional[date] = None,
-        sla_hours: int = CASE_SLA_WARNING_HOURS,
+        sla_hours: Optional[int] = None,
     ) -> Dict[str, Any]:
+        if sla_hours is None:
+            from petcare_crm.utils.config import get_dynamic_rule_params
+
+            sla_hours = int(
+                get_dynamic_rule_params().get("case_sla_warning_hours", CASE_SLA_WARNING_HOURS)
+                or CASE_SLA_WARNING_HOURS
+            )
         if current_date is None:
             current_date = date.today()
         if not frappe or not hasattr(frappe, "db"):

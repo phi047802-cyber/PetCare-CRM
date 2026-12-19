@@ -22,10 +22,13 @@ services:
       retries: 40
     volumes:
       - db-data:/var/lib/mysql
+
   redis-cache:
     image: redis:6.2-alpine
+
   redis-queue:
     image: redis:6.2-alpine
+
   configurator:
     <<: *app
     entrypoint: ["bash", "-c"]
@@ -39,6 +42,7 @@ services:
         bench set-config -g redis_socketio redis://redis-queue:6379;
         bench set-config -gp socketio_port 9000
     restart: "no"
+
   create-site:
     <<: *app
     depends_on:
@@ -58,12 +62,14 @@ services:
           bench new-site petcare.localhost --db-root-username root --db-root-password "$$PETCARE_DB_PASSWORD" --admin-password "$$PETCARE_ADMIN_PASSWORD" --mariadb-user-host-login-scope='%' --install-app petcare_crm --set-default;
         fi
     restart: "no"
+
   backend:
     <<: *app
     depends_on:
       create-site:
         condition: service_completed_successfully
     restart: unless-stopped
+
   websocket:
     <<: *app
     command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
@@ -73,6 +79,7 @@ services:
       create-site:
         condition: service_completed_successfully
     restart: unless-stopped
+
   queue:
     <<: *app
     command: ["bench", "worker", "--queue", "short,default,long"]
@@ -80,6 +87,7 @@ services:
       create-site:
         condition: service_completed_successfully
     restart: unless-stopped
+
   scheduler:
     <<: *app
     command: ["bench", "schedule"]
@@ -87,6 +95,7 @@ services:
       create-site:
         condition: service_completed_successfully
     restart: unless-stopped
+
   frontend:
     <<: *app
     command: ["nginx-entrypoint.sh"]
@@ -100,13 +109,92 @@ services:
       PROXY_READ_TIMEOUT: 120
       CLIENT_MAX_BODY_SIZE: 50m
     ports:
-      - "127.0.0.1:8088:8080"
+      - "127.0.0.1:${PETCARE_CRM_PORT:-8080}:8080"
     depends_on:
       - backend
       - websocket
     restart: unless-stopped
 
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "127.0.0.1:${PETCARE_N8N_PORT:-5678}:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:${PETCARE_N8N_PORT:-5678}/
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ../n8n:/opt/petcare-n8n:ro
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+  wp-db:
+    image: mariadb:10.6.4-focal
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${PETCARE_WP_DB_PASSWORD:?Set PETCARE_WP_DB_PASSWORD in docker-local/.env}
+      MARIADB_ROOT_PASSWORD: ${PETCARE_WP_DB_ROOT_PASSWORD:?Set PETCARE_WP_DB_ROOT_PASSWORD in docker-local/.env}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - woo-db:/var/lib/mysql
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:latest
+    depends_on:
+      wp-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PETCARE_WP_PORT:-8090}:80"
+    environment:
+      WORDPRESS_DB_HOST: wp-db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${PETCARE_WP_DB_PASSWORD:?Set PETCARE_WP_DB_PASSWORD in docker-local/.env}
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: "define('WP_MEMORY_LIMIT', '512M');"
+    volumes:
+      - woo-site:/var/www/html
+      - ../deliverables/wordpress/petcare-lead-capture:/var/www/html/wp-content/plugins/petcare-lead-capture
+    restart: unless-stopped
+
+  wp-setup:
+    image: wordpress:cli
+    user: "0:0"
+    depends_on:
+      wordpress:
+        condition: service_started
+      wp-db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: wp-db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${PETCARE_WP_DB_PASSWORD:?Set PETCARE_WP_DB_PASSWORD in docker-local/.env}
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: "define('WP_MEMORY_LIMIT', '512M');"
+      PETCARE_WP_PORT: ${PETCARE_WP_PORT:-8090}
+      PETCARE_WP_ADMIN_USER: ${PETCARE_WP_ADMIN_USER:-petcare_admin}
+      PETCARE_WP_ADMIN_PASSWORD: ${PETCARE_WP_ADMIN_PASSWORD:?Set PETCARE_WP_ADMIN_PASSWORD in docker-local/.env}
+    volumes:
+      - woo-site:/var/www/html
+      - ../deliverables/wordpress/petcare-lead-capture:/var/www/html/wp-content/plugins/petcare-lead-capture
+      - ./wp-bootstrap.sh:/usr/local/bin/wp-bootstrap.sh:ro
+    entrypoint: ["sh", "-c", "tr -d '\\r' < /usr/local/bin/wp-bootstrap.sh > /tmp/wp-bootstrap.sh && sh /tmp/wp-bootstrap.sh"]
+    restart: "no"
+
 volumes:
   sites:
   logs:
   db-data:
+  n8n-data:
+  woo-db:
+  woo-site:

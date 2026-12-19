@@ -88,6 +88,9 @@ doc_events = {
         "after_insert": "petcare_crm.utils.crm_automation_rules.on_opportunity_change",
         "on_update": "petcare_crm.utils.crm_automation_rules.on_opportunity_change",
     },
+    "PetCare Case": {
+        "after_insert": "petcare_crm.utils.crm_automation_rules.on_case_after_insert",
+    },
     "Communication": {
         "after_insert": "petcare_crm.utils.crm_automation_rules.on_incoming_communication",
     },

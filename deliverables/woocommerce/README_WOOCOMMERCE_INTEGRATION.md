@@ -37,40 +37,20 @@ WooCommerce Order
 | `processing`, `completed` | `Closed Won` |
 | `cancelled`, `failed`, `refunded`, `trash` | `Closed Lost` |
 
-## 3. Cấu hình Frappe
+## 3. Cấu hình trên Giao diện PetCare CRM (UI-First)
 
-Chạy trong thư mục Frappe Bench:
+Không cần chạy `bench set-config` thủ công:
 
-```bash
-bench --site petcare.localhost set-config woocommerce_webhook_secret "THAY_BANG_CHUOI_BI_MAT_DAI"
-bench --site petcare.localhost set-config woocommerce_sales_owner "Administrator"
-bench --site petcare.localhost migrate
-bench restart
-```
+1. Mở Frappe Desk → Workspace **PetCare CRM** → card **Kết nối & Tích hợp** → **`Cài đặt Tích hợp & Webhook`** (`PetCare Integration Settings`).
+2. Bật **"Bật nhận đơn hàng từ WooCommerce"**, chọn **Nhân viên phụ trách đơn WooCommerce**, rồi bấm menu **Bảo mật & Khóa → Sinh Woo Secret mới** để hệ thống tạo chuỗi bí mật 32+ ký tự an toàn (hiển thị 1 lần để sao chép).
+3. Mở **`Trung tâm API & Fields`** (`petcare-api-hub`) → Tab **2. API Keys & Tài khoản** để sinh API Key/Secret cho tài khoản tích hợp.
 
-`woocommerce_webhook_secret` phải trùng tuyệt đối với secret cấu hình trong WordPress.
+## 4. Cấu hình & Đồng bộ ngay trên WordPress Admin
 
-Endpoint:
-
-```text
-POST https://crm.example.vn/api/method/petcare_crm.api.woocommerce_order_webhook
-```
-
-## 4. Cấu hình WordPress
-
-1. Cài WooCommerce.
-2. Cài plugin `petcare-lead-capture.zip` phiên bản 1.1.0.
-3. Vào `Settings -> PetCare CRM`.
-4. Nhập URL máy chủ Frappe.
-5. Bật “Đồng Bộ Đơn WooCommerce”.
-6. Nhập cùng Webhook Secret đã đặt trên Frappe.
-
-Khuyến nghị không lưu secret trong database WordPress production. Khai báo trong `wp-config.php`:
-
-```php
-define('PETCARE_CRM_URL', 'https://crm.example.vn');
-define('PETCARE_WC_WEBHOOK_SECRET', 'THAY_BANG_CHUOI_BI_MAT_DAI');
-```
+1. Mở WordPress Admin (`http://localhost:8090/wp-admin`) → menu **`PetCare CRM`**.
+2. Tại Tab **1. Kết nối & Bảo mật**: nhập URL Frappe CRM (`http://frontend:8080` trong Docker), **Frappe API Key**, **Frappe API Secret**, bật **Đồng Bộ Đơn WooCommerce**, dán **WooCommerce Webhook Secret** → bấm **Lưu** → bấm **`🔌 Kiểm Tra Kết Nối CRM Ngay`**.
+3. Tại Tab **2. Đồng bộ Dịch vụ ↔ WooCommerce**: bấm **`🔄 Đồng Bộ Dịch Vụ Sang WooCommerce Ngay`** để tạo sẵn sản phẩm WooCommerce có SKU khớp `PetCare Service`.
+4. Kiểm tra lịch sử gửi/nhận tại Tab **3. Nhật ký Đồng bộ** và cột **`PetCare CRM`** trong danh sách **WooCommerce → Orders**.
 
 ## 5. Thông tin thú cưng tại checkout
 

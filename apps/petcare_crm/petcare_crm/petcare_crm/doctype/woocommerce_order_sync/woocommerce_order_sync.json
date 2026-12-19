@@ -27,6 +27,8 @@
   "linked_customer",
   "linked_pet",
   "linked_opportunity",
+  "section_items",
+  "items",
   "section_audit",
   "received_at",
   "processed_at",
@@ -158,6 +160,18 @@
    "fieldtype": "Link",
    "label": "Linked Opportunity",
    "options": "PetCare Opportunity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_items",
+   "fieldtype": "Section Break",
+   "label": "Chi tiết sản phẩm & Đối soát SKU"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Sản phẩm / Dịch vụ trong đơn",
+   "options": "WooCommerce Order Item",
    "read_only": 1
   },
   {

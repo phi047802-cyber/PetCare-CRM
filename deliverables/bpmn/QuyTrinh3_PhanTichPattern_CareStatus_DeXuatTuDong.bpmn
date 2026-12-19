@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_QuyTrinh3_CarePattern_Membership" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.45.0">
+  <bpmn:collaboration id="Collab_QuyTrinh3">
+    <bpmn:participant id="Participant_PetCare_QT3" name="PetCare CRM" processRef="Process_QuyTrinh3" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_QuyTrinh3" name="Quy trình 3: Phân tích Hành vi Chăm sóc, Phân loại Rủi ro Rời bỏ &#38; Đề xuất Tự động" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_QT3">
+      <bpmn:lane id="Lane_M2" name="1. Hệ thống &#38; Module 2 (Retention Intelligence)">
+        <bpmn:flowNodeRef>Start_Cron23h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ScanAndAnalyze</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Fork_M2_M1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_CareStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Stable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ClassifyRisk</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M1" name="2. Module 1 (Loyalty &#38; Membership)">
+        <bpmn:flowNodeRef>Task_M1_ScanRenewal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M1_CheckVIP</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_L3" name="3. CRM Action &#38; Omnichannel Hub">
+        <bpmn:flowNodeRef>GW_L3_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_L3_UpsertRec</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_L3_ForkNotify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Notified</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_L3_SendOmnichannel</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_L4" name="4. Đội ngũ CSKH &#38; Quản lý">
+        <bpmn:flowNodeRef>Task_L4_ReceiveAndContact</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Boundary_SLA48h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_L4_Escalate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Escalated</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_L4_Resp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_L4_Convert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Converted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_L4_Dismiss</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Dismissed</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Cron23h" name="23:00 hàng ngày">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_Start_Cron23h" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_ScanAndAnalyze" name="Quét dữ liệu, lọc ngoại lệ (IQR) &#38; tính chu kỳ quay lại (EWMA)">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="GW_Fork_M2_M1">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_ToCareStatus</bpmn:outgoing>
+      <bpmn:outgoing>Flow_04_ToRenewal</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="GW_CareStatus" name="Phân loại Care Status?">
+      <bpmn:incoming>Flow_03_ToCareStatus</bpmn:incoming>
+      <bpmn:outgoing>Flow_05_Stable</bpmn:outgoing>
+      <bpmn:outgoing>Flow_06_NeedCare</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Stable" name="Ổn định / Khách mới">
+      <bpmn:incoming>Flow_05_Stable</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_ClassifyRisk" name="Gán mức ưu tiên (Sắp đến hạn / Quá hạn / Nguy cơ rời bỏ)">
+      <bpmn:incoming>Flow_06_NeedCare</bpmn:incoming>
+      <bpmn:outgoing>Flow_07_ToCheckVIP</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_M1_ScanRenewal" name="Hết hạn thẻ quá ngày &#38; rà soát thẻ sắp hết hạn (&#60;= 7 ngày)">
+      <bpmn:incoming>Flow_04_ToRenewal</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_RenewalToMerge</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_M1_CheckVIP" name="Kiểm tra thẻ Hội viên &#38; quyền lợi VIP (Nâng ưu tiên / Gợi ý nâng cấp)">
+      <bpmn:incoming>Flow_07_ToCheckVIP</bpmn:incoming>
+      <bpmn:outgoing>Flow_08_VIPToMerge</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_L3_Merge">
+      <bpmn:incoming>Flow_08_VIPToMerge</bpmn:incoming>
+      <bpmn:incoming>Flow_09_RenewalToMerge</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_ToUpsert</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_L3_UpsertRec" name="Soạn đề xuất cá nhân hóa, chống trùng &#38; cập nhật/tạo mới">
+      <bpmn:incoming>Flow_10_ToUpsert</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_ToForkNotify</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="GW_L3_ForkNotify">
+      <bpmn:incoming>Flow_11_ToForkNotify</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_ToOmnichannel</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14_ToCSKH</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="End_Notified" name="Hoàn tất truyền thông">
+      <bpmn:incoming>Flow_13_Notified</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_L4_ReceiveAndContact" name="Tiếp nhận việc, xem hồ sơ 360° &#38; liên hệ khách hàng">
+      <bpmn:incoming>Flow_14_ToCSKH</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_ToResp</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Boundary_SLA48h" name="Quá hạn SLA 48h" cancelActivity="false" attachedToRef="Task_L4_ReceiveAndContact">
+      <bpmn:outgoing>Flow_15_Escalate</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_Boundary_SLA48h" />
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_L4_Escalate" name="Cảnh báo Quản lý điều phối lại">
+      <bpmn:incoming>Flow_15_Escalate</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Escalated</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Escalated" name="Đã leo thang Quản lý">
+      <bpmn:incoming>Flow_16_Escalated</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_L4_Resp" name="Phản hồi KH?">
+      <bpmn:incoming>Flow_17_ToResp</bpmn:incoming>
+      <bpmn:outgoing>Flow_18_Agree</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_L4_Convert" name="Chốt lịch hẹn / Gia hạn thẻ &#38; cập nhật KPI">
+      <bpmn:incoming>Flow_18_Agree</bpmn:incoming>
+      <bpmn:outgoing>Flow_19_Converted</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Converted" name="Giữ chân thành công">
+      <bpmn:incoming>Flow_19_Converted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_L4_Dismiss" name="Ghi nhận lý do từ chối &#38; đóng đề xuất">
+      <bpmn:incoming>Flow_20_Reject</bpmn:incoming>
+      <bpmn:outgoing>Flow_21_Dismissed</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Dismissed" name="Đóng đề xuất">
+      <bpmn:incoming>Flow_21_Dismissed</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="Start_Cron23h" targetRef="Task_ScanAndAnalyze" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_ScanAndAnalyze" targetRef="GW_Fork_M2_M1" />
+    <bpmn:sequenceFlow id="Flow_03_ToCareStatus" sourceRef="GW_Fork_M2_M1" targetRef="GW_CareStatus" />
+    <bpmn:sequenceFlow id="Flow_04_ToRenewal" name="Rà soát thẻ" sourceRef="GW_Fork_M2_M1" targetRef="Task_M1_ScanRenewal" />
+    <bpmn:sequenceFlow id="Flow_05_Stable" name="Ổn định / Khách mới" sourceRef="GW_CareStatus" targetRef="End_Stable" />
+    <bpmn:sequenceFlow id="Flow_06_NeedCare" name="Cần chăm sóc" sourceRef="GW_CareStatus" targetRef="Task_ClassifyRisk" />
+    <bpmn:sequenceFlow id="Flow_07_ToCheckVIP" sourceRef="Task_ClassifyRisk" targetRef="Task_M1_CheckVIP" />
+    <bpmn:sequenceFlow id="Flow_08_VIPToMerge" sourceRef="Task_M1_CheckVIP" targetRef="GW_L3_Merge" />
+    <bpmn:sequenceFlow id="Flow_09_RenewalToMerge" sourceRef="Task_M1_ScanRenewal" targetRef="GW_L3_Merge" />
+    <bpmn:sequenceFlow id="Flow_10_ToUpsert" sourceRef="GW_L3_Merge" targetRef="Task_L3_UpsertRec" />
+    <bpmn:sequenceFlow id="Flow_11_ToForkNotify" sourceRef="Task_L3_UpsertRec" targetRef="GW_L3_ForkNotify" />
+    <bpmn:sequenceFlow id="Flow_12_ToOmnichannel" name="Truyền thông" sourceRef="GW_L3_ForkNotify" targetRef="Task_L3_SendOmnichannel" />
+    <bpmn:sequenceFlow id="Flow_13_Notified" sourceRef="Task_L3_SendOmnichannel" targetRef="End_Notified" />
+    <bpmn:sequenceFlow id="Flow_14_ToCSKH" name="Giao việc CSKH" sourceRef="GW_L3_ForkNotify" targetRef="Task_L4_ReceiveAndContact" />
+    <bpmn:sequenceFlow id="Flow_15_Escalate" sourceRef="Boundary_SLA48h" targetRef="Task_L4_Escalate" />
+    <bpmn:sequenceFlow id="Flow_16_Escalated" sourceRef="Task_L4_Escalate" targetRef="End_Escalated" />
+    <bpmn:sequenceFlow id="Flow_17_ToResp" sourceRef="Task_L4_ReceiveAndContact" targetRef="GW_L4_Resp" />
+    <bpmn:sequenceFlow id="Flow_18_Agree" name="Đồng ý" sourceRef="GW_L4_Resp" targetRef="Task_L4_Convert" />
+    <bpmn:sequenceFlow id="Flow_19_Converted" sourceRef="Task_L4_Convert" targetRef="End_Converted" />
+    <bpmn:sequenceFlow id="Flow_20_Reject" name="Từ chối" sourceRef="GW_L4_Resp" targetRef="Task_L4_Dismiss" />
+    <bpmn:sequenceFlow id="Flow_21_Dismissed" sourceRef="Task_L4_Dismiss" targetRef="End_Dismissed" />
+    <bpmn:serviceTask id="Task_L3_SendOmnichannel" name="Gửi Zalo ZNS (Dự phòng SMS/Email/App hoặc chờ duyệt Safe Mode)">
+      <bpmn:incoming>Flow_12_ToOmnichannel</bpmn:incoming>
+      <bpmn:outgoing>Flow_13_Notified</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_QT3">
+    <bpmndi:BPMNPlane id="BPMNPlane_QT3" bpmnElement="Collab_QuyTrinh3">
+      <bpmndi:BPMNShape id="Shape_Participant_QT3" bpmnElement="Participant_PetCare_QT3" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1520" height="840" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_L4" bpmnElement="Lane_L4" isHorizontal="true">
+        <dc:Bounds x="190" y="660" width="1490" height="240" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_L3" bpmnElement="Lane_L3" isHorizontal="true">
+        <dc:Bounds x="190" y="460" width="1490" height="200" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M1" bpmnElement="Lane_M1" isHorizontal="true">
+        <dc:Bounds x="190" y="280" width="1490" height="180" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M2" bpmnElement="Lane_M2" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="1490" height="220" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Cron23h" bpmnElement="Start_Cron23h">
+        <dc:Bounds x="240" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="218" y="175" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ScanAndAnalyze" bpmnElement="Task_ScanAndAnalyze">
+        <dc:Bounds x="330" y="110" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Fork_M2_M1" bpmnElement="GW_Fork_M2_M1">
+        <dc:Bounds x="525" y="125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_CareStatus" bpmnElement="GW_CareStatus" isMarkerVisible="true">
+        <dc:Bounds x="645" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="583" y="90" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Stable" bpmnElement="End_Stable">
+        <dc:Bounds x="822" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="866" y="86" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ClassifyRisk" bpmnElement="Task_ClassifyRisk">
+        <dc:Bounds x="770" y="160" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M1_ScanRenewal" bpmnElement="Task_M1_ScanRenewal">
+        <dc:Bounds x="475" y="330" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M1_CheckVIP" bpmnElement="Task_M1_CheckVIP">
+        <dc:Bounds x="765" y="330" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_L3_Merge" bpmnElement="GW_L3_Merge" isMarkerVisible="true">
+        <dc:Bounds x="670" y="535" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L3_UpsertRec" bpmnElement="Task_L3_UpsertRec">
+        <dc:Bounds x="795" y="520" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_L3_ForkNotify" bpmnElement="GW_L3_ForkNotify">
+        <dc:Bounds x="1005" y="535" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Notified" bpmnElement="End_Notified">
+        <dc:Bounds x="1342" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1315" y="585" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L4_ReceiveAndContact" bpmnElement="Task_L4_ReceiveAndContact">
+        <dc:Bounds x="960" y="700" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L4_Escalate" bpmnElement="Task_L4_Escalate">
+        <dc:Bounds x="760" y="790" width="130" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Escalated" bpmnElement="End_Escalated">
+        <dc:Bounds x="660" y="806" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="633" y="848" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_L4_Resp" bpmnElement="GW_L4_Resp" isMarkerVisible="true">
+        <dc:Bounds x="1165" y="715" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1225" y="733" width="69" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L4_Convert" bpmnElement="Task_L4_Convert">
+        <dc:Bounds x="1300" y="672" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Converted" bpmnElement="End_Converted">
+        <dc:Bounds x="1522" y="686" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1495" y="728" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L4_Dismiss" bpmnElement="Task_L4_Dismiss">
+        <dc:Bounds x="1300" y="768" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Dismissed" bpmnElement="End_Dismissed">
+        <dc:Bounds x="1522" y="782" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1505" y="824" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_L3_SendOmnichannel" bpmnElement="Task_L3_SendOmnichannel">
+        <dc:Bounds x="1150" y="520" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Boundary_SLA48h" bpmnElement="Boundary_SLA48h">
+        <dc:Bounds x="972" y="762" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1010" y="790" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_01" bpmnElement="Flow_01">
+        <di:waypoint x="276" y="150" />
+        <di:waypoint x="330" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_02" bpmnElement="Flow_02">
+        <di:waypoint x="470" y="150" />
+        <di:waypoint x="525" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_03_ToCareStatus" bpmnElement="Flow_03_ToCareStatus">
+        <di:waypoint x="575" y="150" />
+        <di:waypoint x="645" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_04_ToRenewal" bpmnElement="Flow_04_ToRenewal">
+        <di:waypoint x="550" y="175" />
+        <di:waypoint x="550" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="556" y="242" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_05_Stable" bpmnElement="Flow_05_Stable">
+        <di:waypoint x="670" y="125" />
+        <di:waypoint x="670" y="100" />
+        <di:waypoint x="822" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="699" y="106" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_06_NeedCare" bpmnElement="Flow_06_NeedCare">
+        <di:waypoint x="670" y="175" />
+        <di:waypoint x="670" y="200" />
+        <di:waypoint x="770" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="685" y="206" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_07_ToCheckVIP" bpmnElement="Flow_07_ToCheckVIP">
+        <di:waypoint x="840" y="240" />
+        <di:waypoint x="840" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_08_VIPToMerge" bpmnElement="Flow_08_VIPToMerge">
+        <di:waypoint x="840" y="410" />
+        <di:waypoint x="840" y="500" />
+        <di:waypoint x="695" y="500" />
+        <di:waypoint x="695" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_09_RenewalToMerge" bpmnElement="Flow_09_RenewalToMerge">
+        <di:waypoint x="550" y="410" />
+        <di:waypoint x="550" y="560" />
+        <di:waypoint x="670" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10_ToUpsert" bpmnElement="Flow_10_ToUpsert">
+        <di:waypoint x="720" y="560" />
+        <di:waypoint x="795" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11_ToForkNotify" bpmnElement="Flow_11_ToForkNotify">
+        <di:waypoint x="945" y="560" />
+        <di:waypoint x="1005" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12_ToOmnichannel" bpmnElement="Flow_12_ToOmnichannel">
+        <di:waypoint x="1055" y="560" />
+        <di:waypoint x="1150" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1069" y="538" width="65" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13_Notified" bpmnElement="Flow_13_Notified">
+        <di:waypoint x="1310" y="560" />
+        <di:waypoint x="1342" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14_ToCSKH" bpmnElement="Flow_14_ToCSKH">
+        <di:waypoint x="1030" y="585" />
+        <di:waypoint x="1030" y="700" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1038" y="630" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15_Escalate" bpmnElement="Flow_15_Escalate">
+        <di:waypoint x="990" y="798" />
+        <di:waypoint x="990" y="824" />
+        <di:waypoint x="890" y="824" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_16_Escalated" bpmnElement="Flow_16_Escalated">
+        <di:waypoint x="760" y="824" />
+        <di:waypoint x="696" y="824" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_17_ToResp" bpmnElement="Flow_17_ToResp">
+        <di:waypoint x="1100" y="740" />
+        <di:waypoint x="1165" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_18_Agree" bpmnElement="Flow_18_Agree">
+        <di:waypoint x="1190" y="715" />
+        <di:waypoint x="1190" y="704" />
+        <di:waypoint x="1300" y="704" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1220" y="686" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_19_Converted" bpmnElement="Flow_19_Converted">
+        <di:waypoint x="1450" y="704" />
+        <di:waypoint x="1522" y="704" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_20_Reject" bpmnElement="Flow_20_Reject">
+        <di:waypoint x="1190" y="765" />
+        <di:waypoint x="1190" y="800" />
+        <di:waypoint x="1300" y="800" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1220" y="782" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_21_Dismissed" bpmnElement="Flow_21_Dismissed">
+        <di:waypoint x="1450" y="800" />
+        <di:waypoint x="1522" y="800" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
