@@ -23,7 +23,7 @@ CLOSED_WON_TEMPLATE: Dict[str, Any] = {
         {
             "parameters": {
                 "chatId": "={{ $json.body.telegram_chat_id || 'YOUR_TELEGRAM_CHAT_ID' }}",
-                "text": "=🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {{ $json.body.opportunity }}\n• Khách hàng: {{ $json.body.customer_name }}\n• Doanh thu: {{ $json.body.expected_amount }} VNĐ\n• Phụ trách: {{ $json.body.sales_person }}",
+                "text": "={{ $json.body.telegram_message || ('🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\\n• Mã cơ hội: ' + $json.body.opportunity + '\\n• Khách hàng: ' + $json.body.customer_name + '\\n• Doanh thu: ' + $json.body.expected_amount + ' VNĐ\\n• Phụ trách: ' + $json.body.sales_person) }}",
                 "additionalFields": {},
             },
             "type": "n8n-nodes-base.telegram",
@@ -101,7 +101,7 @@ WORDPRESS_LEAD_TEMPLATE: Dict[str, Any] = {
         {
             "parameters": {
                 "chatId": "={{ $json.body.telegram_chat_id || 'YOUR_TELEGRAM_CHAT_ID' }}",
-                "text": "=🆕 LEAD MỚI TỪ WEBSITE WORDPRESS!\n• Mã Lead: {{ $json.body.lead_id }}\n• Khách hàng: {{ $json.body.lead_name }}\n• SĐT: {{ $json.body.phone }}\n• Nguồn: {{ $json.body.lead_source }}\n• Sales Team: {{ $json.body.sales_team }}\n• Nhu cầu: {{ $json.body.initial_pet_info }}",
+                "text": "={{ $json.body.telegram_message || ('🆕 LEAD MỚI TỪ WEBSITE WORDPRESS!\\n• Mã Lead: ' + $json.body.lead_id + '\\n• Khách hàng: ' + $json.body.lead_name + '\\n• SĐT: ' + $json.body.phone + '\\n• Nguồn: ' + $json.body.lead_source + '\\n• Sales Team: ' + $json.body.sales_team + '\\n• Nhu cầu: ' + $json.body.initial_pet_info) }}",
                 "additionalFields": {},
             },
             "type": "n8n-nodes-base.telegram",

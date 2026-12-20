@@ -584,6 +584,12 @@ class IntegrationConfigService:
             return {"success": False, "status_code": 0, "message": msg, "url": ""}
 
         chat_id = cls.get_telegram_chat_id()
+        tpls = cls.get_output_templates()
+
+        class _SafeDict(dict):
+            def __missing__(self, key):
+                return ""
+
         if ev == "lead":
             payload = {
                 "event": "lead_created_test",
@@ -597,6 +603,14 @@ class IntegrationConfigService:
                 "initial_pet_info": "Kiểm tra kết nối từ PetCare Integration Settings",
                 "telegram_chat_id": chat_id,
             }
+            payload["telegram_message"] = str(tpls.get("tpl_telegram_lead", "")).format_map(_SafeDict({
+                "lead_id": payload["lead_id"],
+                "lead_name": payload["lead_name"],
+                "phone": payload["phone"],
+                "lead_source": payload["lead_source"],
+                "sales_team": payload["sales_team"],
+                "pet_info": payload["initial_pet_info"],
+            })).strip()
         else:
             payload = {
                 "event": "opportunity_won_test",
@@ -610,6 +624,12 @@ class IntegrationConfigService:
                 "sales_team": "Team Tư Vấn Online",
                 "telegram_chat_id": chat_id,
             }
+            payload["telegram_message"] = str(tpls.get("tpl_telegram_won", "")).format_map(_SafeDict({
+                "opportunity": payload["opportunity"],
+                "customer_name": payload["customer_name"],
+                "amount": f"{payload['expected_amount']:,.0f}",
+                "sales_person": payload["sales_person"],
+            })).strip()
 
         try:
             req = urllib.request.Request(

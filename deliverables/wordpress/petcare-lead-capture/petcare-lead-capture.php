@@ -525,13 +525,18 @@ class PetCare_Lead_Capture {
             ? $contact_form->title()
             : 'Contact Form 7';
 
+        $cfg = self::get_crm_config();
+        $pet_notes = $pick('pet_notes');
+        $cf7_note_prefix = '[Contact Form 7: ' . $form_title . ']';
+        $combined_notes = trim($cf7_note_prefix . ($pet_notes !== '' ? ' ' . $pet_notes : ''));
+
         $this->dispatch_lead_to_crm([
             'lead_name'    => $lead_name,
             'phone'        => $phone,
             'email'        => $pick('email'),
             'service_type' => $pick('service_type'),
-            'pet_notes'    => $pick('pet_notes'),
-            'lead_source'  => 'Contact Form 7 (' . $form_title . ')',
+            'pet_notes'    => $combined_notes,
+            'lead_source'  => $cfg['source'] ?: 'Website WordPress',
             'priority'     => $map['default_priority'] ?? 'Medium',
         ], 'Contact Form 7');
     }

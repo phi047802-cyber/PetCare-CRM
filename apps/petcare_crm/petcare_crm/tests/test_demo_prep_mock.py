@@ -56,8 +56,9 @@ class TestN8nWorkflowMatchesPayload(unittest.TestCase):
         wf = open(os.path.join(repo, "n8n", "n8n_petcare_closed_won.json"), encoding="utf-8").read()
         used = set(re.findall(r"body\.([a-z_]+)", wf))
         src = open(os.path.join(APP_ROOT, "petcare_crm", "utils", "crm_automation_rules.py"), encoding="utf-8").read()
-        block = src[src.index("payload = {"):src.index("}", src.index("payload = {"))]
-        sent = set(re.findall(r'"([a-z_]+)":', block))
+        fn_src = src[src.index("def _dispatch_won_webhook"):src.index("def _dispatch_lead_webhook")]
+        block = fn_src[fn_src.index("payload = {"):fn_src.index("}", fn_src.index("payload = {"))]
+        sent = set(re.findall(r'"([a-z_]+)":', block)) | set(re.findall(r'payload\["([a-z_]+)"\]\s*=', fn_src))
         self.assertTrue(used, "workflow phải đọc dữ liệu từ webhook")
         self.assertEqual(used - sent, set())
         self.assertIn("add_opportunity_log_note", wf)

@@ -20,7 +20,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.body.telegram_chat_id || 'YOUR_TELEGRAM_CHAT_ID' }}",
-        "text": "=🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\n• Mã cơ hội: {{ $json.body.opportunity }}\n• Khách hàng: {{ $json.body.customer_name }}\n• Doanh thu: {{ $json.body.expected_amount }} VNĐ\n• Phụ trách: {{ $json.body.sales_person }}",
+        "text": "={{ $json.body.telegram_message || ('🎉 CHÚC MỪNG CHỐT ĐƠN THÀNH CÔNG!\\n• Mã cơ hội: ' + $json.body.opportunity + '\\n• Khách hàng: ' + $json.body.customer_name + '\\n• Doanh thu: ' + $json.body.expected_amount + ' VNĐ\\n• Phụ trách: ' + $json.body.sales_person) }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
