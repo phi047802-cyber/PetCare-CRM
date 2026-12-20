@@ -86,7 +86,7 @@ class TestRuleLimits(unittest.TestCase):
         self.assertEqual(validate_rule_limits(values), [])
 
     def test_06_ratio_not_above_one_rejected(self):
-        for bad in (0, 0.5, 1.0):
+        for bad in (0.5, 1.0):
             errors = validate_rule_limits({"grooming_at_risk_ratio": bad})
             self.assertEqual(len(errors), 1, bad)
 
@@ -107,6 +107,16 @@ class TestRuleLimits(unittest.TestCase):
         fieldnames = {f["fieldname"] for f in meta["fields"]}
         self.assertEqual(set(RULE_LIMITS) - fieldnames, set())
         self.assertEqual(meta.get("track_changes"), 1)
+
+
+class TestZeroMeansDefault(unittest.TestCase):
+    def test_12_zero_values_are_treated_as_default_not_rejected(self):
+        self.assertEqual(validate_rule_limits({k: 0 for k in RULE_LIMITS}), [])
+
+    def test_13_defaults_are_inside_limits(self):
+        from petcare_crm.utils.integration_settings import BUSINESS_RULE_DEFAULTS
+        self.assertEqual(validate_rule_limits(BUSINESS_RULE_DEFAULTS), [])
+        self.assertEqual(set(BUSINESS_RULE_DEFAULTS) - set(RULE_LIMITS), set())
 
 
 class TestNoShowMessageUsesUIValue(unittest.TestCase):

@@ -328,6 +328,34 @@ def _ensure_integration_settings_defaults():
         if not existing:
             frappe.db.set_single_value("PetCare Integration Settings", fieldname, default_val)
             changed = True
+
+    # Ngưỡng chăm sóc, SLA, No-Show, chấm điểm: điền giá trị mặc định khi ô còn trống hoặc bằng 0,
+    # để trang cấu hình hiển thị đúng con số hệ thống đang dùng thay vì 0.
+    from petcare_crm.utils.integration_settings import BUSINESS_RULE_DEFAULTS
+
+    numeric_defaults = dict(BUSINESS_RULE_DEFAULTS)
+    numeric_defaults.update({
+        "lead_followup_days": 1,
+        "proposal_followup_days": 3,
+        "lost_reengage_days": 30,
+        "vip_amount_threshold": 5000000.0,
+        "stale_opportunity_days": 14,
+    })
+    for fieldname, default_val in numeric_defaults.items():
+        if not frappe.get_meta("PetCare Integration Settings").has_field(fieldname):
+            continue
+        existing = frappe.db.sql(
+            "SELECT value FROM `tabSingles` WHERE doctype=%s AND field=%s",
+            ("PetCare Integration Settings", fieldname),
+        )
+        current = existing[0][0] if existing else None
+        try:
+            is_empty = current in (None, "") or float(current) == 0
+        except (TypeError, ValueError):
+            is_empty = True
+        if is_empty:
+            frappe.db.set_single_value("PetCare Integration Settings", fieldname, default_val)
+            changed = True
     if changed:
         from petcare_crm.utils.integration_settings import IntegrationConfigService
 

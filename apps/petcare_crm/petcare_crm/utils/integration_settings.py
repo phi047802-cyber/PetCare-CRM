@@ -37,6 +37,30 @@ DEFAULT_ENDPOINTS = {
 }
 
 
+# Giá trị mặc định của tham số quy tắc; 0 hoặc để trống trên UI nghĩa là dùng giá trị này.
+BUSINESS_RULE_DEFAULTS: Dict[str, Any] = {
+    "care_due_soon_days": 5,
+    "care_at_risk_ratio": 1.5,
+    "care_dedup_window_days": 14,
+    "grooming_due_soon_days": 5,
+    "grooming_at_risk_ratio": 1.3,
+    "spa_due_soon_days": 7,
+    "spa_at_risk_ratio": 1.6,
+    "nail_due_soon_days": 3,
+    "nail_at_risk_ratio": 1.4,
+    "vaccination_due_soon_days": 14,
+    "vaccination_at_risk_ratio": 1.1,
+    "lead_uncontacted_warning_hours": 24,
+    "membership_expiration_warning_days": 7,
+    "case_sla_warning_hours": 48,
+    "no_show_grace_hours": 2,
+    "lead_hot_score_threshold": 70,
+    "lead_warm_score_threshold": 45,
+    "rfm_champion_min_monetary": 3_000_000.0,
+    "rfm_at_risk_days": 60,
+}
+
+
 # Giới hạn hợp lệ cho các tham số quy tắc chỉnh trên UI: (nhỏ nhất, lớn nhất, nhãn hiển thị).
 # Hệ số rời bỏ phải > 1 vì tỷ lệ <= 1 nghĩa là khách chưa quá chu kỳ, gắn "nguy cơ rời bỏ" là vô nghĩa.
 RULE_LIMITS: Dict[str, Tuple[float, float, str]] = {
@@ -72,8 +96,8 @@ def validate_rule_limits(values: Dict[str, Any]) -> List[str]:
     errors: List[str] = []
     for field, (lo, hi, label) in RULE_LIMITS.items():
         raw = values.get(field)
-        if raw in (None, ""):
-            continue
+        if raw in (None, "") or raw == 0:
+            continue  # 0 hoặc trống = dùng giá trị mặc định (khớp cách đọc tham số)
         try:
             num = float(raw)
         except (TypeError, ValueError):
@@ -83,7 +107,7 @@ def validate_rule_limits(values: Dict[str, Any]) -> List[str]:
             errors.append(f"{label}: {num:g} nằm ngoài khoảng cho phép {lo:g} – {hi:g}.")
     hot, warm = values.get("lead_hot_score_threshold"), values.get("lead_warm_score_threshold")
     try:
-        if hot not in (None, "") and warm not in (None, "") and float(warm) >= float(hot):
+        if hot not in (None, "", 0) and warm not in (None, "", 0) and float(warm) >= float(hot):
             errors.append("Lead Scoring: điểm Warm phải nhỏ hơn điểm Hot.")
     except (TypeError, ValueError):
         pass
@@ -353,27 +377,7 @@ class IntegrationConfigService:
     @classmethod
     def get_business_rule_params(cls) -> Dict[str, Any]:
         """Tham số quy tắc Care Intelligence, SLA, No-Show, Scoring & RFM cấu hình trên UI."""
-        params: Dict[str, Any] = {
-            "care_due_soon_days": 5,
-            "care_at_risk_ratio": 1.5,
-            "care_dedup_window_days": 14,
-            "grooming_due_soon_days": 5,
-            "grooming_at_risk_ratio": 1.3,
-            "spa_due_soon_days": 7,
-            "spa_at_risk_ratio": 1.6,
-            "nail_due_soon_days": 3,
-            "nail_at_risk_ratio": 1.4,
-            "vaccination_due_soon_days": 14,
-            "vaccination_at_risk_ratio": 1.1,
-            "lead_uncontacted_warning_hours": 24,
-            "membership_expiration_warning_days": 7,
-            "case_sla_warning_hours": 48,
-            "no_show_grace_hours": 2,
-            "lead_hot_score_threshold": 70,
-            "lead_warm_score_threshold": 45,
-            "rfm_champion_min_monetary": 3_000_000.0,
-            "rfm_at_risk_days": 60,
-        }
+        params: Dict[str, Any] = dict(BUSINESS_RULE_DEFAULTS)
         doc = cls.get_settings_doc()
         if doc is None:
             return params
