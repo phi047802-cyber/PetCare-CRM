@@ -1,6 +1,8 @@
 # PetCare CRM — Comprehensive CRM Platform for Pet Care Services
 
 > **⚠️ BẮT BUỘC ĐỌC KHI PULL CODE (`main`):** Để giao diện **Frappe Desk, Portal, WordPress & WooCommerce** khớp 100% giữa các thành viên trong nhóm, vui lòng xem yêu cầu phiên bản và chạy script đồng bộ [`sync_team.ps1`](sync_team.ps1) theo hướng dẫn tại [**HUONG_DAN_DONG_BO_VA_PHIEN_BAN.md**](HUONG_DAN_DONG_BO_VA_PHIEN_BAN.md).
+>
+> **📌 Cập nhật sửa lỗi Output Telegram (n8n):** Node Telegram trong cả 2 workflow (`n8n/n8n_petcare_closed_won.json` & `n8n/n8n_petcare_wordpress_lead.json`) đã được chuyển sang đọc động `{{ $json.body.telegram_message }}` theo đúng mẫu bạn chỉnh trên UI CRM (`PetCare Integration Settings` / `API Hub → Tab 5`). Nếu máy bạn đã import workflow n8n bản cũ, vui lòng **import lại** 2 file mới trong `n8n/` (hoặc bấm nút **`Tải Workflow n8n (Đã điền sẵn)`** trên UI CRM) để áp dụng thay đổi.
 
 > **Hệ Thống Quản Lý Quan Hệ Khách Hàng Chuyên Biệt Cho Ngành Chăm Sóc Thú Cưng**  
 > **Nền tảng**: Frappe Framework v15 (Desk Native Architecture)  
