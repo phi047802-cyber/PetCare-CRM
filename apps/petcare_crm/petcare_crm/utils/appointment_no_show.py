@@ -66,7 +66,8 @@ def mark_overdue_no_shows(now: Optional[datetime] = None, grace_hours: Optional[
 
     if grace_hours is None:
         grace_hours = float(get_dynamic_rule_params().get("no_show_grace_hours", NO_SHOW_GRACE_HOURS) or NO_SHOW_GRACE_HOURS)
-    result = {"checked": 0, "marked_no_show": 0, "tasks_created": 0, "appointments": [], "errors": []}
+    result = {"checked": 0, "marked_no_show": 0, "tasks_created": 0, "appointments": [], "errors": [],
+              "grace_hours": grace_hours}
     if not frappe or not hasattr(frappe, "db"):
         return result
     if now is None:

@@ -5210,8 +5210,9 @@ def run_no_show_check() -> Dict[str, Any]:
     check_role_permission("PetCare Appointment", "write", raise_exception=True)
     res = mark_overdue_no_shows()
     res["success"] = True
+    grace = res.get("grace_hours", NO_SHOW_GRACE_HOURS)
     res["message"] = (
-        f"Đã kiểm tra {res['checked']} lịch hẹn mở: {res['marked_no_show']} lịch quá {NO_SHOW_GRACE_HOURS} tiếng "
+        f"Đã kiểm tra {res['checked']} lịch hẹn mở: {res['marked_no_show']} lịch quá {grace:g} tiếng "
         f"chuyển No-Show; {res['tasks_created']} việc gọi lại mới."
     )
     return res

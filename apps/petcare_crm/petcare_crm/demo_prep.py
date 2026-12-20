@@ -87,7 +87,8 @@ def prepare_demo(dry_run: int = 1, set_timezone: int = 0, cutoff: Optional[str] 
 
     # 2. Lịch hẹn vắng
     from petcare_crm.utils.appointment_no_show import is_overdue, mark_overdue_no_shows
-    from petcare_crm.utils.config import NO_SHOW_GRACE_HOURS
+    from petcare_crm.utils.config import NO_SHOW_GRACE_HOURS, get_dynamic_rule_params
+    grace = float(get_dynamic_rule_params().get("no_show_grace_hours", NO_SHOW_GRACE_HOURS) or NO_SHOW_GRACE_HOURS)
     if dry:
         now = frappe.utils.now_datetime()
         open_appts = frappe.get_all(
@@ -96,7 +97,7 @@ def prepare_demo(dry_run: int = 1, set_timezone: int = 0, cutoff: Optional[str] 
         )
         report["appointments_no_show"] = [
             a["name"] for a in open_appts
-            if is_overdue(a["appointment_date"], a["appointment_time"], now, NO_SHOW_GRACE_HOURS)
+            if is_overdue(a["appointment_date"], a["appointment_time"], now, grace)
         ]
     else:
         report["appointments_no_show"] = mark_overdue_no_shows().get("appointments", [])

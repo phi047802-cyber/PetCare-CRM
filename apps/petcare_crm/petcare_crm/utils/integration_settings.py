@@ -15,7 +15,7 @@ import os
 import secrets
 import urllib.error
 import urllib.request
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import frappe
@@ -35,6 +35,59 @@ DEFAULT_ENDPOINTS = {
     "wp_lead_endpoint_info": "/api/method/petcare_crm.api.create_lead",
     "vietqr_endpoint_info": "/api/method/petcare_crm.api.payment_webhook",
 }
+
+
+# Giới hạn hợp lệ cho các tham số quy tắc chỉnh trên UI: (nhỏ nhất, lớn nhất, nhãn hiển thị).
+# Hệ số rời bỏ phải > 1 vì tỷ lệ <= 1 nghĩa là khách chưa quá chu kỳ, gắn "nguy cơ rời bỏ" là vô nghĩa.
+RULE_LIMITS: Dict[str, Tuple[float, float, str]] = {
+    "care_at_risk_ratio": (1.01, 5.0, "Hệ số Nguy Cơ Rời Bỏ chung"),
+    "grooming_at_risk_ratio": (1.01, 5.0, "Grooming: Hệ số Nguy Cơ Rời Bỏ"),
+    "spa_at_risk_ratio": (1.01, 5.0, "Spa: Hệ số Nguy Cơ Rời Bỏ"),
+    "nail_at_risk_ratio": (1.01, 5.0, "Nail Care: Hệ số Nguy Cơ Rời Bỏ"),
+    "vaccination_at_risk_ratio": (1.01, 5.0, "Vaccination: Hệ số Nguy Cơ Rời Bỏ"),
+    "care_due_soon_days": (1, 60, "Ngưỡng Sắp Đến Hạn chung"),
+    "grooming_due_soon_days": (1, 60, "Grooming: Ngưỡng Sắp Đến Hạn"),
+    "spa_due_soon_days": (1, 60, "Spa: Ngưỡng Sắp Đến Hạn"),
+    "nail_due_soon_days": (1, 60, "Nail Care: Ngưỡng Sắp Đến Hạn"),
+    "vaccination_due_soon_days": (1, 60, "Vaccination: Ngưỡng Sắp Đến Hạn"),
+    "care_dedup_window_days": (1, 180, "Số ngày chống trùng đề xuất chăm sóc"),
+    "lead_followup_days": (1, 30, "Hạn gọi Lead mới"),
+    "proposal_followup_days": (1, 60, "Số ngày nhắc Follow-up Báo giá"),
+    "lost_reengage_days": (1, 365, "Số ngày nuôi dưỡng lại Lost vì Giá"),
+    "stale_opportunity_days": (1, 365, "Số ngày coi là Cơ hội nguội"),
+    "lead_uncontacted_warning_hours": (1, 720, "Cảnh báo Lead chưa liên hệ (giờ)"),
+    "membership_expiration_warning_days": (1, 90, "Cảnh báo Thẻ Hội viên sắp hết hạn"),
+    "case_sla_warning_hours": (1, 720, "SLA cảnh báo Khiếu nại/Case (giờ)"),
+    "no_show_grace_hours": (1, 72, "Số giờ quá hẹn tự chuyển No-Show"),
+    "lead_hot_score_threshold": (1, 100, "Lead Scoring: Điểm tối thiểu mức Hot"),
+    "lead_warm_score_threshold": (1, 100, "Lead Scoring: Điểm tối thiểu mức Warm"),
+    "rfm_at_risk_days": (1, 365, "RFM At-Risk: Số ngày vắng mặt"),
+    "vip_amount_threshold": (0, 1_000_000_000, "Ngưỡng Cơ hội VIP (VNĐ)"),
+    "rfm_champion_min_monetary": (1, 1_000_000_000, "RFM Champions: Mức chi tiêu tối thiểu"),
+}
+
+
+def validate_rule_limits(values: Dict[str, Any]) -> List[str]:
+    """Trả về danh sách lỗi (rỗng nếu hợp lệ). Ô để trống được bỏ qua và dùng giá trị mặc định."""
+    errors: List[str] = []
+    for field, (lo, hi, label) in RULE_LIMITS.items():
+        raw = values.get(field)
+        if raw in (None, ""):
+            continue
+        try:
+            num = float(raw)
+        except (TypeError, ValueError):
+            errors.append(f"{label}: '{raw}' không phải là số.")
+            continue
+        if num < lo or num > hi:
+            errors.append(f"{label}: {num:g} nằm ngoài khoảng cho phép {lo:g} – {hi:g}.")
+    hot, warm = values.get("lead_hot_score_threshold"), values.get("lead_warm_score_threshold")
+    try:
+        if hot not in (None, "") and warm not in (None, "") and float(warm) >= float(hot):
+            errors.append("Lead Scoring: điểm Warm phải nhỏ hơn điểm Hot.")
+    except (TypeError, ValueError):
+        pass
+    return errors
 
 
 def _conf_get(key: str, default: Any = None) -> Any:

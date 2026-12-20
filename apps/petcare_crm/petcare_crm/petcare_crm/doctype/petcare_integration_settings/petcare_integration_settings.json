@@ -192,7 +192,7 @@
    "label": "URL Webhook Lead Mới (n8n)"
   },
   {
-   "description": "ID nhóm hoặc cá nhân Telegram nhận thông báo (VD: -5105393718). Lấy bằng cách thêm @RawDataBot vào nhóm. Khi điền ở đây, CRM tự gửi kèm sang n8n và điền sẵn vào file Workflow tải về.",
+   "description": "ID nhóm hoặc cá nhân Telegram nhận thông báo (VD: -1001234567890). Lấy bằng cách thêm @RawDataBot vào nhóm. Khi điền ở đây, CRM tự gửi kèm sang n8n và điền sẵn vào file Workflow tải về.",
    "fieldname": "telegram_chat_id",
    "fieldtype": "Data",
    "label": "Telegram Chat ID"
@@ -534,5 +534,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

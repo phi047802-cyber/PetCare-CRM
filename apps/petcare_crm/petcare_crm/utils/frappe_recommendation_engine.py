@@ -19,7 +19,34 @@ from petcare_crm.utils.frappe_adapters import (
     get_service_visits_for_pet,
 )
 
-DEDUP_WINDOW = RECOMMENDATION_DEDUP_WINDOW_DAYS  # 14 ngày
+DEDUP_WINDOW = RECOMMENDATION_DEDUP_WINDOW_DAYS  # mặc định 14 ngày, ghi đè bằng UI
+
+
+def get_dedup_window_days() -> int:
+    """Số ngày chống trùng: đọc ô 'care_dedup_window_days' trên PetCare Integration Settings."""
+    try:
+        from petcare_crm.utils.config import get_dynamic_rule_params
+
+        value = int(get_dynamic_rule_params().get("care_dedup_window_days", DEDUP_WINDOW) or DEDUP_WINDOW)
+        return value if value >= 1 else DEDUP_WINDOW
+    except Exception:
+        return DEDUP_WINDOW
+
+
+def _was_dismissed_recently(pet_name: str, service_type: str, current_date: date, window_days: int) -> bool:
+    """True nếu nhân viên đã bỏ qua (DISMISSED) đề xuất cùng pet và dịch vụ trong cửa sổ chống trùng."""
+    cutoff = current_date - timedelta(days=window_days)
+    return bool(
+        frappe.db.exists(
+            "Care Recommendation",
+            {
+                "pet": pet_name,
+                "service_type": service_type,
+                "status": "DISMISSED",
+                "modified": [">=", str(cutoff)],
+            },
+        )
+    )
 
 
 def _find_active_recommendation(pet_name: str, service_type: str) -> Optional[dict]:
@@ -144,6 +171,10 @@ def generate_and_save_recommendation(
         if auto_commit:
             frappe.db.commit()
         return _ret(doc.name, "UPDATED", rec_type)
+
+    # Chống trùng theo cửa sổ cấu hình trên UI: đề xuất vừa bị bỏ qua thì không sinh lại ngay
+    if _was_dismissed_recently(pet_name, service_type, current_date, get_dedup_window_days()):
+        return _ret(None, "NONE", None)
 
     # Tạo mới nếu chưa có
     doc = frappe.get_doc({

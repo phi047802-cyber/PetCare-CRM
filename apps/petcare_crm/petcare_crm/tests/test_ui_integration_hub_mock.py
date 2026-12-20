@@ -165,7 +165,7 @@ class TestUIIntegrationHub(unittest.TestCase):
 
     def test_08_telegram_ui_config_and_direct_fallback(self):
         doc = SimpleNamespace(
-            telegram_chat_id="-5105393718",
+            telegram_chat_id="-1000000000001",
             telegram_bot_token="fake_bot_token_for_unit_test",
             enable_direct_telegram_fallback=1,
             enable_n8n_won_webhook=1,
@@ -175,7 +175,7 @@ class TestUIIntegrationHub(unittest.TestCase):
             patch.object(IntegrationConfigService, "get_settings_doc", return_value=doc),
             patch.object(IntegrationConfigService, "send_telegram_direct", return_value={"success": True, "status_code": 200}) as mock_tg,
         ):
-            self.assertEqual(IntegrationConfigService.get_telegram_chat_id(), "-5105393718")
+            self.assertEqual(IntegrationConfigService.get_telegram_chat_id(), "-1000000000001")
             self.assertTrue(IntegrationConfigService.is_direct_telegram_fallback_enabled())
             from petcare_crm.utils.crm_automation_rules import _dispatch_won_webhook
 
@@ -190,7 +190,7 @@ class TestUIIntegrationHub(unittest.TestCase):
             res = _dispatch_won_webhook(opp_doc)
             self.assertTrue(res["dispatched"])
             self.assertEqual(res["via"], "telegram_direct")
-            self.assertEqual(res["payload"]["telegram_chat_id"], "-5105393718")
+            self.assertEqual(res["payload"]["telegram_chat_id"], "-1000000000001")
             mock_tg.assert_called_once()
 
     def test_09_business_rules_ui_overrides_and_dynamic_tags(self):

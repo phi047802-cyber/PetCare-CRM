@@ -179,6 +179,12 @@ TEST_SUITES = [
         "name": "Suite 27: UI-First Integration Settings, API Hub & WordPress Connector v2.0",
         "layer": "UI Integration & Storefront Readiness",
         "description": "Cấu hình Webhook/Secret trên UI, đối soát SKU WooCommerce Order Item, Lead Webhook n8n, Plugin Checkout Pet fields và Unified Compose."
+    },
+    {
+        "file": "apps/petcare_crm/petcare_crm/tests/test_ui_config_effective_mock.py",
+        "name": "Suite 28: Tham số UI có tác dụng thật, giới hạn hợp lệ và lưu vết",
+        "layer": "UI Integration & Storefront Readiness",
+        "description": "Số ngày chống trùng đọc từ UI; đề xuất vừa bị bỏ qua không sinh lại; chặn hệ số rời bỏ <= 1 và giá trị ngoài khoảng; bật Track Changes; thông báo No-Show dùng số giờ trên UI."
     }
 ]
 

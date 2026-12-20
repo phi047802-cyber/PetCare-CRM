@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from petcare_crm.utils.integration_settings import IntegrationConfigService
+from petcare_crm.utils.integration_settings import RULE_LIMITS, IntegrationConfigService, validate_rule_limits
 
 
 class PetCareIntegrationSettings(Document):
@@ -22,6 +22,10 @@ class PetCareIntegrationSettings(Document):
                 frappe.throw(
                     _("Secret '{0}' cần tối thiểu 32 ký tự để đảm bảo an toàn HMAC-SHA256.").format(sec_field)
                 )
+
+        errors = validate_rule_limits({field: getattr(self, field, None) for field in RULE_LIMITS})
+        if errors:
+            frappe.throw("<br>".join(errors), title=_("Tham số quy tắc không hợp lệ"))
 
     def on_update(self):
         IntegrationConfigService.clear_cache()
